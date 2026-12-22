@@ -5,7 +5,7 @@ topic: RSC
 synthetic: true
 group_id: demo-rsc-vendors
 status: draft
-version: 0.7.0
+version: 0.8.0
 updated: '2026-12-22'
 request_time: '2026-03-10T15:21:00+09:00'
 reported_cve: CVE-2025-55182
@@ -40,7 +40,9 @@ POST /help
 label=Guide&argument=[기록에서 제거]
 ```
 
-화면에 남은 `label=Guide`는 장비의 일치 위치가 아니다. 표시용 본문에서 제거한 내용을 복원하거나 실행하지 않는다. `body.argument`에 대한 판단은 별도 격리 기록과 문자열 인수만 받는 기능의 명세에서 나온다.
+화면에 `label=Guide`가 보인다는 사실만으로 장비가 그 부분을 탐지했는지 알 수 없다. 표시용 본문에서 제거한 내용을 복원하거나 실행하지 않는다. `body.argument`에 대한 판단은 별도 격리 기록과 문자열 인수만 받는 기능의 명세에서 나온다.
+
+먼저 [F5 경보 한 건의 분석 과정](f5-react2shell.md)을 읽으면 시그니처 번호, 실제 차단 사유와 공격 시도를 구분하는 방법을 볼 수 있다.
 
 ## 제품별로 처음 갈라지는 지점
 

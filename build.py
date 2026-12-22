@@ -8,7 +8,7 @@ import yaml
 
 from knowledge import FILES, ROOT, index, require
 
-VERSION = "0.7.0"
+VERSION = "0.8.0"
 LEVELS = {"L1": "관측 사실", "L2": "취약점 원리", "L3": "판단 기준", "L4": "업무 지침"}
 
 
@@ -138,16 +138,20 @@ def render_index(topics, docs, cves, rules, by_id):
         lines.append("| " + " | ".join([key, link(mech, topic["title"]), criteria,
                                         *(link(d, d["id"]) for d in tasks)]) + " |")
     lines.extend(["", "## React2Shell 제품별 분석 경로", "",
-                  "[동일 요청의 네 가지 분석 비교](examples/vendors.md)", "",
+                  "[F5 경보 한 건 해설](examples/f5-react2shell.md) / [동일 요청의 네 가지 분석 비교](examples/vendors.md)", "",
                   "| 벤더 | L4 지침 | L3 기준 | L2 해석 | L1 사실 |",
                   "| --- | --- | --- | --- | --- |"])
-    for entry in docs:
-        if entry["level"] == "L4" and entry.get("waf_vendor") and entry["topic"] == "RSC":
-            cells = [entry["waf_vendor"]]
-            for level in ("L4", "L3", "L2", "L1"):
-                cells.append(", ".join(link(d, d["id"]) for d in docs if d["level"] == level
-                                       and d.get("waf_vendor") == cells[0] and d["topic"] == "RSC"))
-            lines.append("| " + " | ".join(cells) + " |")
+    # Each vendor appears once, even when it has separate task procedures.
+    procedures = [d for d in docs if d["level"] == "L4" and d["topic"] == "RSC" and d.get("waf_vendor")]
+    task_labels = {"triage": "관제", "evaluate": "평가", "select": "사례 선정"}
+    for vendor in dict.fromkeys(d["waf_vendor"] for d in procedures):
+        rows = [d for d in docs if d["topic"] == "RSC" and d.get("waf_vendor") == vendor]
+        tasks = [link(d, label) for task, label in task_labels.items()
+                 for d in rows if d.get("task") == task]
+        cells = [vendor, " / ".join(tasks)]
+        for level in ("L3", "L2", "L1"):
+            cells.append(", ".join(link(d, d["id"]) for d in rows if d["level"] == level))
+        lines.append("| " + " | ".join(cells) + " |")
     lines.extend(["", "## CVE별 공지와 규칙", "",
                   "직접 연결에는 공개 자료에서 대응을 확인한 전체 규칙 식별자만 센다. 참고 자료에는 별도로 확인한 부분 ID나 묶음 공지가 포함된다. 0건은 이 저장소의 수집 범위를 뜻한다.", "",
                   "| CVE | 제품 | 유형 | 직접 연결 | 참고 자료 |", "| --- | --- | --- | ---: | --- |"])

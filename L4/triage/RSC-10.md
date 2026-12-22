@@ -16,7 +16,7 @@ basis:
 - RSC-MON-TRIAGE
 source_ids: []
 status: draft
-version: 0.7.0
+version: 0.8.0
 updated: '2026-12-22'
 ---
 
@@ -66,7 +66,7 @@ updated: '2026-12-22'
 - [RSC-4 / 검사 크기 확대와 같은 날의 후속 정정](../../L1/facts/RSC-4.md)
 - [RSC-8 / React2Shell / 판단 기준](../../L3/RSC-8.md)
 - [RSC-9 / React2Shell / 반례](../../L3/RSC-9.md)
-- [RSC-F5-TRIAGE / F5 BIG-IP / 경보 분석 지침](RSC-F5-TRIAGE.md)
+- [RSC-F5-TRIAGE / F5 BIG-IP가 차단한 React2Shell 경보를 어떻게 보고할까?](RSC-F5-TRIAGE.md)
 - [RSC-PIO-TRIAGE / 파이오링크 WEBFRONT-K / 경보 분석 지침](RSC-PIO-TRIAGE.md)
 - [RSC-PENTA-TRIAGE / 펜타시큐리티 WAPPLES / 경보 분석 지침](RSC-PENTA-TRIAGE.md)
 - [RSC-MON-TRIAGE / 모니터랩 AIWAF / AIWAAP / 경보 분석 지침](RSC-MON-TRIAGE.md)

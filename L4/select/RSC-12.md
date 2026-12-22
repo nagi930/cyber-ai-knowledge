@@ -9,13 +9,13 @@ basis:
 - RSC-8
 - RSC-9
 - RSC-3
-- RSC-F5-CHECK
+- RSC-F5-SELECT
 - RSC-PIO-CHECK
 - RSC-PENTA-CHECK
 - RSC-MON-CHECK
 source_ids: []
 status: draft
-version: 0.7.0
+version: 0.8.0
 updated: '2026-12-22'
 ---
 
@@ -44,7 +44,7 @@ updated: '2026-12-22'
 - [RSC-8 / React2Shell / 판단 기준](../../L3/RSC-8.md)
 - [RSC-9 / React2Shell / 반례](../../L3/RSC-9.md)
 - [RSC-3 / Cloudflare 일치 문자열의 보관 범위](../../L1/facts/RSC-3.md)
-- [RSC-F5-CHECK / F5 BIG-IP / 무엇으로 판단을 바꿀 것인가](../../L3/RSC-F5-CHECK.md)
+- [RSC-F5-SELECT / F5 차단 경보로 어떤 판단을 연습할 수 있을까?](RSC-F5-SELECT.md)
 - [RSC-PIO-CHECK / 파이오링크 WEBFRONT-K / 무엇으로 판단을 바꿀 것인가](../../L3/RSC-PIO-CHECK.md)
 - [RSC-PENTA-CHECK / 펜타시큐리티 WAPPLES / 무엇으로 판단을 바꿀 것인가](../../L3/RSC-PENTA-CHECK.md)
 - [RSC-MON-CHECK / 모니터랩 AIWAF / AIWAAP / 무엇으로 판단을 바꿀 것인가](../../L3/RSC-MON-CHECK.md)

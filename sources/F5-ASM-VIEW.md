@@ -5,12 +5,14 @@ publisher: F5
 url: https://techdocs.f5.com/en-us/bigip-15-0-0/big-ip-asm-implementations/displaying-reports-and-monitoring-asm.html
 checked_on: '2026-12-22'
 status: draft
-version: 0.7.0
+version: 0.8.0
 updated: '2026-12-22'
 ---
 
-# BIG-IP ASM 15.0의 요청 상세와 위반 조회
+# BIG-IP의 요청 한 건에서 위반 내역을 찾는 방법
 
-요청 목록과 상세 보기 절에서 보안 정책, 위반 내역과 개별 요청을 함께 검토하는 UI 흐름을 확인했다. 이 문서는 15.0 계열의 조회 기능 예시다. 다른 버전이나 원격 로그의 필드명, 전체 본문 저장 여부를 보증하지 않는다. React2Shell 대응 시점은 F5-RSC를 따른다.
+`Analyzing requests with violations` 절의 1~3단계에서는 요청 목록에서 한 건을 고르면 요청 상세에 보안 정책, Support ID와 관련 위반이 표시된다고 설명한다. 위반 이름을 누르면 해당 건의 상세 정보가 나온다. 이름 옆 정보 아이콘은 위반 유형에 대한 일반 설명을 보여 준다.
+
+5단계는 HTTP 요청과 응답의 내용을 여는 방법을 다룬다. 이 화면에서 조회할 수 있는 항목이 외부 로그에도 모두 들어간다는 보장은 없다. 사용하는 버전과 실제 보존 상태를 따로 확인한다.
 
 [공식 자료 열기](https://techdocs.f5.com/en-us/bigip-15-0-0/big-ip-asm-implementations/displaying-reports-and-monitoring-asm.html)

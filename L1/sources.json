@@ -420,17 +420,69 @@
       "note": "서버가 외부에서 전달받은 주소의 목적지를 충분히 제한하지 않은 채 자원을 가져오는 문제를 정의한다."
     },
     {
+      "id": "F5-ASM-BLOCK",
+      "type": "출처",
+      "publisher": "F5",
+      "url": "https://techdocs.f5.com/en-us/bigip-17-5-0/big-ip-asm-implementations/configuring-security-policy-blocking.html",
+      "checked_on": "2026-12-22",
+      "status": "draft",
+      "version": "0.8.0",
+      "updated": "2026-12-22",
+      "path": "sources/F5-ASM-BLOCK.md",
+      "title": "BIG-IP ASM에서 알림과 차단이 결정되는 조건",
+      "note": "`Configuring blocking actions for violations` 절의 표에서 정책의 전체 동작 모드와 각 위반의 처리 옵션을 구별한다. 위반을 기록하는 Alarm과 요청을 막는 Block은 별도 설정이다. 차단 모드, 해당 위반의 차단 설정, 실제로 적용 중인 검사 대상이라는 조건이 함께 필요하다.\n\n같은 절에서 시험 적용 중인 시그니처의 처리를 설명한다. 이 문서는 제품 동작을 설명하며, 특정 요청에서 어떤 정책을 사용했는지 알려 주지는 않는다."
+    },
+    {
+      "id": "F5-ASM-FIELDS",
+      "type": "출처",
+      "publisher": "F5",
+      "url": "https://techdocs.f5.com/en-us/bigip-15-0-0/external-monitoring-of-big-ip-systems-implementations/event-messages-and-attack-types.html",
+      "checked_on": "2026-12-22",
+      "status": "draft",
+      "version": "0.8.0",
+      "updated": "2026-12-22",
+      "path": "sources/F5-ASM-FIELDS.md",
+      "title": "BIG-IP ASM이 외부로 보내는 위반 이벤트의 필드",
+      "note": "`Fields in ASM Violations event messages` 표에서 `request_status`는 요청에 대한 조치, `sig_ids`는 시그니처 번호, `staged_sig_ids`는 시험 적용 중인 시그니처 번호로 정의된다. 같은 표에 `policy_apply_date`, `violation_details`, `is_truncated`와 `response_code`의 범위가 나온다.\n\n이 표는 ASM 위반 이벤트에 나타날 수 있는 필드를 설명한다. 다른 이벤트 유형의 동명 필드, 전달 과정에서 이름을 바꾼 값, 실제 장비가 수집한 항목은 별도로 확인해야 한다. 문서의 적용 버전 목록에 BIG-IP ASM 17.5.0이 포함된다."
+    },
+    {
+      "id": "F5-ASM-STAGING",
+      "type": "출처",
+      "publisher": "F5",
+      "url": "https://techdocs.f5.com/en-us/bigip-14-1-0/big-ip-asm-attack-and-bot-signatures-14-1-0/assigning-attack-signatures-to-security-policies.html",
+      "checked_on": "2026-12-22",
+      "status": "draft",
+      "version": "0.8.0",
+      "updated": "2026-12-22",
+      "path": "sources/F5-ASM-STAGING.md",
+      "title": "시그니처를 시험하는 동안 이전 버전이 계속 작동하는 경우",
+      "note": "`About attack signature staging` 절에서 시험 적용 중인 시그니처는 요청을 비교해도 그 버전의 차단 조치를 시행하지 않는다고 설명한다.\n\n`Assigning signature sets to a security policy`의 9단계에는 새 버전을 즉시 적용하거나 이전 버전을 계속 사용하며 새 버전을 시험하는 선택지가 나온다. 개별 시그니처의 상태를 확인하는 절에서는 규칙 번호, 시험 적용 여부, 조치 설정과 사용 여부를 구별한다. 문서에 열거된 대상에는 BIG-IP ASM 17.5.0도 포함된다."
+    },
+    {
+      "id": "F5-ASM-UPDATE",
+      "type": "출처",
+      "publisher": "F5",
+      "url": "https://techdocs.f5.com/en-us/bigip-17-5-0/big-ip-asm-implementations/updating-security-components.html",
+      "checked_on": "2026-12-22",
+      "status": "draft",
+      "version": "0.8.0",
+      "updated": "2026-12-22",
+      "path": "sources/F5-ASM-UPDATE.md",
+      "title": "BIG-IP에서 시그니처 설치 시각과 변경 내용을 확인하는 방법",
+      "note": "`Updating a security component` 절에서 설치 이력의 설치 날짜와 상태를 확인하는 방법을 설명한다. 설치 상세에는 추가, 수정, 삭제한 항목이 표시될 수 있다. 업데이트를 마지막으로 확인한 시각과 설치 시각은 다르다.\n\n같은 절의 후속 설명은 새로 추가된 시그니처와 갱신된 시그니처가 어떻게 적용되는지 다룬다. 설치 날짜만으로 특정 버전의 규칙이 차단을 시작한 시각을 알아낼 수 없다."
+    },
+    {
       "id": "F5-ASM-VIEW",
       "type": "출처",
       "publisher": "F5",
       "url": "https://techdocs.f5.com/en-us/bigip-15-0-0/big-ip-asm-implementations/displaying-reports-and-monitoring-asm.html",
       "checked_on": "2026-12-22",
       "status": "draft",
-      "version": "0.7.0",
+      "version": "0.8.0",
       "updated": "2026-12-22",
       "path": "sources/F5-ASM-VIEW.md",
-      "title": "BIG-IP ASM 15.0의 요청 상세와 위반 조회",
-      "note": "요청 목록과 상세 보기 절에서 보안 정책, 위반 내역과 개별 요청을 함께 검토하는 UI 흐름을 확인했다. 이 문서는 15.0 계열의 조회 기능 예시다. 다른 버전이나 원격 로그의 필드명, 전체 본문 저장 여부를 보증하지 않는다. React2Shell 대응 시점은 F5-RSC를 따른다."
+      "title": "BIG-IP의 요청 한 건에서 위반 내역을 찾는 방법",
+      "note": "`Analyzing requests with violations` 절의 1~3단계에서는 요청 목록에서 한 건을 고르면 요청 상세에 보안 정책, Support ID와 관련 위반이 표시된다고 설명한다. 위반 이름을 누르면 해당 건의 상세 정보가 나온다. 이름 옆 정보 아이콘은 위반 유형에 대한 일반 설명을 보여 준다.\n\n5단계는 HTTP 요청과 응답의 내용을 여는 방법을 다룬다. 이 화면에서 조회할 수 있는 항목이 외부 로그에도 모두 들어간다는 보장은 없다. 사용하는 버전과 실제 보존 상태를 따로 확인한다."
     },
     {
       "id": "F5-JNDI",
@@ -453,11 +505,11 @@
       "checked_on": "2026-12-22",
       "document_date": "2025-12-04",
       "status": "draft",
-      "version": "0.7.0",
+      "version": "0.8.0",
       "updated": "2026-12-22",
       "path": "sources/F5-RSC.md",
-      "title": "React 취약점 방어 공지와 제품별 적용 조건",
-      "note": "2025년 12월 4일 게시 후 11일 갱신된 공지다. BIG-IP Advanced WAF / ASM 및 NGINX 시그니처 절에서 RCE 두 건, 서비스 거부 한 건과 코드 노출 한 건을 구분한다. ASM 갱신 파일과 차단 모드 조건을 명시한다. Distributed Cloud 부분의 배포 설명은 별도다.\n\n이 자료는 규칙의 공개 이름과 번호, 적용 조건의 근거다. 이전 시점에 특정 장비가 어느 파일을 적용했는지, 어떤 필드가 일치했는지는 다루지 않는다."
+      "title": "F5의 React2Shell 방어 공지에서 시그니처 번호 찾기",
+      "note": "F5는 2025년 12월 4일 공지를 게시하고 12월 11일에 내용을 갱신했다. `Enhanced protections with F5` 아래에서 BIG-IP Advanced WAF와 ASM을 다루는 목록을 본다. React 서버 컴포넌트와 Next.js의 원격 코드 실행을 다룬 두 항목과 서비스 거부, 코드 노출 항목이 한 목록에 있다. 번호를 인용할 때 공격 유형까지 확인한다.\n\n목록 아래의 ASM 업데이트 파일 안내는 어떤 파일을 적용하라는 권고다. 사건 장비에 실제로 설치된 파일과 적용 시각은 이 글에 없다. 바로 다음 절에 나오는 Distributed Cloud의 배포 이력은 별도 제품에 해당한다."
     },
     {
       "id": "HTTPD",
