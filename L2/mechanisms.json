@@ -1,47 +1,209 @@
 [
   {
+    "id": "LOG4J-MECH",
+    "level": "L2",
+    "type": "취약점 원리",
+    "topic": "LOG4J",
+    "origin": "public_summary",
+    "attack": "Log4j와 JNDI 관련 탐지",
+    "aliases": [
+      "Log4Shell",
+      "JNDI",
+      "Log4j",
+      "로그 처리",
+      "Log4j Core"
+    ],
+    "basis": [
+      "LOG4J-FACT",
+      "CVE-2021-44228",
+      "CVE-2021-45046",
+      "CVE-2021-45105"
+    ],
+    "source_ids": [
+      "LOG4J",
+      "F5-JNDI",
+      "AWS-BASE"
+    ],
+    "status": "draft",
+    "version": "0.2.0",
+    "updated": "2026-12-22",
+    "title": "Log4j와 JNDI 관련 탐지 / 처리 경계",
+    "content": "애플리케이션이 외부 입력을 로그에 기록할 때 실제로 쓰는 로깅 구현체와 설정에 따라 값이 해석되는 방식이 달라진다. 네트워크에서 관찰된 값과 로깅 시스템의 처리 결과는 서로 다른 관측이다.",
+    "path": "L2/LOG4J-MECH.md"
+  },
+  {
+    "id": "PATH-MECH",
+    "level": "L2",
+    "type": "취약점 원리",
+    "topic": "PATH",
+    "origin": "public_summary",
+    "attack": "경로 탐색",
+    "aliases": [
+      "Path Traversal",
+      "Directory Traversal",
+      "경로 조작",
+      "CWE-22",
+      "LFI",
+      "로컬 파일 포함"
+    ],
+    "basis": [
+      "PATH-FACT",
+      "CVE-2021-41773",
+      "CVE-2021-42013"
+    ],
+    "source_ids": [
+      "CWE-22",
+      "OWASP-PATH",
+      "HTTPD"
+    ],
+    "status": "draft",
+    "version": "0.2.0",
+    "updated": "2026-12-22",
+    "title": "경로 탐색 / 처리 경계",
+    "content": "서비스는 입력에서 경로를 구성하고 정규화한 뒤 허용된 저장 위치와 비교한다. 의미가 같은 문자열이어도 미리보기 문서의 텍스트인지 파일 선택 경로인지에 따라 접근 범위에 미치는 영향이 달라진다.",
+    "path": "L2/PATH-MECH.md"
+  },
+  {
     "id": "RSC-7",
     "level": "L2",
     "type": "취약점 원리",
-    "content": "React가 HTTP 요청을 서버 함수 호출과 인수로 복원하는 과정에 결함이 있어 인증 전 원격 코드 실행으로 이어질 수 있다. 서버 함수를 직접 작성하지 않아도 서버 컴포넌트 지원 환경은 영향을 받을 수 있다. 브라우저에서만 React를 쓴다면 이 조건에 해당하지 않는다.",
-    "source_ids": [
-      "REACT",
+    "topic": "RSC",
+    "origin": "public_summary",
+    "attack": "React2Shell",
+    "aliases": [
+      "React2Shell",
+      "React Server Components",
+      "React 서버 컴포넌트",
+      "역직렬화",
       "CWE-502"
     ],
     "basis": [
       "RSC-5"
     ],
-    "topic": "RSC",
-    "origin": "public_summary"
+    "source_ids": [
+      "REACT",
+      "CWE-502"
+    ],
+    "status": "draft",
+    "version": "0.2.0",
+    "updated": "2026-12-22",
+    "title": "React2Shell / 취약점 원리",
+    "content": "React가 HTTP 요청을 서버 함수 호출과 인수로 복원하는 과정에 결함이 있어 인증 전 원격 코드 실행으로 이어질 수 있다. 서버 함수를 직접 작성하지 않아도 서버 컴포넌트 지원 환경은 영향을 받을 수 있다. 브라우저에서만 React를 쓴다면 이 조건에 해당하지 않는다.",
+    "path": "L2/RSC-7.md"
   },
   {
     "id": "SQLI-3",
     "level": "L2",
     "type": "취약점 원리",
-    "content": "외부 입력이 SQL 명령의 구조를 변경할 때 발생하는 문제다. 데이터 값을 매개변수로 전달하는 방식과 열 이름, 정렬 방향을 미리 정한 값으로 고르는 방식은 역할이 다르다.",
+    "topic": "SQLI",
+    "origin": "public_summary",
+    "attack": "SQL 삽입",
+    "aliases": [
+      "SQLi",
+      "SQL Injection",
+      "SQL 인젝션",
+      "SQL 삽입",
+      "CWE-89"
+    ],
+    "basis": [
+      "SQLI-8",
+      "CVE-2023-34362"
+    ],
     "source_ids": [
       "CWE-89",
       "OWASP-SQL"
     ],
-    "topic": "SQLI",
-    "basis": [
-      "SQLI-8"
+    "status": "draft",
+    "version": "0.2.0",
+    "updated": "2026-12-22",
+    "title": "SQL 삽입 / 취약점 원리",
+    "content": "외부 입력이 SQL 명령의 구조를 변경할 때 발생하는 문제다. 데이터 값을 매개변수로 전달하는 방식과 열 이름, 정렬 방향을 미리 정한 값으로 고르는 방식은 역할이 다르다.",
+    "path": "L2/SQLI-3.md"
+  },
+  {
+    "id": "SSRF-MECH",
+    "level": "L2",
+    "type": "취약점 원리",
+    "topic": "SSRF",
+    "origin": "public_summary",
+    "attack": "서버 측 요청 위조",
+    "aliases": [
+      "SSRF",
+      "Server-Side Request Forgery",
+      "CWE-918",
+      "서버 요청 위조"
     ],
-    "origin": "public_summary"
+    "basis": [
+      "SSRF-FACT",
+      "CVE-2021-26855"
+    ],
+    "source_ids": [
+      "CWE-918",
+      "OWASP-SSRF"
+    ],
+    "status": "draft",
+    "version": "0.2.0",
+    "updated": "2026-12-22",
+    "title": "서버 측 요청 위조 / 처리 경계",
+    "content": "서버가 사용자가 지정한 주소로 요청하는 기능에서 목적지 검증이 불충분하면 허용되지 않은 곳에 접근할 수 있다. 클라이언트가 제출한 주소, 서버가 실제 접속한 목적지, 응답을 전달한 대상은 따로 확인해야 한다.",
+    "path": "L2/SSRF-MECH.md"
+  },
+  {
+    "id": "UPLOAD-MECH",
+    "level": "L2",
+    "type": "취약점 원리",
+    "topic": "UPLOAD",
+    "origin": "public_summary",
+    "attack": "파일 업로드",
+    "aliases": [
+      "File Upload",
+      "위험한 파일 업로드",
+      "CWE-434",
+      "파일 전송"
+    ],
+    "basis": [
+      "UPLOAD-FACT",
+      "CVE-2023-50164",
+      "CVE-2024-53677"
+    ],
+    "source_ids": [
+      "CWE-434",
+      "OWASP-UPLOAD",
+      "STRUTS-067"
+    ],
+    "status": "draft",
+    "version": "0.2.0",
+    "updated": "2026-12-22",
+    "title": "파일 업로드 / 처리 경계",
+    "content": "업로드는 파일을 받는 단계, 이름과 저장 경로를 정하는 단계, 저장된 파일을 처리하는 단계로 나뉜다. 허용 형식 검증과 저장 경로 검증은 서로 다른 문제를 다룬다.",
+    "path": "L2/UPLOAD-MECH.md"
   },
   {
     "id": "XSS-3",
     "level": "L2",
     "type": "취약점 원리",
-    "content": "입력이 브라우저에서 텍스트, HTML, 스크립트 중 무엇으로 해석되는지에 따라 위험이 달라진다. HTML 편집을 허용하는 기능에서는 필요한 서식을 남기면서 위험한 요소를 정제하는 과정이 중요하다.",
+    "topic": "XSS",
+    "origin": "public_summary",
+    "attack": "크로스 사이트 스크립팅",
+    "aliases": [
+      "XSS",
+      "Cross-site scripting",
+      "크로스 사이트 스크립팅",
+      "CWE-79"
+    ],
+    "basis": [
+      "XSS-8",
+      "CVE-2026-64638"
+    ],
     "source_ids": [
       "CWE-79",
       "OWASP-XSS"
     ],
-    "topic": "XSS",
-    "basis": [
-      "XSS-8"
-    ],
-    "origin": "public_summary"
+    "status": "draft",
+    "version": "0.2.0",
+    "updated": "2026-12-22",
+    "title": "크로스 사이트 스크립팅 / 취약점 원리",
+    "content": "입력이 브라우저에서 텍스트, HTML, 스크립트 중 무엇으로 해석되는지에 따라 위험이 달라진다. HTML 편집을 허용하는 기능에서는 필요한 서식을 남기면서 위험한 요소를 정제하는 과정이 중요하다.",
+    "path": "L2/XSS-3.md"
   }
 ]

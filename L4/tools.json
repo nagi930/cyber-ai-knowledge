@@ -1,5 +1,34 @@
 [
   {
+    "name": "explore_catalog",
+    "description": "공격 유형, CVE, WAF 제품을 교차 조회한다. CVE를 지정하면 해당 식별자가 명시된 규칙만 반환한다. references는 제품 참고 자료다.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "topic": {
+          "type": "string",
+          "description": "공격 유형 ID. 예: SSRF",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "cve": {
+          "type": "string",
+          "description": "전체 CVE 번호",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "waf_vendor": {
+          "type": "string",
+          "description": "등록 제품 키. AWS WAF, Cloudflare, F5, OWASP CRS",
+          "minLength": 1,
+          "maxLength": 120
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    }
+  },
+  {
     "name": "lookup_rule",
     "description": "벤더와 시그니처를 정확히 대조하고 관련 주제와 L4 시작 항목을 찾는다. 규칙 그룹을 생략하면 후보만 반환한다.",
     "parameters": {
@@ -100,6 +129,24 @@
         "id": {
           "type": "string",
           "description": "지식 ID 또는 출처 ID",
+          "minLength": 1,
+          "maxLength": 48
+        },
+        "waf_vendor": {
+          "type": "string",
+          "description": "현재 제품의 자료와 공통 근거로 제한",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "rule_id": {
+          "type": "string",
+          "description": "특정 제품 규칙의 지식 ID로 범위 제한",
+          "minLength": 1,
+          "maxLength": 96
+        },
+        "cve": {
+          "type": "string",
+          "description": "단일 CVE의 공지와 직접 관련된 규칙으로 범위 제한",
           "minLength": 1,
           "maxLength": 48
         }

@@ -1,83 +1,300 @@
 [
   {
+    "id": "LOG4J-DECIDE",
+    "level": "L3",
+    "type": "판단 기준",
+    "topic": "LOG4J",
+    "origin": "proposed",
+    "basis": [
+      "LOG4J-MECH",
+      "AWS-LOG4J-HEADER",
+      "AWS-LOG4J-QUERYSTRING",
+      "AWS-LOG4J-BODY",
+      "AWS-LOG4J-URIPATH",
+      "CF-LOG4J-HEADER",
+      "CF-LOG4J-BODY",
+      "CF-LOG4J-URL",
+      "F5-200104768",
+      "F5-200104769",
+      "F5-200004450",
+      "F5-200004451",
+      "F5-200004474",
+      "F5-200104770",
+      "F5-200104771",
+      "F5-200104772",
+      "F5-200104773",
+      "CRS-944150",
+      "CRS-944151",
+      "CRS-944152"
+    ],
+    "source_ids": [],
+    "status": "draft",
+    "version": "0.2.0",
+    "updated": "2026-12-22",
+    "title": "Log4j와 JNDI 관련 탐지 / 요청을 구분하는 근거",
+    "content": "일치 위치와 값의 기능을 먼저 확인한다. 기술 문서나 교육용 검색과 의심스러운 처리 유도 동작을 비교한다. 판정은 요청을 기준으로 하고 구성요소와 버전 정보는 환경의 영향 범위에 사용한다.",
+    "path": "L3/LOG4J-DECIDE.md"
+  },
+  {
+    "id": "LOG4J-EXCEPT",
+    "level": "L3",
+    "type": "반례",
+    "topic": "LOG4J",
+    "origin": "proposed",
+    "basis": [
+      "LOG4J-DECIDE"
+    ],
+    "source_ids": [],
+    "status": "draft",
+    "version": "0.2.0",
+    "updated": "2026-12-22",
+    "title": "Log4j와 JNDI 관련 탐지 / 오판하기 쉬운 경우",
+    "content": "범용 JNDI 시그니처는 특정 Log4j CVE의 확인을 뜻하지 않는다. 서버에 해당 구현체가 없어도 공격 시도는 가능하다. 반대로 영향 버전이 설치됐다는 사실만으로 정상적인 문서 검색이 공격이 되지는 않는다.",
+    "path": "L3/LOG4J-EXCEPT.md"
+  },
+  {
+    "id": "PATH-DECIDE",
+    "level": "L3",
+    "type": "판단 기준",
+    "topic": "PATH",
+    "origin": "proposed",
+    "basis": [
+      "PATH-MECH",
+      "AWS-PATH-QUERYARGUMENTS",
+      "AWS-PATH-URIPATH",
+      "AWS-PATH-BODY",
+      "CF-PATH-1",
+      "CF-PATH-2",
+      "CRS-930100",
+      "CRS-930110",
+      "PATH-CF"
+    ],
+    "source_ids": [],
+    "status": "draft",
+    "version": "0.2.0",
+    "updated": "2026-12-22",
+    "title": "경로 탐색 / 요청을 구분하는 근거",
+    "content": "일치한 값이 실제 파일의 기준 디렉터리와 어떤 관계인지 확인한다. 기능이 허용한 범위를 이탈하려는 경로 선택 동작과 일반적인 상대 경로 참조를 비교한다. 서버가 읽은 파일의 내용은 별도 증거다.",
+    "path": "L3/PATH-DECIDE.md"
+  },
+  {
+    "id": "PATH-EXCEPT",
+    "level": "L3",
+    "type": "반례",
+    "topic": "PATH",
+    "origin": "proposed",
+    "basis": [
+      "PATH-DECIDE"
+    ],
+    "source_ids": [],
+    "status": "draft",
+    "version": "0.2.0",
+    "updated": "2026-12-22",
+    "title": "경로 탐색 / 오판하기 쉬운 경우",
+    "content": "프로젝트 안에서 상위 폴더로 이동해도 최종 경로가 허용 범위 안에 있을 수 있다. 파일명이나 경로 조각만으로 디렉터리 이탈 또는 파일 노출을 확정하지 않는다.",
+    "path": "L3/PATH-EXCEPT.md"
+  },
+  {
     "id": "RSC-8",
     "level": "L3",
     "type": "판단 기준",
-    "content": "분리해서 판단할 항목은 규칙이 지목한 취약점, 요청의 공격 시도 여부, 서버에서의 실행 여부다. 전체 규칙 ID가 확인돼도 정상 사용과 공격 시도를 구분할 단서가 없다면 요청 판정을 보류한다. 서버 영향은 별도 증거로 확인한다.",
+    "topic": "RSC",
+    "origin": "proposed",
     "basis": [
       "RSC-1",
       "RSC-2",
       "RSC-3",
       "RSC-5",
-      "RSC-7"
+      "RSC-7",
+      "RSC-4",
+      "AWS-RSC-BODY"
     ],
-    "topic": "RSC",
-    "origin": "proposed",
-    "source_ids": []
+    "source_ids": [],
+    "status": "draft",
+    "version": "0.2.0",
+    "updated": "2026-12-22",
+    "title": "React2Shell / 판단 기준",
+    "content": "분리해서 판단할 항목은 규칙이 지목한 취약점, 요청의 공격 시도 여부, 서버에서의 실행 여부다. 전체 규칙 ID가 확인돼도 정상 사용과 공격 시도를 구분할 단서가 없다면 요청 판정을 보류한다. 서버 영향은 별도 증거로 확인한다.",
+    "path": "L3/RSC-8.md"
   },
   {
     "id": "RSC-9",
     "level": "L3",
     "type": "반례",
-    "content": "동일한 발췌만으로 판단이 어려웠다면 차단을 허용으로 바꿔도 보류를 유지한다. 반대로 보관된 요청에 충분한 근거가 있다면 일치값 누락만으로 보류하지 않는다.",
+    "topic": "RSC",
+    "origin": "proposed",
     "basis": [
       "RSC-8"
     ],
-    "topic": "RSC",
-    "origin": "proposed",
-    "source_ids": []
+    "source_ids": [],
+    "status": "draft",
+    "version": "0.2.0",
+    "updated": "2026-12-22",
+    "title": "React2Shell / 반례",
+    "content": "동일한 발췌만으로 판단이 어려웠다면 차단을 허용으로 바꿔도 보류를 유지한다. 반대로 보관된 요청에 충분한 근거가 있다면 일치값 누락만으로 보류하지 않는다.",
+    "path": "L3/RSC-9.md"
   },
   {
     "id": "SQLI-4",
     "level": "L3",
     "type": "판단 기준",
-    "content": "일치한 값이 요청에서 맡은 역할과 주변 문맥을 본다. 검색어로 입력한 SQL 강의 제목이 다른 필드와도 맞으면 정상 사용을 지지한다. 값의 구조와 요청 동작이 질의 조작 시도를 뒷받침한다면 실행 결과가 없어도 공격 시도를 검토한다.",
+    "topic": "SQLI",
+    "origin": "proposed",
     "basis": [
       "SQLI-1",
       "SQLI-2",
-      "SQLI-3"
+      "SQLI-3",
+      "SQLI-10",
+      "AWS-SQLI-BODY",
+      "AWS-SQLI-QUERYARGUMENTS",
+      "AWS-SQLI-COOKIE",
+      "CRS-942100",
+      "CRS-942140"
     ],
-    "topic": "SQLI",
-    "origin": "proposed",
-    "source_ids": []
+    "source_ids": [],
+    "status": "draft",
+    "version": "0.2.0",
+    "updated": "2026-12-22",
+    "title": "SQL 삽입 / 판단 기준",
+    "content": "일치한 값이 요청에서 맡은 역할과 주변 문맥을 본다. 검색어로 입력한 SQL 강의 제목이 다른 필드와도 맞으면 정상 사용을 지지한다. 값의 구조와 요청 동작이 질의 조작 시도를 뒷받침한다면 실행 결과가 없어도 공격 시도를 검토한다.",
+    "path": "L3/SQLI-4.md"
   },
   {
     "id": "SQLI-5",
     "level": "L3",
     "type": "반례",
-    "content": "쿼리 인수 규칙이 울렸는데 보관된 본문에서만 SQL 용어가 보이면 그 단어를 일치 원인으로 기록할 수 없다. 쿼리 원문도 없고 다른 판단 근거도 없으면 보류한다.",
+    "topic": "SQLI",
+    "origin": "proposed",
     "basis": [
       "SQLI-1",
       "SQLI-4"
     ],
-    "topic": "SQLI",
+    "source_ids": [],
+    "status": "draft",
+    "version": "0.2.0",
+    "updated": "2026-12-22",
+    "title": "SQL 삽입 / 반례",
+    "content": "쿼리 인수 규칙이 울렸는데 보관된 본문에서만 SQL 용어가 보이면 그 단어를 일치 원인으로 기록할 수 없다. 쿼리 원문도 없고 다른 판단 근거도 없으면 보류한다.",
+    "path": "L3/SQLI-5.md"
+  },
+  {
+    "id": "SSRF-DECIDE",
+    "level": "L3",
+    "type": "판단 기준",
+    "topic": "SSRF",
     "origin": "proposed",
-    "source_ids": []
+    "basis": [
+      "SSRF-MECH",
+      "SSRF-EXCHANGE",
+      "AWS-SSRF-BODY",
+      "AWS-SSRF-COOKIE",
+      "AWS-SSRF-URIPATH",
+      "AWS-SSRF-QUERYARGUMENTS",
+      "CF-SENTRY-LEGACY"
+    ],
+    "source_ids": [],
+    "status": "draft",
+    "version": "0.2.0",
+    "updated": "2026-12-22",
+    "title": "서버 측 요청 위조 / 요청을 구분하는 근거",
+    "content": "입력값이 서버의 실제 요청 대상을 정하는 필드인지 확인한다. 정상 이미지 수집이나 승인된 연동의 근거와, 허용된 목적지 범위를 벗어나려는 동작을 대조한다. 서버가 접속했다는 주장은 별도 관측 자료가 필요하다.",
+    "path": "L3/SSRF-DECIDE.md"
+  },
+  {
+    "id": "SSRF-EXCEPT",
+    "level": "L3",
+    "type": "반례",
+    "topic": "SSRF",
+    "origin": "proposed",
+    "basis": [
+      "SSRF-DECIDE"
+    ],
+    "source_ids": [],
+    "status": "draft",
+    "version": "0.2.0",
+    "updated": "2026-12-22",
+    "title": "서버 측 요청 위조 / 오판하기 쉬운 경우",
+    "content": "같은 URL이 소개 문구와 이미지 가져오기 필드에 등장할 수 있다. 후자도 승인된 이미지 수집이라면 정상일 수 있다. URL 존재나 메타데이터 탐지명만으로 서버 접속을 확정할 수 없다.",
+    "path": "L3/SSRF-EXCEPT.md"
+  },
+  {
+    "id": "UPLOAD-DECIDE",
+    "level": "L3",
+    "type": "판단 기준",
+    "topic": "UPLOAD",
+    "origin": "proposed",
+    "basis": [
+      "UPLOAD-MECH",
+      "CF-STRUTS-LEGACY",
+      "CRS-944140"
+    ],
+    "source_ids": [],
+    "status": "draft",
+    "version": "0.2.0",
+    "updated": "2026-12-22",
+    "title": "파일 업로드 / 요청을 구분하는 근거",
+    "content": "어떤 기능이 어떤 파일을 받도록 허용됐는지, 선언한 형식과 실제 검증 결과가 일치하는지를 본다. 명시적인 정책 위반이나 저장 경로를 조작하려는 근거와 정상적인 문서 첨부 정황을 구분한다.",
+    "path": "L3/UPLOAD-DECIDE.md"
+  },
+  {
+    "id": "UPLOAD-EXCEPT",
+    "level": "L3",
+    "type": "반례",
+    "topic": "UPLOAD",
+    "origin": "proposed",
+    "basis": [
+      "UPLOAD-DECIDE"
+    ],
+    "source_ids": [],
+    "status": "draft",
+    "version": "0.2.0",
+    "updated": "2026-12-22",
+    "title": "파일 업로드 / 오판하기 쉬운 경우",
+    "content": "업로드 요청 형식만 남았거나 확장자만 보이면 파일 내용을 확정할 수 없다. 필터가 본문 크기 때문에 경고한 사실도 위험한 파일이 저장되거나 실행됐다는 증거가 되지 않는다.",
+    "path": "L3/UPLOAD-EXCEPT.md"
   },
   {
     "id": "XSS-4",
     "level": "L3",
     "type": "판단 기준",
-    "content": "정상적인 문서 서식과 공격 동작을 구별한다. 요청에 남은 편집 기능, 필드명과 주변 문장이 일관되면 정상 사용 근거가 된다. 브라우저에서 실제 코드가 실행됐는지는 별도 자료로 확인한다.",
+    "topic": "XSS",
+    "origin": "proposed",
     "basis": [
       "XSS-1",
       "XSS-2",
-      "XSS-3"
+      "XSS-3",
+      "XSS-10",
+      "AWS-XSS-BODY",
+      "AWS-XSS-QUERYARGUMENTS",
+      "AWS-XSS-COOKIE",
+      "AWS-XSS-HEADER",
+      "AWS-XSS-URIPATH",
+      "CRS-941100",
+      "CRS-941110"
     ],
-    "topic": "XSS",
-    "origin": "proposed",
-    "source_ids": []
+    "source_ids": [],
+    "status": "draft",
+    "version": "0.2.0",
+    "updated": "2026-12-22",
+    "title": "크로스 사이트 스크립팅 / 판단 기준",
+    "content": "정상적인 문서 서식과 공격 동작을 구별한다. 요청에 남은 편집 기능, 필드명과 주변 문장이 일관되면 정상 사용 근거가 된다. 브라우저에서 실제 코드가 실행됐는지는 별도 자료로 확인한다.",
+    "path": "L3/XSS-4.md"
   },
   {
     "id": "XSS-5",
     "level": "L3",
     "type": "반례",
-    "content": "같은 서식이 일반 텍스트 필드에 들어왔다고 해서 공격을 확정할 수 없다. 반대로 편집기 경로라는 이유만으로 모든 입력을 정상으로 처리하지 않는다.",
+    "topic": "XSS",
+    "origin": "proposed",
     "basis": [
       "XSS-4"
     ],
-    "topic": "XSS",
-    "origin": "proposed",
-    "source_ids": []
+    "source_ids": [],
+    "status": "draft",
+    "version": "0.2.0",
+    "updated": "2026-12-22",
+    "title": "크로스 사이트 스크립팅 / 반례",
+    "content": "같은 서식이 일반 텍스트 필드에 들어왔다고 해서 공격을 확정할 수 없다. 반대로 편집기 경로라는 이유만으로 모든 입력을 정상으로 처리하지 않는다.",
+    "path": "L3/XSS-5.md"
   }
 ]

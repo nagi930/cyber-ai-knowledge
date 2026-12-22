@@ -55,10 +55,13 @@ class Knowledge:
         self.task = task
         self.topics = self.catalog["topics"]
         self.config = self.catalog["tasks"][task]
-        self.prompt = (ROOT / self.config["prompt"]).read_text(encoding="utf-8").strip()
+        prompt = (ROOT / self.config["prompt"]).read_text(encoding="utf-8")
+        require(prompt.startswith("---\n") and "\n---\n" in prompt, "missing prompt frontmatter")
+        self.prompt = prompt.split("\n---\n", 1)[1].strip()
         specs = index(load("L4/tools.json"), "name")
         self.tools = {name: specs[name] for name in self.config["tools"]}
-        self.handlers = {"lookup_rule": self.lookup_rule, "search_knowledge": self.search,
+        self.handlers = {"explore_catalog": self.explore, "lookup_rule": self.lookup_rule,
+                         "search_knowledge": self.search,
                          "read_knowledge": self.read, "trace_basis": self.trace,
                          "read_source": self.source}
         self.pairs = {}
@@ -77,6 +80,7 @@ class Knowledge:
         ledger = load("L1/sources.json")
         self.checked_on = ledger["checked_on"]
         self.sources = index(ledger["sources"])
+        self.cves = index([r for r in self.nodes.values() if r.get("cve")], "cve")
         self.rules = {}
         for rule in load("L1/rules.json"):
             key = rule_key(rule["waf_vendor"], rule["signature"])
@@ -91,7 +95,10 @@ class Knowledge:
             require(name in self.prompt, "tool missing from prompt")
         for row in self.rules.values():
             n = self.read(row["fact"])
-            require(n["level"] == "L1" and row["signature"] in n["content"], "bad rule link")
+            require(n["level"] == "L1" and n["type"] == "제품 규칙" and
+                    all(n[k] == v for k, v in row.items() if k != "fact"), "bad rule link")
+            for cve in row["cves"]:
+                require(cve in self.cves and n["topic"] == self.cves[cve]["topic"], "bad rule CVE")
         for source in self.sources.values():
             require(source["url"].startswith("https://") and source["note"], "bad source")
             self.source(source["id"])
@@ -130,6 +137,45 @@ class Knowledge:
         topic = self.read(rule["fact"])["topic"]
         return {"status": "matched" if group else "candidate", "rule": rule, **self._entry(topic)}
 
+    def explore(self, topic=None, cve=None, waf_vendor=None):
+        """Use documented associations only. Co-occurrence in a topic is not a CVE mapping."""
+        vendor = waf_vendor.strip().casefold() if waf_vendor else None
+        cve = cve.strip().upper() if cve else None
+        topic = topic.strip().upper() if topic else None
+        if not (topic or cve or vendor):
+            return {"topics": [self._entry(t) for t in self.topics],
+                    "cves": sorted(self.cves),
+                    "vendors": sorted({r["waf_vendor"] for r in self.rules.values()})}
+
+        def matches(row):
+            return ((not topic or row["topic"] == topic) and
+                    (not vendor or row.get("waf_vendor", "").casefold() == vendor))
+
+        rules, references, related, topics = [], [], set(), set()
+        for rule in self.rules.values():
+            node = self.read(rule["fact"])
+            if not matches(node) or (cve and cve not in rule["cves"]):
+                continue
+            rules.append({**rule, "path": node["path"], **self._entry(node["topic"])})
+            related.update(rule["cves"])
+            topics.add(node["topic"])
+        for row in self.nodes.values():
+            if row["level"] != "L1" or not row.get("waf_vendor") or row.get("signature"):
+                continue
+            if not matches(row) or (cve and cve not in row.get("mentions", [])):
+                continue
+            references.append({k: row[k] for k in ("id", "title", "path", "waf_vendor", "topic")})
+            related.update(row.get("mentions", []))
+            topics.add(row["topic"])
+        advisories = []
+        for key, row in self.cves.items():
+            if (topic and topic != row["topic"]) or (cve and key != cve) or (vendor and key not in related):
+                continue
+            advisories.append({k: row[k] for k in ("id", "cve", "product", "topic", "path")})
+            topics.add(row["topic"])
+        return {"topics": [self._entry(t) for t in sorted(topics)], "advisories": advisories,
+                "rules": rules, "references": references}
+
     def search(self, query="", topic=None, level=None, kind=None):
         if not any((query, topic, level, kind)):
             return {"topics": [self._entry(t) for t in self.topics]}
@@ -139,9 +185,17 @@ class Knowledge:
             values = [key, row["title"], *row["aliases"]]
             if q in {v.casefold() for v in values}:
                 topics.add(key)
+        cve = self.cves.get(q.upper())
+        if cve:
+            topics.add(cve["topic"])
         for (_, sig), rule in self.rules.items():
             if sig.casefold() == q:
                 topics.add(self.read(rule["fact"])["topic"])
+        if topic:
+            topic = topic.strip().upper()
+        for row in self.nodes.values():
+            if q and row.get("waf_vendor", "").casefold() == q:
+                topics.add(row["topic"])
         # Exact identifiers must not return a longer CVE or CWE by prefix.
         identifier = re.fullmatch(r"(?:cve-\d{4}-\d+|cwe-\d+)", q)
         results = []
@@ -149,11 +203,15 @@ class Knowledge:
             if ((topic and row["topic"] != topic) or (level and row["level"] != level)
                     or (kind and row["type"] != kind)):
                 continue
+            if cve and row["level"] == "L1":
+                if q.upper() not in [row.get("cve"), *row.get("cves", []), *row.get("mentions", [])]:
+                    continue
             if q and row["topic"] not in topics and q != row["id"].casefold():
-                text = (row["type"] + " " + row["content"]).casefold()
-                if identifier or not all(word in text for word in q.split()):
+                text = " ".join([row["type"], row["title"], row["content"]]).casefold()
+                if identifier or topics or not all(word in text for word in q.split()):
                     continue
             results.append({"id": row["id"], "level": row["level"], "type": row["type"],
+                            "path": row["path"], "title": row["title"],
                             **self._entry(row["topic"])})
         return {"results": results}
 
@@ -172,8 +230,41 @@ class Knowledge:
             id = source.get("superseded_by")
         return {"checked_on": self.checked_on, "records": records}
 
-    def trace(self, id):
+    def trace(self, id, rule_id=None, cve=None, waf_vendor=None):
         nodes, active, sources = {}, set(), {}
+        root = self.read(id)
+        selected = self.read(rule_id) if rule_id else None
+        vendor = waf_vendor.strip().casefold() if waf_vendor else None
+        related = None
+        if vendor:
+            coverage = self.explore(topic=root["topic"], cve=cve, waf_vendor=vendor)
+            require(coverage["topics"], "vendor scope not available")
+            related = {r["cve"] for r in coverage["advisories"]}
+        if selected:
+            require(selected.get("signature") and selected["topic"] == root["topic"], "bad rule scope")
+        if cve:
+            cve = cve.strip().upper()
+            require(cve in self.cves and self.cves[cve]["topic"] == root["topic"], "bad CVE scope")
+            require(not selected or cve in selected["cves"], "no direct rule mapping")
+
+        def relevant(row):
+            if vendor and row.get("waf_vendor") and row["waf_vendor"].casefold() != vendor:
+                return False
+            if selected and row.get("waf_vendor") and row["waf_vendor"] != selected["waf_vendor"]:
+                return False
+            if row.get("signature"):
+                return (not selected or row["id"] == rule_id) and (not cve or cve in row["cves"])
+            if row.get("cve"):
+                if cve:
+                    return row["cve"] == cve
+                if related is not None and row["cve"] not in related:
+                    return False
+                return not selected or row["cve"] in selected["cves"]
+            if row.get("mentions") and selected and not set(row["mentions"]).intersection(selected["cves"]):
+                return False
+            if row.get("mentions") and cve and cve not in row["mentions"]:
+                return False
+            return True
 
         def visit(key):
             require(key not in active, "cyclic knowledge reference")
@@ -181,6 +272,9 @@ class Knowledge:
                 return
             active.add(key)
             row = self.read(key)
+            if not relevant(row):
+                active.remove(key)
+                return
             nodes[key] = row
             for sid in row["source_ids"]:
                 for record in self.source(sid)["records"]:
@@ -190,7 +284,11 @@ class Knowledge:
             active.remove(key)
 
         visit(id)
-        return {"root": id, "nodes": list(nodes.values()), "source_ids": list(sources)}
+        require(id in nodes and (not selected or rule_id in nodes), "scope not reachable")
+        if cve:
+            require(self.cves[cve]["id"] in nodes, "CVE not reachable")
+        visible = [{**row, "basis": [k for k in row["basis"] if k in nodes]} for row in nodes.values()]
+        return {"root": id, "nodes": visible, "source_ids": list(sources)}
 
     def pair(self, topic):
         require(topic in self.pairs, "unknown or inaccessible example")
@@ -205,12 +303,19 @@ class Knowledge:
         return {"system": self.prompt, "task": self.task, "version": self.catalog["version"],
                 "status": self.catalog["status"], "tools": copy.deepcopy(list(self.tools.values()))}
 
-    def prefetch(self, *, waf_vendor=None, signature=None, group=None, query=None, topic=None):
+    def prefetch(self, *, waf_vendor=None, signature=None, group=None, query=None, topic=None, cve=None):
         """Return public context only. The host keeps the event and user data separately."""
-        require(bool(waf_vendor) == bool(signature) and (not group or signature),
-                "supply both vendor and signature")
+        require((not signature or waf_vendor) and (not group or signature), "missing vendor or signature")
         result = {**self.start(), "tools": [], "routes": [], "sources": []}
         topics = []
+        match = {}
+        require(all(arg is None or (isinstance(arg, str) and arg.strip() and arg.isprintable())
+                    for arg in (query, topic, cve, signature, waf_vendor, group)), "invalid filters")
+        if topic:
+            topic = topic.strip().upper()
+        if query and query.strip().upper().startswith("CVE-"):
+            require(not cve or cve.strip().upper() == query.strip().upper(), "conflicting CVEs")
+            cve, query = query, None
         if signature:
             args = {"waf_vendor": waf_vendor, "signature": signature}
             if group is not None:
@@ -219,17 +324,40 @@ class Knowledge:
             result["rule_lookup"] = match
             if "topic" in match:
                 topics.append(match["topic"])
-        if query is not None or topic is not None:
+        if cve or (waf_vendor and not signature):
+            args = {k: v for k, v in (("waf_vendor", waf_vendor if not signature else None),
+                                       ("topic", topic), ("cve", cve)) if v is not None}
+            coverage = self.call("explore_catalog", args)
+            if not coverage["topics"]:
+                result["retrieval"] = "no_match"
+                result["choices"] = []
+                return result
+            topics.extend(item["topic"] for item in coverage["topics"])
+            if "rule" in match and cve and cve.strip().upper() not in match["rule"]["cves"]:
+                result["retrieval"] = "unverified_mapping"
+                return result
+        if query is not None or (topic is not None and not cve and (signature or not waf_vendor)):
             args = {k: v for k, v in (("query", query), ("topic", topic)) if v is not None}
             hits = self.call("search_knowledge", args)
-            topics.extend(hit["topic"] for hit in hits["results"])
+            found = {hit["topic"] for hit in hits["results"]}
+            if topics and waf_vendor and not signature:
+                topics = [t for t in topics if t in found]
+            else:
+                topics.extend(sorted(found))
         topics = list(dict.fromkeys(topics))
         if len(topics) != 1:
             result["retrieval"] = "ambiguous" if topics else "no_match"
             result["choices"] = [self._entry(t) for t in topics]
             return result
         topic = topics[0]
-        trace = self.call("trace_basis", {"id": self.entries[topic]["id"]})
+        scope = {"id": self.entries[topic]["id"]}
+        if "rule" in match:
+            scope["rule_id"] = match["rule"]["fact"]
+        elif waf_vendor and not signature:
+            scope["waf_vendor"] = waf_vendor
+        if cve:
+            scope["cve"] = cve
+        trace = self.call("trace_basis", scope)
         result["routes"].append(trace)
         result["retrieval"] = "context_found"
         sources = {}
@@ -253,7 +381,8 @@ def main():
         kb = Knowledge(ns.task)
         if ns.mode == "check" and not ns.args:
             data = {"tasks": {t: len(Knowledge(t).nodes) for t in kb.catalog["tasks"]},
-                    "sources": len(kb.sources), "rules": len(kb.rules)}
+                    "sources": len(kb.sources), "rules": len(kb.rules),
+                    "cves": len(kb.cves), "topics": len(kb.topics)}
         elif ns.mode == "start" and not ns.args:
             data = kb.start()
         elif ns.mode == "call" and len(ns.args) == 2:

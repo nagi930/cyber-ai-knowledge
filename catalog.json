@@ -1,11 +1,31 @@
 {
-  "version": "0.1.0",
+  "version": "0.2.0",
   "status": "draft",
   "topics": {
+    "LOG4J": {
+      "title": "Log4j와 JNDI 관련 탐지",
+      "aliases": [
+        "Log4Shell",
+        "JNDI",
+        "Log4j",
+        "로그 처리",
+        "Log4j Core"
+      ]
+    },
+    "PATH": {
+      "title": "경로 탐색",
+      "aliases": [
+        "Path Traversal",
+        "Directory Traversal",
+        "경로 조작",
+        "CWE-22",
+        "LFI",
+        "로컬 파일 포함"
+      ]
+    },
     "RSC": {
       "title": "React2Shell",
       "aliases": [
-        "CVE-2025-55182",
         "React2Shell",
         "React Server Components",
         "React 서버 컴포넌트",
@@ -23,6 +43,24 @@
         "CWE-89"
       ]
     },
+    "SSRF": {
+      "title": "서버 측 요청 위조",
+      "aliases": [
+        "SSRF",
+        "Server-Side Request Forgery",
+        "CWE-918",
+        "서버 요청 위조"
+      ]
+    },
+    "UPLOAD": {
+      "title": "파일 업로드",
+      "aliases": [
+        "File Upload",
+        "위험한 파일 업로드",
+        "CWE-434",
+        "파일 전송"
+      ]
+    },
     "XSS": {
       "title": "크로스 사이트 스크립팅",
       "aliases": [
@@ -38,9 +76,11 @@
       "title": "관측 사실",
       "types": [
         "규칙 식별",
-        "수집 범위",
         "변경 이력",
-        "영향 범위"
+        "수집 범위",
+        "영향 범위",
+        "제품 규칙",
+        "취약점 공지"
       ]
     },
     "L2": {
@@ -52,8 +92,8 @@
     "L3": {
       "title": "판단 기준",
       "types": [
-        "판단 기준",
-        "반례"
+        "반례",
+        "판단 기준"
       ]
     },
     "L4": {
@@ -66,19 +106,10 @@
     }
   },
   "tasks": {
-    "triage": {
-      "prompt": "L4/triage.md",
-      "tools": [
-        "lookup_rule",
-        "search_knowledge",
-        "read_knowledge",
-        "trace_basis",
-        "read_source"
-      ]
-    },
     "evaluate": {
       "prompt": "L4/evaluate.md",
       "tools": [
+        "explore_catalog",
         "lookup_rule",
         "search_knowledge",
         "read_knowledge",
@@ -90,12 +121,24 @@
     "select": {
       "prompt": "L4/select.md",
       "tools": [
+        "explore_catalog",
         "lookup_rule",
         "search_knowledge",
         "read_knowledge",
         "trace_basis",
         "read_source",
         "read_example_pair"
+      ]
+    },
+    "triage": {
+      "prompt": "L4/triage.md",
+      "tools": [
+        "explore_catalog",
+        "lookup_rule",
+        "search_knowledge",
+        "read_knowledge",
+        "trace_basis",
+        "read_source"
       ]
     }
   }

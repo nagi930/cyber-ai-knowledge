@@ -1,6 +1,14 @@
+---
+id: WALKTHROUGH-RSC
+type: 실습 안내
+status: draft
+version: 0.2.0
+updated: '2026-12-22'
+---
+
 # 같은 경보를 세 에이전트가 다루는 방법
 
-[합성 사례](pairs.json)의 `demo-rsc-017`은 실습용 설정이다. 공개된 Cloudflare 규칙 설명과 React 공지를 참조하지만 실제 고객이나 운영 기록은 포함하지 않는다.
+[합성 사례](pairs/RSC.md)의 `demo-rsc-017`은 실습용 설정이다. 공개된 Cloudflare 규칙 설명과 React 공지를 참조하지만 실제 고객이나 운영 기록은 포함하지 않는다.
 
 ## 고정한 사실과 바꾼 조건
 

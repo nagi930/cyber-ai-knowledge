@@ -1,10 +1,38 @@
+---
+id: README
+type: 사용 안내
+status: draft
+version: 0.2.0
+updated: '2026-12-22'
+---
+
 # Cyber AI Knowledge
 
-WAF 경보를 분석하고, 답변을 평가하고, 학습 사례 후보를 고를 때 사용하는 공개 지식 저장소다. 에이전트는 **L4 업무 프롬프트**로 시작한다. 주제와 업무에 맞는 절차를 고른 뒤 판단 기준과 반례, 취약점 원리, 제품별 사실과 출처를 찾아간다.
+**[공격 유형, CVE, WAF 제품별로 지식 찾아보기](INDEX.md)**  /  [한 사건을 세 업무에서 읽는 방법](examples/walkthrough.md)  /  [문서 작성 규칙](AUTHORING.md)
 
-**v0.1.0 검토안**  /  2026-12-22 자료 확인  /  React2Shell, SQL 삽입, XSS
+WAF 경보를 분석하고, 답변을 평가하고, 학습 사례 후보를 고르는 에이전트를 위한 공개 지식 저장소다. **지식 한 건은 YAML 프론트매터로 시작하는 Markdown 파일 하나**로 관리한다. JSON은 이 원본에서 만든 검색용 자료와 콘솔용 설명집이다.
 
-[합성 경보 한 건을 세 업무에서 읽는 예시](examples/walkthrough.md)부터 살펴볼 수 있다. Python 3.10 이상에서 표준 라이브러리만으로 실행한다. 외부 네트워크, API 키, 모델, 별도 데이터베이스가 필요하지 않다.
+**v0.2.0 검토안**  /  2026-12-22 확인  /  공개 출처 44건  /  7개 주제  /  11개 CVE  /  46개 규칙
+
+## 무엇부터 찾을까
+
+| 알고 있는 단서 | 시작할 곳 | 확인할 내용 |
+| --- | --- | --- |
+| 공격 유형 | [SSRF 기준](L3/SSRF-DECIDE.md), [경로 탐색 반례](L3/PATH-EXCEPT.md), [업로드 원리](L2/UPLOAD-MECH.md) | 같은 입력이 어떤 상황에서 정상일 수 있는가 |
+| 취약점 번호 | [CVE-2024-53677](L1/cve/CVE-2024-53677.md) | 어떤 제품과 처리 방식이 영향을 받는가 |
+| 제품과 규칙 | [AWS WAF 20건](L1/rules/aws), [Cloudflare 7건](L1/rules/cloudflare), [F5 9건](L1/rules/f5), [OWASP CRS 10건](L1/rules/crs) | 어떤 입력을 검사했는가. 공지에 특정 CVE와의 연결이 명시됐는가 |
+
+예를 들어 [F5 시그니처 200104768](L1/rules/f5/F5-200104768.md)과 [200004450](L1/rules/f5/F5-200004450.md)은 같은 [공식 대응 문서](sources/F5-JNDI.md)에 등장한다. 전자는 특정 JNDI 시그니처이고 후자는 범용이다. 두 규칙 모두 같은 주제에서 찾을 수 있지만 CVE-2021-44228의 직접 연결에 범용 규칙을 넣지 않았다.
+
+Python 3.10 이상에서 아래 명령을 실행하면 공개 자료를 오프라인으로 탐색한다. 이미 생성된 자료를 읽는 데에는 표준 라이브러리만 필요하다.
+
+```bash
+python3 knowledge.py call explore_catalog '{"topic":"PATH"}'
+python3 knowledge.py call explore_catalog '{"cve":"CVE-2021-44228","waf_vendor":"F5"}'
+python3 knowledge.py call explore_catalog '{"waf_vendor":"OWASP CRS","topic":"XSS"}'
+```
+
+`explore_catalog`의 `rules`는 검색 조건과 일치한 규칙이다. CVE를 지정하면 공급사 자료에 대응이 명시된 규칙만 남는다. `references`는 제품 참고 문서이며, 부분 ID와 여러 규칙을 묶은 공지도 여기에 포함된다. 특정 CVE의 규칙 수가 0이면 이 저장소에 직접 연결한 항목이 없다는 뜻이다.
 
 ## 시작할 업무 선택
 
@@ -14,7 +42,7 @@ WAF 경보를 분석하고, 답변을 평가하고, 학습 사례 후보를 고�
 | 분석 결과 평가 | [evaluate](L4/evaluate.md) | 주장별 근거 일치 여부, 반례와 수정 제안 |
 | 학습 사례 선정 | [select](L4/select.md) | 합성 사례의 선정 근거, 학습 과제, 제외 사유와 중복 검토 조건 |
 
-`catalog.json`이 업무별 프롬프트 파일과 허용 도구를 지정한다. 실행 호스트가 업무를 먼저 고정한다. 모델은 현재 업무의 도구만 호출한다. 관제 에이전트의 도구에서는 평가 지침과 학습 선정 지침, 합성 비교 사례에 접근할 수 없다. 저장소 자체는 공개돼 있다.
+세 프롬프트의 프론트매터에서 허용 도구를 지정한다. 모델이 처음 읽는 `system`에는 프론트매터를 제외한 업무 지침 본문이 들어간다. 실행 호스트가 업무를 먼저 고정한다. 모델은 현재 업무의 도구만 호출한다. 관제 에이전트의 도구에서는 평가 지침과 학습 선정 지침, 합성 비교 사례에 접근할 수 없다. 저장소 자체는 공개돼 있다.
 
 ## 한 건을 따라가기
 
@@ -38,14 +66,14 @@ flowchart TD
 
 ## 지식 유형과 근거
 
-| 계층 | 유형 | 항목 수 | 파일 |
+| 계층 | 유형 | 항목 수 | 원본 |
 | --- | --- | ---: | --- |
-| L4 업무 지침 | 관제 절차, 평가 기준, 학습 사례 선정 | 9 | [주제별 지침](L4/procedures.json), [도구 정의](L4/tools.json) |
-| L3 판단 기준 | 판단 기준, 반례 | 6 | [판단과 예외](L3/criteria.json) |
-| L2 취약점 원리 | 요청이 처리되는 과정과 영향 조건 | 3 | [원리](L2/mechanisms.json) |
-| L1 관측 사실 | 규칙 식별, 수집 범위, 변경 이력, 영향 범위 | 11 | [사실](L1/facts.json), [규칙 5개](L1/rules.json), [출처 17건](L1/sources.json) |
+| L4 업무 지침 | 주제별 관제 절차, 평가 기준, 학습 사례 선정 | 21 | [경보 분석](L4/triage), [결과 평가](L4/evaluate), [사례 선정](L4/select) |
+| L3 판단 기준 | 판단 기준과 반례 | 14 | [판단과 예외](L3) |
+| L2 취약점 원리 | 입력을 처리하는 과정과 영향 조건 | 7 | [원리](L2) |
+| L1 관측 사실 | 제품 규칙, 취약점 공지, 영향 범위, 수집 조건과 변경 이력 | 75 | [규칙](L1/rules), [CVE](L1/cve), [기타 사실](L1/facts) |
 
-L1과 L2는 공개 자료 요약이다. L3과 L4는 검토를 위해 작성한 제안이다. 프롬프트 3종과 도구 정의 6종, [합성 사례 3쌍](examples/pairs.json)은 위 29건과 별도로 관리한다. 이 저장소에 실제 고객 요청이나 분석가의 과거 판정은 포함하지 않는다.
+L1과 L2는 공개 자료의 요약이다. L3과 L4는 검토용 제안이다. 위 117건 외에 [출처](sources) 44건, L4 시작 프롬프트 3종, [읽기 전용 도구](L4/tools.json) 7종, [합성 사례](examples/pairs) 7쌍이 있다. 실제 고객 요청이나 분석가의 과거 판정은 포함하지 않는다.
 
 ## 직접 탐색
 
@@ -56,17 +84,18 @@ python3 knowledge.py start
 python3 knowledge.py call lookup_rule '{"waf_vendor":"AWS WAF","signature":"ReactJSRCE_BODY","group":"AWSManagedRulesKnownBadInputsRuleSet"}'
 python3 knowledge.py call search_knowledge '{"query":"CVE-2025-55182","level":"L4"}'
 python3 knowledge.py call read_knowledge '{"id":"RSC-10"}'
-python3 knowledge.py call trace_basis '{"id":"RSC-10"}'
+python3 knowledge.py call trace_basis '{"id":"RSC-10","rule_id":"AWS-RSC-BODY"}'
 python3 knowledge.py call read_source '{"id":"REACT"}'
 python3 knowledge.py call read_example_pair '{"topic":"RSC"}' --task evaluate
 ```
 
 | 도구 | 입력과 반환값 |
 | --- | --- |
+| `explore_catalog` | 공격 유형, CVE와 WAF 제품을 조합한다. 빈 객체로 등록된 선택지를 확인한다. |
 | `lookup_rule` | 벤더와 규칙명, 선택한 그룹을 대조한다. 그룹이 없으면 후보만 표시한다. |
 | `search_knowledge` | 공개 용어, CVE, CWE, 규칙명, 본문을 검색한다. `topic`, `level`, `kind`로 좁히고 빈 객체로 주제를 나열한다. |
 | `read_knowledge` | 선택한 ID의 본문, 유형, 연결된 지식과 출처를 반환한다. |
-| `trace_basis` | 하위 근거를 따라가며 중복 항목을 한 번만 반환한다. 각 항목의 `basis`에 원래 연결이 남는다. |
+| `trace_basis` | 하위 근거를 따라가며 중복 항목을 한 번만 반환한다. `rule_id`, `waf_vendor`, `cve`로 좁히면 그 범위 안의 연결만 `basis`에 남긴다. |
 | `read_source` | 출처의 발행처, 확인일, URL, 요약과 후속 정정을 읽는다. |
 | `read_example_pair` | 평가와 학습 사례 선정에서만 한 조건이 다른 합성 사례 쌍을 확인한다. |
 
@@ -94,24 +123,24 @@ if packet["retrieval"] == "context_found":
 
 호스트는 `system`을 먼저 적용하고 `routes`와 `sources`를 참조 자료로 구분해 전달한다. 평가와 사례 선정에는 `example`이 추가된다. 검색 인수에는 공개 용어만 사용한다. 운영 요청과 쿠키는 이 저장소와 조회 인수에 넣지 않는다.
 
-후보 주제가 없으면 `no_match`, 복수이면 `ambiguous`와 후보 목록을 반환한다. 조회 결과는 판정을 자동 할당하지 않는다. 그룹 불일치 또는 미등록 규칙에서 주제 검색이 성공해도 기존 `rule_lookup` 상태를 보존한다.
+규칙과 CVE가 직접 연결되지 않으면 `unverified_mapping`을 반환한다. 후보 주제가 없으면 `no_match`, 복수이면 `ambiguous`와 후보 목록을 반환한다. 조회 결과는 판정을 자동 할당하지 않는다. 그룹 불일치 또는 미등록 규칙에서 주제 검색이 성공해도 기존 `rule_lookup` 상태를 보존한다.
 
 ## WAF AI Console에서 검토하기
 
-[대상 콘솔의 시그니처 설명집 계약](https://github.com/nagix999/waf-ai-console/blob/7ae10c32ae3080a4365b00b98ce3c61be3e838db/backend/app/data/signature_explanations.md)에 맞춘 [설명집 후보](examples/console-catalog.json)를 제공한다. AWS WAF 벤더 키와 시그니처 이름은 실제 수집 형식과 대조해야 한다. Cloudflare 공지의 ID 끝자리는 정확 매칭에 쓰지 않는다.
+[대상 콘솔의 시그니처 설명집 계약](https://github.com/nagix999/waf-ai-console/blob/7ae10c32ae3080a4365b00b98ce3c61be3e838db/backend/app/data/signature_explanations.md)에 맞춘 [설명집 후보](examples/console-catalog.json)를 제공한다. 네 제품 및 규칙 집합의 벤더 키, 규칙 이름, 그룹과 판본은 실제 수집 형식과 대조해야 한다. 특히 Cloudflare 레거시 ID는 해당 형식의 과거 기록에만 사용한다. Cloudflare 공지의 ID 끝자리는 정확 매칭에 쓰지 않는다.
 
 설명집은 탐지 범위와 한계를 전달한다. 세 업무의 프롬프트와 탐색 기능은 별도 호스트에서 사용하는 인터페이스다. 콘솔에서 이 저장소를 자동으로 읽으려면 worker 연결과 별도 검증이 필요하다. 이 예시는 콘솔의 코드, 모델, DB, 운영 설정을 변경하지 않는다.
 
 ## 새 지식 추가와 검증
 
-1. [출처 대장](L1/sources.json)에 공개 문서의 ID, URL, 발행처, 확인한 내용과 문서 날짜를 기록한다. 수시로 수정되는 문서는 확인일을 기록한다. 후속 정정은 `superseded_by`로 연결한다. 개별 확인 시점이 다르면 해당 레코드에 확인일을 추가하고 전체 확인일은 전수 확인한 경우에만 바꾼다.
-2. L1 사실과 L2 원리에 `source_ids`를 넣는다. L3의 판단 기준과 반례를 `basis`로 연결한다. 공개 문서 요약은 `public_summary`, 자체 제안은 `proposed`로 표시한다.
-3. 새 주제는 [카탈로그](catalog.json)에 별칭과 함께 등록한다. 업무마다 L4 시작 항목 하나와 L3에서 L1까지의 경로를 만들고, 비교 사례는 별도의 합성 자료로 작성한다.
-4. 규칙을 추가할 때는 [규칙 목록](L1/rules.json)과 [설명집 예시](examples/console-catalog.json)를 함께 대조한다. 검토할 때는 코드와 자료를 같은 Git 커밋에 고정한다.
+[작성 안내](AUTHORING.md)의 형식대로 Markdown을 추가하고 실행한다. `PyYAML`은 편집본을 빌드할 때만 필요하다.
 
 ```bash
+python3 -m pip install -r requirements-dev.txt
+python3 build.py
+python3 build.py --check
 python3 knowledge.py check
 python3 -m unittest discover -s tests -v
 ```
 
-검사는 참조 누락, 순환, 중복 ID, 업무 간 자료 분리, 규칙 대조와 두 탐색 방식의 결과를 확인한다. 모델이 실제 사건을 얼마나 정확하게 판정하는지는 별도의 검증이 필요하다.
+이 검사는 프론트매터, 연결 관계, 업무별 접근 범위, 생성물 일치와 탐색 결과를 점검한다. 모델의 판정 정확도는 별도 검증이 필요하다.
