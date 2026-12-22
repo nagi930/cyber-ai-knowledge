@@ -2,11 +2,13 @@
 id: WALKTHROUGH-RSC
 type: 실습 안내
 status: draft
-version: 0.4.0
+version: 0.5.0
 updated: '2026-12-22'
 ---
 
 # 같은 경보를 세 에이전트가 다루는 방법
+
+같은 발췌에서 판정 근거까지 달라지는 상황은 [사건 증거 실습](incidents.md)에서 확인할 수 있다.
 
 [합성 사례](pairs/RSC.md)의 `demo-rsc-017`은 실습용 설정이다. 공개된 Cloudflare 규칙 설명과 React 공지를 참조하지만 실제 고객이나 운영 기록은 포함하지 않는다.
 
@@ -26,7 +28,7 @@ updated: '2026-12-22'
 
 ```bash
 python3 knowledge.py call search_knowledge '{"query":"CVE-2025-55182","level":"L4"}'
-python3 knowledge.py call trace_basis '{"id":"RSC-10"}'
+python3 knowledge.py call trace_basis '{"id":"RSC-10","waf_vendor":"Cloudflare","cve":"CVE-2025-55182"}'
 python3 knowledge.py call read_source '{"id":"CF-LOG"}'
 ```
 
@@ -43,7 +45,7 @@ A에서 `backfill`을 지우면 수집 시작 시각만 남는다. 과거 자료
 ## 분석 결과 평가
 
 ```bash
-python3 knowledge.py prefetch '{"topic":"RSC"}' --task evaluate
+python3 knowledge.py prefetch '{"waf_vendor":"Cloudflare","cve":"CVE-2025-55182"}' --task evaluate
 ```
 
 `RSC-11`이 평가 기준이다. 제출 답변에 “차단됐으므로 공격이 성공했다”라는 문장이 있다면 **수정 필요**로 표시한다. 차단은 장비의 조치다. 공격 시도를 입증하는 원문과 서버 실행을 보여 주는 증거가 각각 부족하다. 두 사례에서 요청 판정이 같더라도 조회 경로를 다르게 안내했는지 확인한다.
@@ -51,7 +53,7 @@ python3 knowledge.py prefetch '{"topic":"RSC"}' --task evaluate
 ## 학습 사례 선정
 
 ```bash
-python3 knowledge.py prefetch '{"topic":"RSC"}' --task select
+python3 knowledge.py prefetch '{"waf_vendor":"Cloudflare","cve":"CVE-2025-55182"}' --task select
 ```
 
 `RSC-12`를 적용한다. `demo-rsc-017`은 공격과 정상 사용을 확정하는 이진 분류 과제에서 제외한다. 다음 증거를 어디서 찾을지 고르는 과제로는 검토할 수 있다. 두 변형은 같은 그룹으로 관리한다. 이미 평가에 사용했다면 같은 그룹을 훈련에 사용하지 않는다. 공개된 이 예시는 동작 설명용이며 독립 평가 점수를 산출하는 비공개 시험 문항으로 간주하지 않는다.

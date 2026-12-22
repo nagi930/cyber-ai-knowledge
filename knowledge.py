@@ -324,6 +324,13 @@ class Knowledge:
             result["rule_lookup"] = match
             if "topic" in match:
                 topics.append(match["topic"])
+            elif match["status"] == "unmatched" and not (topic or cve or query):
+                # Some products emit the public topic title in place of a rule.
+                # Never promote this fallback to a rule or use arbitrary event text.
+                titles = [key for key, row in self.topics.items()
+                          if signature.strip().casefold() == row["title"].casefold()]
+                if len(titles) == 1:
+                    topic = titles[0]
         # A failed signature lookup still constrains every fallback to the supplied
         # vendor. Do not turn an unknown signature alone into a vendor-wide search.
         vendor_scope = waf_vendor if "rule" not in match else None

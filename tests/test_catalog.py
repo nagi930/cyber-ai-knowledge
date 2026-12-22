@@ -1,9 +1,8 @@
 import importlib.util
-import json
 import re
 import unittest
 
-from knowledge import Knowledge, ROOT, load
+from knowledge import Knowledge, ROOT
 
 
 class CatalogTests(unittest.TestCase):
@@ -162,11 +161,3 @@ class CatalogTests(unittest.TestCase):
                 self.assertEqual(p["rule_lookup"]["status"], "unmatched")
                 self.assertFalse(p["routes"] or p["sources"] or p["choices"])
                 self.assertNotIn("example", p)
-
-    def test_export_bounds(self):
-        entries = load("examples/console-catalog.json")["entries"]
-        self.assertLessEqual(len(entries), 200)
-        self.assertLessEqual(len(json.dumps(entries, ensure_ascii=False, sort_keys=True,
-                                            separators=(",", ":")).encode()), 262144)
-        for row in entries:
-            self.assertNotIn("demo-", row["signature_explanation"])

@@ -2,7 +2,7 @@
 id: INDEX
 type: 지식 색인
 status: draft
-version: 0.4.0
+version: 0.5.0
 updated: '2026-12-22'
 ---
 
@@ -16,7 +16,7 @@ updated: '2026-12-22'
 | --- | --- | --- | --- | --- | --- |
 | LOG4J | [Log4j와 JNDI 관련 탐지](L2/LOG4J-MECH.md) | [판단 기준](L3/LOG4J-DECIDE.md) / [반례](L3/LOG4J-EXCEPT.md) | [LOG4J-TRIAGE](L4/triage/LOG4J-TRIAGE.md) | [LOG4J-EVALUATE](L4/evaluate/LOG4J-EVALUATE.md) | [LOG4J-SELECT](L4/select/LOG4J-SELECT.md) |
 | PATH | [경로 탐색](L2/PATH-MECH.md) | [판단 기준](L3/PATH-DECIDE.md) / [반례](L3/PATH-EXCEPT.md) | [PATH-TRIAGE](L4/triage/PATH-TRIAGE.md) | [PATH-EVALUATE](L4/evaluate/PATH-EVALUATE.md) | [PATH-SELECT](L4/select/PATH-SELECT.md) |
-| RSC | [React2Shell](L2/RSC-7.md) | [판단 기준](L3/RSC-8.md) / [반례](L3/RSC-9.md) | [RSC-10](L4/triage/RSC-10.md) | [RSC-11](L4/evaluate/RSC-11.md) | [RSC-12](L4/select/RSC-12.md) |
+| RSC | [React2Shell](L2/RSC-7.md) | [판단 기준](L3/RSC-8.md) / [반례](L3/RSC-9.md) / [증거 대조](L3/RSC-COMPARE.md) | [RSC-10](L4/triage/RSC-10.md) | [RSC-11](L4/evaluate/RSC-11.md) | [RSC-12](L4/select/RSC-12.md) |
 | SQLI | [SQL 삽입](L2/SQLI-3.md) | [판단 기준](L3/SQLI-4.md) / [반례](L3/SQLI-5.md) | [SQLI-6](L4/triage/SQLI-6.md) | [SQLI-7](L4/evaluate/SQLI-7.md) | [SQLI-9](L4/select/SQLI-9.md) |
 | SSRF | [서버 측 요청 위조](L2/SSRF-MECH.md) | [판단 기준](L3/SSRF-DECIDE.md) / [반례](L3/SSRF-EXCEPT.md) | [SSRF-TRIAGE](L4/triage/SSRF-TRIAGE.md) | [SSRF-EVALUATE](L4/evaluate/SSRF-EVALUATE.md) | [SSRF-SELECT](L4/select/SSRF-SELECT.md) |
 | UPLOAD | [파일 업로드](L2/UPLOAD-MECH.md) | [판단 기준](L3/UPLOAD-DECIDE.md) / [반례](L3/UPLOAD-EXCEPT.md) | [UPLOAD-TRIAGE](L4/triage/UPLOAD-TRIAGE.md) | [UPLOAD-EVALUATE](L4/evaluate/UPLOAD-EVALUATE.md) | [UPLOAD-SELECT](L4/select/UPLOAD-SELECT.md) |

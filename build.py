@@ -8,7 +8,7 @@ import yaml
 
 from knowledge import FILES, ROOT, index, require
 
-VERSION = "0.4.0"
+VERSION = "0.5.0"
 LEVELS = {"L1": "관측 사실", "L2": "취약점 원리", "L3": "판단 기준", "L4": "업무 지침"}
 
 
@@ -116,21 +116,6 @@ def generate():
     out["examples/pairs.json"] = pairs
     out["L1/sources.json"] = {"checked_on": min(s["checked_on"] for s in sources), "sources": sources}
     out["L1/rules.json"] = rules
-    entries = []
-    for rule in rules:
-        doc = by_id[rule["fact"]]
-        ids = ", ".join(rule["cves"])
-        qualifier = " / " + rule["edition"] if rule.get("edition") else ""
-        description = f"{rule['group']}{qualifier} / {rule['field']}\n" + doc["content"]
-        if ids:
-            description += "\n공개 자료에서 " + ids + " 관련 규칙으로 분류한다."
-        entries.append({"waf_vendor": rule["waf_vendor"], "signature": rule["signature"],
-                        "signature_explanation": description,
-                        "reference_source": "\n".join(ledger[i]["url"] for i in doc["source_ids"])})
-    out["examples/console-catalog.json"] = {
-        "name": "공개 WAF 지식 예시 v" + VERSION,
-        "change_reason": "공개된 규칙의 유형과 적용 범위를 대조하는 테스트 후보",
-        "parent_id": None, "entries": entries}
     result = {p: json.dumps(data, ensure_ascii=False, indent=2) + "\n" for p, data in out.items()}
     result["INDEX.md"] = render_index(topics, docs, cves, rules, by_id)
     return result

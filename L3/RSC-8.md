@@ -5,6 +5,7 @@ type: 판단 기준
 topic: RSC
 origin: proposed
 basis:
+- RSC-COMPARE
 - RSC-1
 - RSC-2
 - RSC-3
@@ -14,13 +15,17 @@ basis:
 - AWS-RSC-BODY
 source_ids: []
 status: draft
-version: 0.4.0
+version: 0.5.0
 updated: '2026-12-22'
 ---
 
 # React2Shell / 판단 기준
 
 규칙이 가리키는 취약점, 요청의 성격, 서버 구성, 실제 실행 결과를 따로 답한다. 제품, 규칙 집합, 전체 ID와 적용 시점이 맞으면 해당 규칙의 설명을 사용할 수 있다. 공지의 끝자리만으로는 개별 규칙 대응을 결정할 수 없다.
+
+## 무엇을 근거로 삼는가
+
+`RSC-COMPARE`를 사용해 같은 요청에서 얻은 값과 적용되는 처리 명세를 연결한다. 공격 시도, 정책 위반, 정상 사용, 근거 부족 중 무엇을 설명할 수 있는지 정한다. 요청 판정 옆에 그 근거가 되는 원문 위치를 붙인다. 적용 버전, 처리 결과, 수집 범위는 별개의 주장으로 분리한다.
 
 ## 요청에서 구별할 두 설명
 
@@ -36,6 +41,7 @@ updated: '2026-12-22'
 
 ## 근거와 출처
 
+- [RSC-COMPARE / 의심 구간과 처리 단계 대조](RSC-COMPARE.md)
 - [RSC-1 / Cloudflare의 React 규칙 변경 이력](../L1/facts/RSC-1.md)
 - [RSC-2 / AWS WAF의 React 본문 검사와 상세 기록](../L1/facts/RSC-2.md)
 - [RSC-3 / Cloudflare 일치 문자열의 보관 범위](../L1/facts/RSC-3.md)

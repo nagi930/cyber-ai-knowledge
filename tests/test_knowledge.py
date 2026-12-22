@@ -80,22 +80,6 @@ class ToolTests(unittest.TestCase):
         self.assertEqual(lookup("Cloudflare", "5fb92fba")["status"], "unmatched")
         self.assertEqual(lookup("Other WAF", "SQLi_BODY")["status"], "unmatched")
 
-    def test_console_catalog(self):
-        entries = load("examples/console-catalog.json")["entries"]
-        rules = load("L1/rules.json")
-        self.assertEqual([(r["waf_vendor"], r["signature"]) for r in entries],
-                         [(r["waf_vendor"], r["signature"]) for r in rules])
-        for entry, rule in zip(entries, rules):
-            response = self.kb.prefetch(waf_vendor=entry["waf_vendor"], signature=entry["signature"],
-                                        group=rule["group"])
-            self.assertEqual(response["rule_lookup"]["status"], "matched")
-            self.assertIn(rule["fact"], [i["id"] for i in response["routes"][0]["nodes"]])
-            self.assertLessEqual(len(entry["signature_explanation"]), 2000)
-            self.assertLessEqual(len(entry["reference_source"]), 1000)
-            self.assertIn(rule["group"], entry["signature_explanation"])
-            self.assertTrue(set(entry["reference_source"].splitlines()) <=
-                            {s["url"] for s in response["sources"]})
-
     def test_query(self):
         for q, t in (("cve-2025-55182", "RSC"), ("CWE-89", "SQLI"),
                      ("크로스 사이트 스크립팅", "XSS"), ("SQLi_BODY", "SQLI")):
