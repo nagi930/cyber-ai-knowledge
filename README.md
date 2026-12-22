@@ -8,11 +8,13 @@ updated: '2026-12-22'
 
 # Cyber AI Knowledge
 
-**[공격 유형, CVE, WAF 제품별로 지식 찾아보기](INDEX.md)**  /  [한 사건을 세 업무에서 읽는 방법](examples/walkthrough.md)  /  [문서 작성 규칙](AUTHORING.md)
+**[공격 유형, CVE, WAF 제품별로 지식 찾아보기](INDEX.md)**  /  [한 사건을 세 업무에서 읽는 방법](examples/walkthrough.md)  /  [L1부터 L4까지 지식 작성 지침](AUTHORING.md)
 
 WAF 경보를 분석하고, 답변을 평가하고, 학습 사례 후보를 고르는 에이전트를 위한 공개 지식 저장소다. **지식 한 건은 YAML 프론트매터로 시작하는 Markdown 파일 하나**로 관리한다. JSON은 이 원본에서 만든 검색용 자료와 콘솔용 설명집이다.
 
 **v0.2.0 검토안**  /  2026-12-22 확인  /  공개 출처 44건  /  7개 주제  /  11개 CVE  /  46개 규칙
+
+새 지식을 쓰기 전 [계층별 작성법](AUTHORING.md)과 [React2Shell 작성 예시](authoring/react2shell.md)를 읽는다. 기존 초안의 품질은 [반례와 검토 기준](authoring/review.md)으로 점검한다.
 
 ## 무엇부터 찾을까
 
