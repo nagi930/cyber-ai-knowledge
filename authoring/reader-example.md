@@ -2,7 +2,7 @@
 id: GUIDE-READER-EXAMPLE
 type: 지식 퇴고 예시
 status: draft
-version: 2.0.0
+version: 2.1.0
 updated: '2026-12-22'
 ---
 
@@ -31,24 +31,26 @@ updated: '2026-12-22'
 
 > 공급자가 시그니처를 배포하면 운영자는 적용할 판본을 확보할 수 있다. 이 검사가 요청에 영향을 주려면 요청을 처리한 장비가 그 서비스에 적용한 정책에서 해당 판본을 사용해야 한다. 적용 중인 규칙도 입력과 일치하지 않거나 탐지만 수행할 수 있다. 요청 전체의 차단 결과만 보면 어느 탐지 결과가 차단으로 이어졌는지 구분할 수 없다.
 
-이 문단은 [제품 해석](../L2/RSC-PIO-FLOW.md)의 논리를 요약한 것이다. 어느 상황에 어떤 기록이 필요한지 설명한다. 개별 제품의 기본 정책이나 특정 화면의 동작을 새로 단정하지 않는다.
+이 문단은 [제품 해석](../L2/cybersecurity/react2shell/webfront-k-시그니처-배포와-차단-과정.md)의 논리를 요약한 것이다. 어느 상황에 어떤 기록이 필요한지 설명한다. 개별 제품의 기본 정책이나 특정 화면의 동작을 새로 단정하지 않는다.
 
 ## L3에 남길 판단 기준
 
-아래 블록은 [기존 판단 기준](../L3/RSC-PIO-CHECK.md)을 대상으로 한 **수정 예시**다. 블록 안의 상대 링크는 대상 지식 파일 위치를 기준으로 한다. 같은 ID를 다시 등록하지 않는다.
+아래 블록은 [기존 판단 기준](../L3/cybersecurity/react2shell/webfront-k-전용-시그니처-차단-사유-판정.md)을 대상으로 한 **수정 예시**다. 아래 링크는 작성자가 이 페이지에서 열어 볼 수 있도록 본문 예시와 분리했다. 실제 지식에는 해당 원본의 위치에 맞춘 상대 링크를 넣는다. 같은 ID를 다시 등록하지 않는다.
 
 ```markdown
 ---
 id: RSC-PIO-CHECK
 level: L3
-type: 제품 판단 기준
+type: knowledge
+domain: cybersecurity
+tags: [제품 판단 기준]
 topic: RSC
 origin: proposed
 waf_vendor: PIOLINK
 basis: [RSC-PIO-FLOW, RSC-PIO-APPLY, RSC-PIO-LOG, RSC-COMPARE, RSC-9]
 source_ids: []
 status: draft
-version: 0.9.1
+version: 0.11.0
 updated: '2026-12-22'
 ---
 
@@ -71,14 +73,15 @@ updated: '2026-12-22'
 
 차단 사유를 특정하지 못해도 요청 자체를 분석할 수 있다. 입력의 정상 용도와 같은 요청에 연결된 처리 기록을 대조한다. 다른 요청의 관측은 제외한다. 실행 여부를 판단하려면 운영 환경에서 해당 요청과 연결되는 실행 근거가 필요하다. (`RSC-COMPARE`, `RSC-9`)
 
-## 근거와 출처
-
-- [RSC-PIO-FLOW / 배포에서 실제 차단까지](../L2/RSC-PIO-FLOW.md)
-- [RSC-PIO-APPLY / 처리 장비와 적용 시점](../L1/facts/RSC-PIO-APPLY.md)
-- [RSC-PIO-LOG / 로그별 확인 범위](../L1/facts/RSC-PIO-LOG.md)
-- [RSC-COMPARE / 입력과 처리 기록 대조](../L3/RSC-COMPARE.md)
-- [RSC-9 / 판단을 제한하는 반례](../L3/RSC-9.md)
 ```
+
+### 예시의 근거와 출처
+
+- [RSC-PIO-FLOW / 배포에서 실제 차단까지](../L2/cybersecurity/react2shell/webfront-k-시그니처-배포와-차단-과정.md)
+- [RSC-PIO-APPLY / 처리 장비와 적용 시점](../L1/cybersecurity/react2shell/facts/webfront-k-이중화-장비의-정책-적용-시점.md)
+- [RSC-PIO-LOG / 로그별 확인 범위](../L1/cybersecurity/react2shell/facts/webfront-k-보안-접근-감사-로그-범위.md)
+- [RSC-COMPARE / 입력과 처리 기록 대조](../L3/cybersecurity/react2shell/의심-입력의-용도와-처리-증거-대조.md)
+- [RSC-9 / 판단을 제한하는 반례](../L3/cybersecurity/react2shell/요청-판정을-바꾸는-반례.md)
 
 ## L4에 남길 절차
 

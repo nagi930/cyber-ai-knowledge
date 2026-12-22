@@ -80,7 +80,7 @@ class PracticeTests(unittest.TestCase):
                 kb = Knowledge(task)
                 route = kb.prefetch(topic=topic)["routes"][0]
                 self.assertTrue({"취약점 원리", "반례", "판단 기준"} <=
-                                {node["type"] for node in route["nodes"]})
+                                {tag for node in route["nodes"] for tag in node.get("tags", [])})
 
     def test_editorial_frontmatter_and_headings(self):
         from build import parse

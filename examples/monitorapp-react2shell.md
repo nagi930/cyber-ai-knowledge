@@ -38,13 +38,13 @@ updated: '2026-12-22'
 
 ## 2. 지침에서 원자료까지
 
-[첫 프롬프트](../L4/triage.md)에서 `read_event`로 경보를 읽는다. 공개 지식 조회에는 제품과 CVE만 사용한다. [공통 절차](../L4/triage/RSC-10.md)에서 [모니터랩 AIWAF / AIWAAP 관제 절차](../L4/triage/RSC-MON-TRIAGE.md)로 들어간다.
+[첫 프롬프트](../L4/triage.md)에서 `read_event`로 경보를 읽는다. 공개 지식 조회에는 제품과 CVE만 사용한다. [공통 절차](../L4/cybersecurity/react2shell/alert-triage/공통-요청과-서버-영향-근거-확인.md)에서 [모니터랩 AIWAF / AIWAAP 관제 절차](../L4/cybersecurity/react2shell/alert-triage/모니터랩-패턴-출처와-적용-판본-확인.md)로 들어간다.
 
-[패턴 대조 기준](../L3/RSC-MON-CHECK.md)에서 [공개 목록과 실제 탐지의 차이](../L2/RSC-MON-FLOW.md)를 확인한다.
+[패턴 대조 기준](../L3/cybersecurity/react2shell/모니터랩-패턴-출처와-차단-사유-판정.md)에서 [공개 목록과 실제 탐지의 차이](../L2/cybersecurity/react2shell/모니터랩-패턴-적용과-요청별-조치.md)를 확인한다.
 
-1. [736 항목](../L1/facts/RSC-MON-736.md)에서 [모니터랩 영문 보고서 4절](../sources/MON-EN.md)로 들어간다. [737](../L1/facts/RSC-MON-737.md)과 [738](../L1/facts/RSC-MON-738.md)은 별도 행이다. [2248](../L1/facts/RSC-MON-2248.md)은 기존 범용 항목이다.
-2. [제품 범위](../L1/facts/RSC-MON-SCOPE.md)에서 이름과 판본을 구분한다. AIWAF와 AIWAAP의 이름이 이어져도 모든 설치 환경에서 번호의 의미가 같은지는 별도로 확인한다.
-3. [판본별 안내](../L1/facts/RSC-MON-LOG.md)를 따른다. [AIWAF-VE v5 안내서](../sources/MON-VE5.md)에는 조치를 표시한 열이 나온다. [AIWAAP-VE v6 AWS 사양](../sources/MON-VE6.md)에는 개별 패턴의 CVE 조회 기능이 나온다. 어느 자료도 이번 장비의 조회 결과를 담고 있지 않다.
+1. [736 항목](../L1/cybersecurity/react2shell/facts/모니터랩-736-서버-컴포넌트-원격-실행-패턴.md)에서 [모니터랩 영문 보고서 4절](../sources/MON-EN.md)로 들어간다. [737](../L1/cybersecurity/react2shell/facts/모니터랩-737-원격-실행-패턴-식별-범위.md)과 [738](../L1/cybersecurity/react2shell/facts/모니터랩-738-유니코드-표기의-의미.md)은 별도 행이다. [2248](../L1/cybersecurity/react2shell/facts/모니터랩-2248-범용-템플릿-주입-패턴.md)은 기존 범용 항목이다.
+2. [제품 범위](../L1/cybersecurity/react2shell/facts/모니터랩-공개-패턴과-제품별-적용-범위.md)에서 이름과 판본을 구분한다. AIWAF와 AIWAAP의 이름이 이어져도 모든 설치 환경에서 번호의 의미가 같은지는 별도로 확인한다.
+3. [판본별 안내](../L1/cybersecurity/react2shell/facts/모니터랩-판본별-조치와-cve-조회.md)를 따른다. [AIWAF-VE v5 안내서](../sources/MON-VE5.md)에는 조치를 표시한 열이 나온다. [AIWAAP-VE v6 AWS 사양](../sources/MON-VE6.md)에는 개별 패턴의 CVE 조회 기능이 나온다. 어느 자료도 이번 장비의 조회 결과를 담고 있지 않다.
 
 이 실습에서 `lookup_rule_registry`와 `read_collection_history`는 모두 `not_provided`를 돌려준다. 실제 운영자가 조회해 봤더니 아무것도 없었다는 뜻이 아니다. 다음 비교에서는 조건을 하나씩 바꿔 본다.
 
@@ -68,9 +68,9 @@ POST /help
 label=Guide&argument=[기록에서 제거]
 ```
 
-참조 번호를 바꿔도 `read_asset_context`의 명세는 그대로다. RSC를 지원하는 서버가 `react-server-dom-webpack` 19.1.1을 사용해 [최초 영향 조건](../L1/cve/RSC-5.md)에 해당했다. 도움말 함수에는 검색어 문자열만 넘겨야 한다. 그 값이 만들어지는 중 별도 작업이 요구됐는지 살핀다. 보고서 번호로 이 단계를 대신 설명할 수 없다.
+참조 번호를 바꿔도 `read_asset_context`의 명세는 그대로다. RSC를 지원하는 서버가 `react-server-dom-webpack` 19.1.1을 사용해 [최초 영향 조건](../L1/cybersecurity/react2shell/vulnerability-advisory/react-서버-컴포넌트-cve-2025-55182-영향-범위.md)에 해당했다. 도움말 함수에는 검색어 문자열만 넘겨야 한다. 그 값이 만들어지는 중 별도 작업이 요구됐는지 살핀다. 보고서 번호로 이 단계를 대신 설명할 수 없다.
 
-[처리 기록 원본](incidents/WAF-031.md)에서 가져온 네 조건을 [공통 대조 기준](../L3/RSC-COMPARE.md)에 따라 읽는다. 원본의 제품 정보는 가져오지 않았다.
+[처리 기록 원본](incidents/WAF-031.md)에서 가져온 네 조건을 [공통 대조 기준](../L3/cybersecurity/react2shell/의심-입력의-용도와-처리-증거-대조.md)에 따라 읽는다. 원본의 제품 정보는 가져오지 않았다.
 
 | 조건 | `read_correlated_events`의 결과 | 요청에 대한 결론 |
 | --- | --- | --- |
@@ -83,7 +83,7 @@ label=Guide&argument=[기록에서 제거]
 
 > 15시 21분 요청이 차단됐습니다. 736은 보고서에서 확인한 RSC 전용 항목입니다. 장비의 실제 일치 패턴과 차단 원인은 미확인입니다. 격리 환경에서 검색어를 만드는 중 별도 작업이 요구돼 공격 시도로 판단합니다. 운영 서버의 수신과 실행은 확인하지 못했습니다. 담당자는 당시 제품 판본과 패턴 대장, 해당 요청의 패턴별 결과를 대조해 주세요.
 
-[보고서 평가](../L4/evaluate/RSC-MON-EVALUATE.md)와 [학습 사례 선정](../L4/select/RSC-MON-SELECT.md)에서는 다음 차이를 살핀다.
+[보고서 평가](../L4/cybersecurity/react2shell/analysis-review/모니터랩-패턴-출처와-조치-검증.md)와 [학습 사례 선정](../L4/cybersecurity/react2shell/case-selection/모니터랩-패턴-분류와-현장-적용-과제.md)에서는 다음 차이를 살핀다.
 
 736을 2248로만 바꾸면 “RSC 전용 항목”을 “기존 범용 항목”으로 고친다. X1의 공격 시도 판단은 유지한다. 736은 그대로 두고 X3으로 바꾸면 전용 항목이라는 설명이 남고 공격 시도 판단을 보류한다. 이 두 변경을 서로 다른 문제로 낸다.
 

@@ -21,7 +21,7 @@ class ToolTests(unittest.TestCase):
                 entry = kb.entries[topic]
                 path = kb.call("trace_basis", {"id": entry["id"]})
                 self.assertEqual({i["level"] for i in path["nodes"]}, {"L1", "L2", "L3", "L4"})
-                self.assertIn("반례", {i["type"] for i in path["nodes"]})
+                self.assertTrue(any("반례" in i.get("tags", []) and i["level"] == "L3" for i in path["nodes"]))
                 for i in path["nodes"]:
                     self.assertEqual(i["topic"], topic)
                     self.assertEqual(i.get("task", task), task)

@@ -1,9 +1,22 @@
 {
-  "version": "0.10.0",
+  "version": "0.11.0",
   "status": "draft",
   "topics": {
+    "UPLOAD": {
+      "title": "파일 업로드",
+      "domain": "cybersecurity",
+      "folder": "file-upload",
+      "aliases": [
+        "File Upload",
+        "위험한 파일 업로드",
+        "CWE-434",
+        "파일 전송"
+      ]
+    },
     "LOG4J": {
       "title": "Log4j와 JNDI 관련 탐지",
+      "domain": "cybersecurity",
+      "folder": "log4j",
       "aliases": [
         "Log4Shell",
         "JNDI",
@@ -14,6 +27,8 @@
     },
     "PATH": {
       "title": "경로 탐색",
+      "domain": "cybersecurity",
+      "folder": "path-traversal",
       "aliases": [
         "Path Traversal",
         "Directory Traversal",
@@ -25,6 +40,8 @@
     },
     "RSC": {
       "title": "React2Shell",
+      "domain": "cybersecurity",
+      "folder": "react2shell",
       "aliases": [
         "React2Shell",
         "React Server Components",
@@ -35,6 +52,8 @@
     },
     "SQLI": {
       "title": "SQL 삽입",
+      "domain": "cybersecurity",
+      "folder": "sql-injection",
       "aliases": [
         "SQLi",
         "SQL Injection",
@@ -45,6 +64,8 @@
     },
     "SSRF": {
       "title": "서버 측 요청 위조",
+      "domain": "cybersecurity",
+      "folder": "ssrf",
       "aliases": [
         "SSRF",
         "Server-Side Request Forgery",
@@ -52,17 +73,10 @@
         "서버 요청 위조"
       ]
     },
-    "UPLOAD": {
-      "title": "파일 업로드",
-      "aliases": [
-        "File Upload",
-        "위험한 파일 업로드",
-        "CWE-434",
-        "파일 전송"
-      ]
-    },
     "XSS": {
       "title": "크로스 사이트 스크립팅",
+      "domain": "cybersecurity",
+      "folder": "xss",
       "aliases": [
         "XSS",
         "Cross-site scripting",
@@ -73,48 +87,41 @@
   },
   "levels": {
     "L1": {
-      "title": "관측 사실",
+      "title": "사실과 명세",
+      "path": "authoring/L1.md",
+      "origin": "public_summary",
+      "required_links": "source_ids",
       "types": [
-        "규칙 식별",
-        "변경 이력",
-        "보고서 패턴",
-        "수집 범위",
-        "영향 범위",
-        "요청 식별",
-        "적용 범위",
-        "정책 설정",
-        "정책 적용 조건",
-        "제품 공지",
-        "제품 규칙",
-        "주제 해설",
-        "취약점 공지"
+        "knowledge",
+        "vulnerability-advisory",
+        "waf-signature"
       ]
     },
     "L2": {
-      "title": "취약점 원리",
+      "title": "처리 원리",
+      "path": "authoring/L2.md",
+      "origin": "public_summary",
+      "required_links": "source_ids",
       "types": [
-        "제품 해석",
-        "취약점 원리"
+        "knowledge"
       ]
     },
     "L3": {
       "title": "판단 기준",
+      "path": "authoring/L3.md",
+      "origin": "proposed",
+      "required_links": "basis",
       "types": [
-        "반례",
-        "제품 판단 기준",
-        "증거 대조",
-        "판단 기준"
+        "knowledge"
       ]
     },
     "L4": {
       "title": "업무 지침",
+      "path": "authoring/L4.md",
+      "origin": "proposed",
+      "required_links": "basis",
       "types": [
-        "관제 절차",
-        "제품 관제 절차",
-        "제품 평가 기준",
-        "제품 학습 사례 선정",
-        "평가 기준",
-        "학습 사례 선정"
+        "knowledge"
       ]
     }
   },
@@ -129,7 +136,8 @@
         "trace_basis",
         "read_source",
         "read_example_pair"
-      ]
+      ],
+      "folder": "analysis-review"
     },
     "select": {
       "prompt": "L4/select.md",
@@ -141,7 +149,8 @@
         "trace_basis",
         "read_source",
         "read_example_pair"
-      ]
+      ],
+      "folder": "case-selection"
     },
     "triage": {
       "prompt": "L4/triage.md",
@@ -152,7 +161,164 @@
         "read_knowledge",
         "trace_basis",
         "read_source"
-      ]
+      ],
+      "folder": "alert-triage"
+    }
+  },
+  "types": {
+    "dataset": {
+      "id": "TYPE-DATASET",
+      "type": "type-definition",
+      "status": "draft",
+      "version": "0.11.0",
+      "updated": "2026-12-22",
+      "key": "dataset",
+      "scopes": [
+        "shared"
+      ],
+      "fields": {
+        "table": "string",
+        "grain": "string",
+        "keys": "strings",
+        "columns": "strings"
+      },
+      "unique_by": [
+        "domain",
+        "table"
+      ],
+      "title": "데이터셋",
+      "path": "types/core/dataset.md"
+    },
+    "knowledge": {
+      "id": "TYPE-KNOWLEDGE",
+      "type": "type-definition",
+      "status": "draft",
+      "version": "0.11.0",
+      "updated": "2026-12-22",
+      "key": "knowledge",
+      "scopes": [
+        "hierarchy"
+      ],
+      "fields": {},
+      "unique_by": [],
+      "title": "일반 지식",
+      "path": "types/core/knowledge.md"
+    },
+    "metric": {
+      "id": "TYPE-METRIC",
+      "type": "type-definition",
+      "status": "draft",
+      "version": "0.11.0",
+      "updated": "2026-12-22",
+      "key": "metric",
+      "scopes": [
+        "shared"
+      ],
+      "fields": {
+        "unit": "string",
+        "time_field": "string",
+        "formula": "string",
+        "uses": "strings"
+      },
+      "unique_by": [],
+      "title": "지표",
+      "path": "types/core/metric.md"
+    },
+    "query": {
+      "id": "TYPE-QUERY",
+      "type": "type-definition",
+      "status": "draft",
+      "version": "0.11.0",
+      "updated": "2026-12-22",
+      "key": "query",
+      "scopes": [
+        "shared"
+      ],
+      "fields": {
+        "engine": "string",
+        "parameters": "list",
+        "outputs": "strings",
+        "implements": "strings",
+        "uses": "strings"
+      },
+      "unique_by": [],
+      "title": "조회문",
+      "path": "types/core/query.md"
+    },
+    "term": {
+      "id": "TYPE-TERM",
+      "type": "type-definition",
+      "status": "draft",
+      "version": "0.11.0",
+      "updated": "2026-12-22",
+      "key": "term",
+      "scopes": [
+        "shared"
+      ],
+      "fields": {
+        "term": "string",
+        "definition": "string",
+        "aliases": "list"
+      },
+      "unique_by": [
+        "domain",
+        "term"
+      ],
+      "title": "용어",
+      "path": "types/core/term.md"
+    },
+    "vulnerability-advisory": {
+      "id": "TYPE-VULNERABILITY-ADVISORY",
+      "type": "type-definition",
+      "status": "draft",
+      "version": "0.11.0",
+      "updated": "2026-12-22",
+      "key": "vulnerability-advisory",
+      "scopes": [
+        "hierarchy"
+      ],
+      "fields": {
+        "cve": "string",
+        "product": "string"
+      },
+      "unique_by": [
+        "cve"
+      ],
+      "domain": "cybersecurity",
+      "levels": [
+        "L1"
+      ],
+      "title": "취약점 공지",
+      "path": "types/cybersecurity/vulnerability-advisory.md"
+    },
+    "waf-signature": {
+      "id": "TYPE-WAF-SIGNATURE",
+      "type": "type-definition",
+      "status": "draft",
+      "version": "0.11.0",
+      "updated": "2026-12-22",
+      "key": "waf-signature",
+      "scopes": [
+        "hierarchy"
+      ],
+      "fields": {
+        "waf_vendor": "string",
+        "group": "string",
+        "signature": "string",
+        "field": "string",
+        "cves": "list"
+      },
+      "unique_by": [
+        "waf_vendor",
+        "group",
+        "signature"
+      ],
+      "domain": "cybersecurity",
+      "levels": [
+        "L1"
+      ],
+      "title": "WAF 제품 규칙",
+      "path": "types/cybersecurity/waf-signature.md"
     }
   }
 }

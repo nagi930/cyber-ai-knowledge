@@ -1,0 +1,125 @@
+[
+  {
+    "id": "DATA-WAF-MATCH",
+    "type": "dataset",
+    "status": "draft",
+    "version": "0.11.0",
+    "updated": "2026-12-22",
+    "domain": "cybersecurity",
+    "origin": "proposed",
+    "table": "rule_match",
+    "grain": "요청과 규칙 조합당 한 행",
+    "keys": [
+      "request_key",
+      "rule_id"
+    ],
+    "columns": [
+      "request_key",
+      "rule_id",
+      "is_rsc",
+      "is_cause"
+    ],
+    "references": [
+      "DATA-WAF-REQUEST"
+    ],
+    "title": "요청과 규칙별 일치 내역",
+    "path": "shared/cybersecurity/dataset/요청과-규칙별-일치-내역.md",
+    "content": "규칙 하나가 같은 요청의 여러 위치에 일치해도 이 합성 마트에서는 한 행으로 기록한다. 요청 하나에 서로 다른 규칙이 일치하면 행이 늘어난다. `request_key`로 요청 마트와 연결했을 때 요청 수를 세려면 요청 단위로 다시 묶는다.\n\n| 열 | 의미와 제약 |\n| --- | --- |\n| `request_key` | [요청 마트](요청별-waf-최종-조치.md)의 처리 키다. 대응하는 요청이 없으면 집계 전에 원천을 확인한다. |\n| `rule_id` | 제품군, 적용 판본과 규칙 식별자를 확인한 합성 규칙 키다. 보고서 숫자 하나로 만들지 않는다. |\n| `is_rsc` | React2Shell 대응으로 확인한 규칙은 1, 다른 규칙은 0, 미분류는 NULL이다. |\n| `is_cause` | 요청별 차단 사유에 포함됐으면 1, 포함되지 않았음이 확인되면 0, 알 수 없으면 NULL이다. |\n\n원천은 합성 요청별 규칙 기록이다. 중복이나 상충하는 값은 검토한 뒤에만 연결한다. 미수집 구간과 판본 미확인은 지표의 한계로 밝힌다."
+  },
+  {
+    "id": "DATA-WAF-REQUEST",
+    "type": "dataset",
+    "status": "draft",
+    "version": "0.11.0",
+    "updated": "2026-12-22",
+    "domain": "cybersecurity",
+    "origin": "proposed",
+    "table": "waf_request",
+    "grain": "WAF 처리 건당 한 행",
+    "keys": [
+      "request_key"
+    ],
+    "columns": [
+      "request_key",
+      "event_utc",
+      "final_action",
+      "causes_complete"
+    ],
+    "references": [
+      "TERM-WAF-BLOCK"
+    ],
+    "title": "요청별 WAF 최종 조치",
+    "path": "shared/cybersecurity/dataset/요청별-waf-최종-조치.md",
+    "content": "방화벽이 한 요청을 처리한 결과를 한 행에 기록하는 합성 마트 명세다. 여러 장비에 걸친 사용자 요청 수를 세려면 장비 사이의 연결 근거가 별도로 필요하다.\n\n| 열 | 의미와 제약 |\n| --- | --- |\n| `request_key` | 전체 분석 범위에서 유일한 처리 키다. 출처 시스템의 ID가 중복될 수 있으면 장비와 서비스 범위를 먼저 구분한다. |\n| `event_utc` | 처리 시각을 UTC로 통일한 문자열이다. 초 단위의 `YYYY-MM-DDTHH:MM:SSZ` 형식을 사용한다. |\n| `final_action` | 요청별 최종 조치다. `BLOCK`은 차단, `ALLOW`는 허용이며 미확인 값은 NULL이다. |\n| `causes_complete` | 차단 사유 전체를 대조할 수 있을 때만 1이다. 불완전하면 0, 확인하지 못하면 NULL이다. |\n\n원천은 공개 실습용 합성 입력이다. 보고 전에 기간 누락, 시간대, 키 중복, 조치 미확인을 확인한다. 운영 보존 기간이나 갱신 주기는 가정하지 않는다.\n\n[요청 차단의 정의](../term/waf-요청-차단과-차단-사유.md)"
+  },
+  {
+    "id": "METRIC-RSC-BLOCKED",
+    "type": "metric",
+    "status": "draft",
+    "version": "0.11.0",
+    "updated": "2026-12-22",
+    "domain": "cybersecurity",
+    "origin": "proposed",
+    "unit": "WAF 처리 건",
+    "time_field": "waf_request.event_utc",
+    "formula": "최종 조치가 BLOCK이고 is_rsc가 1인 일치 기록을 가진 request_key의 고유 개수",
+    "uses": [
+      "DATA-WAF-REQUEST",
+      "DATA-WAF-MATCH"
+    ],
+    "references": [
+      "TERM-WAF-BLOCK"
+    ],
+    "title": "React2Shell 규칙이 일치한 차단 요청 수",
+    "path": "shared/cybersecurity/metric/react2shell-규칙이-일치한-차단-요청-수.md",
+    "content": "[차단](../term/waf-요청-차단과-차단-사유.md)된 처리 건 중에서 React2Shell 규칙이 하나라도 일치한 건을 센다. 기준 시각은 UTC이며 시작 시각을 포함하고 끝 시각을 제외한다.\n\n[요청](../dataset/요청별-waf-최종-조치.md)과 [규칙 일치 내역](../dataset/요청과-규칙별-일치-내역.md)을 처리 키로 연결한다. 한 요청에 두 규칙이 일치해도 한 번만 센다. 미분류 규칙만 있는 요청과 최종 조치가 미확인인 요청은 확인된 수치에서 제외하고 누락 범위를 알린다.\n\n차단 사유에 React2Shell 규칙이 명시된 경우를 먼저 센다. 차단 사유 목록이 완전하고 모든 관련 값이 확인된 경우에만 다른 규칙 단독 사유로 분류한다. 나머지는 원인 미확인으로 남긴다. 세 범주의 합이 전체와 일치해야 한다. 이 수치로 공격 성공이나 방어율을 계산할 수 없다.\n\n[SQLite 구현](../query/react2shell-차단-요청과-사유별-집계.md)"
+  },
+  {
+    "id": "QUERY-RSC-BLOCKED",
+    "type": "query",
+    "status": "draft",
+    "version": "0.11.0",
+    "updated": "2026-12-22",
+    "domain": "cybersecurity",
+    "origin": "proposed",
+    "engine": "SQLite",
+    "parameters": [
+      "start_utc",
+      "end_utc"
+    ],
+    "outputs": [
+      "blocked_with_rsc_match",
+      "rsc_cited",
+      "other_only",
+      "cause_unknown"
+    ],
+    "implements": [
+      "METRIC-RSC-BLOCKED"
+    ],
+    "uses": [
+      "DATA-WAF-REQUEST",
+      "DATA-WAF-MATCH"
+    ],
+    "title": "React2Shell 규칙이 일치한 차단 요청 수와 사유별 내역을 구하는 SQL",
+    "path": "shared/cybersecurity/query/react2shell-차단-요청과-사유별-집계.md",
+    "content": "[차단 요청 수](../metric/react2shell-규칙이-일치한-차단-요청-수.md)를 [요청](../dataset/요청별-waf-최종-조치.md)과 [일치 내역](../dataset/요청과-규칙별-일치-내역.md)에서 계산한다. 두 시각을 요청 마트와 같은 UTC 형식으로 바인딩한다. 시작 시각은 끝 시각보다 빨라야 한다.\n\n처리 키의 유일성과 두 표의 수집 범위를 먼저 점검한다. 요청별로 묶어 중복을 제거하고 전체, RSC 사유 포함, 다른 사유만 확인, 원인 미확인 순서로 반환한다. 자료 수집이 불완전하면 결과가 0이어도 실제 차단이 없었다고 보고하지 않는다.\n\n```sql\nWITH blocked AS (\n    SELECT r.request_key,\n           MAX(CASE WHEN m.is_rsc = 1 AND m.is_cause = 1\n                    THEN 1 ELSE 0 END) AS rsc_cited,\n           MAX(CASE WHEN m.is_rsc = 0 AND m.is_cause = 1\n                    THEN 1 ELSE 0 END) AS other_cited,\n           MAX(CASE WHEN m.is_cause IS NULL\n                          OR (m.is_cause = 1 AND m.is_rsc IS NULL)\n                    THEN 1 ELSE 0 END) AS unresolved,\n           r.causes_complete\n    FROM waf_request AS r\n    JOIN rule_match AS m ON m.request_key = r.request_key\n    WHERE r.event_utc >= :start_utc AND r.event_utc < :end_utc\n      AND r.final_action = 'BLOCK'\n    GROUP BY r.request_key, r.causes_complete\n    HAVING MAX(m.is_rsc) = 1\n), classified AS (\n    SELECT request_key,\n           CASE WHEN rsc_cited = 1 THEN 'rsc'\n                WHEN causes_complete = 1 AND other_cited = 1\n                     AND unresolved = 0 THEN 'other'\n                ELSE 'unknown' END AS cause\n    FROM blocked\n)\nSELECT COUNT(*) AS blocked_with_rsc_match,\n       COUNT(CASE WHEN cause = 'rsc' THEN 1 END) AS rsc_cited,\n       COUNT(CASE WHEN cause = 'other' THEN 1 END) AS other_only,\n       COUNT(CASE WHEN cause = 'unknown' THEN 1 END) AS cause_unknown\nFROM classified\n```\n\n이 조회문은 합성 데이터용이다. 지식 도구는 SQL을 실행하지 않는다."
+  },
+  {
+    "id": "TERM-WAF-BLOCK",
+    "type": "term",
+    "status": "draft",
+    "version": "0.11.0",
+    "updated": "2026-12-22",
+    "domain": "cybersecurity",
+    "origin": "proposed",
+    "term": "요청 차단",
+    "aliases": [
+      "차단 요청",
+      "BLOCK"
+    ],
+    "definition": "방화벽이 한 요청에 내린 최종 조치가 차단으로 기록된 상태다.",
+    "title": "WAF 요청 차단과 차단 사유",
+    "path": "shared/cybersecurity/term/waf-요청-차단과-차단-사유.md",
+    "content": "**요청 차단**은 방화벽이 한 요청에 내린 최종 조치가 차단으로 기록된 상태다. 이 저장소에서 여러 제품의 합성 기록을 같은 기준으로 읽기 위해 정한 정의다.\n\n규칙 일치는 입력이 특정 검사 조건에 맞았다는 관측이다. 차단 사유는 방화벽이 어떤 근거로 그 요청을 차단했는지를 가리킨다. 한 요청에 여러 규칙이 일치해도 차단 요청은 한 건이다. 차단 사유를 알려면 해당 요청의 조치와 규칙을 직접 연결한 기록이 있어야 한다.\n\n최종 조치가 비어 있으면 차단 여부를 미확인으로 둔다. 서버 실행과 공격 의도는 각각 별도 증거로 확인한다."
+  }
+]

@@ -4,6 +4,8 @@ import json
 import shlex
 import unittest
 
+from taxonomy import TASK_FOLDERS
+
 from knowledge import Knowledge, ROOT
 
 CVE = "CVE-2025-55182"
@@ -56,7 +58,9 @@ class TaskRoutes(unittest.TestCase):
             rows = [line for line in lines if line.startswith("| " + name + " |")]
             self.assertEqual(len(rows), 1)
             for task in ROOTS:
-                self.assertIn(f"(L4/{task}/RSC-{key}-{task.upper()}.md)", rows[0])
+                path = Knowledge(task).read(f"RSC-{key}-{task.upper()}")["path"]
+                self.assertTrue(path.startswith(f"L4/cybersecurity/react2shell/{TASK_FOLDERS[task]}/"))
+                self.assertIn(f"({path})", rows[0])
 
 
 @unittest.skipUnless(importlib.util.find_spec("yaml"), "install editor requirements")
@@ -84,7 +88,8 @@ class PrintedCases(unittest.TestCase):
             prefetch = kb.prefetch(**json.loads(args[1][3]))
             self.assertEqual([trace], prefetch["routes"])
             for task in ROOTS:
-                self.assertIn(f"/RSC-{key}-{task.upper()}.md)", body)
+                procedure = Knowledge(task).read(f"RSC-{key}-{task.upper()}")
+                self.assertIn(f"../{procedure['path']})", body)
             for row, result in rows:
                 if row["key"] != key:
                     continue

@@ -1,10 +1,30 @@
 [
   {
-    "fact": "AWS-LOG4J-BODY",
+    "fact": "CF-STRUTS-LEGACY",
+    "waf_vendor": "Cloudflare",
+    "signature": "100706",
+    "group": "Cloudflare Managed Ruleset",
+    "field": "Struts 업로드 관련 경보",
+    "cves": [
+      "CVE-2024-53677"
+    ],
+    "edition": "레거시 ID"
+  },
+  {
+    "fact": "CRS-944140",
+    "waf_vendor": "OWASP CRS",
+    "signature": "944140",
+    "group": "REQUEST-944-APPLICATION-ATTACK-JAVA",
+    "field": "일치 변수는 경보에서 확인",
+    "cves": [],
+    "edition": "v4.10.0"
+  },
+  {
+    "fact": "AWS-LOG4J-URIPATH",
     "waf_vendor": "AWS WAF",
-    "signature": "Log4JRCE_BODY",
+    "signature": "Log4JRCE_URIPATH",
     "group": "AWSManagedRulesKnownBadInputsRuleSet",
-    "field": "요청 본문",
+    "field": "URI 경로",
     "cves": [
       "CVE-2021-44228",
       "CVE-2021-45046",
@@ -12,11 +32,11 @@
     ]
   },
   {
-    "fact": "AWS-LOG4J-HEADER",
+    "fact": "AWS-LOG4J-BODY",
     "waf_vendor": "AWS WAF",
-    "signature": "Log4JRCE_HEADER",
+    "signature": "Log4JRCE_BODY",
     "group": "AWSManagedRulesKnownBadInputsRuleSet",
-    "field": "헤더 이름과 값",
+    "field": "요청 본문",
     "cves": [
       "CVE-2021-44228",
       "CVE-2021-45046",
@@ -36,11 +56,11 @@
     ]
   },
   {
-    "fact": "AWS-LOG4J-URIPATH",
+    "fact": "AWS-LOG4J-HEADER",
     "waf_vendor": "AWS WAF",
-    "signature": "Log4JRCE_URIPATH",
+    "signature": "Log4JRCE_HEADER",
     "group": "AWSManagedRulesKnownBadInputsRuleSet",
-    "field": "URI 경로",
+    "field": "헤더 이름과 값",
     "cves": [
       "CVE-2021-44228",
       "CVE-2021-45046",
@@ -48,134 +68,16 @@
     ]
   },
   {
-    "fact": "AWS-PATH-BODY",
-    "waf_vendor": "AWS WAF",
-    "signature": "GenericLFI_BODY",
-    "group": "AWSManagedRulesCommonRuleSet",
-    "field": "요청 본문",
-    "cves": []
-  },
-  {
-    "fact": "AWS-PATH-QUERYARGUMENTS",
-    "waf_vendor": "AWS WAF",
-    "signature": "GenericLFI_QUERYARGUMENTS",
-    "group": "AWSManagedRulesCommonRuleSet",
-    "field": "쿼리 인수 값",
-    "cves": []
-  },
-  {
-    "fact": "AWS-PATH-URIPATH",
-    "waf_vendor": "AWS WAF",
-    "signature": "GenericLFI_URIPATH",
-    "group": "AWSManagedRulesCommonRuleSet",
-    "field": "URI 경로",
-    "cves": []
-  },
-  {
-    "fact": "AWS-RSC-BODY",
-    "waf_vendor": "AWS WAF",
-    "signature": "ReactJSRCE_BODY",
-    "group": "AWSManagedRulesKnownBadInputsRuleSet",
-    "field": "요청 본문",
+    "fact": "CF-LOG4J-URL",
+    "waf_vendor": "Cloudflare",
+    "signature": "5f6744fa026a4638bda5b3d7d5e015dd",
+    "group": "Cloudflare Managed Ruleset",
+    "field": "URL",
     "cves": [
-      "CVE-2025-55182"
-    ]
-  },
-  {
-    "fact": "AWS-SQLI-BODY",
-    "waf_vendor": "AWS WAF",
-    "signature": "SQLi_BODY",
-    "group": "AWSManagedRulesSQLiRuleSet",
-    "field": "요청 본문",
-    "cves": []
-  },
-  {
-    "fact": "AWS-SQLI-COOKIE",
-    "waf_vendor": "AWS WAF",
-    "signature": "SQLi_COOKIE",
-    "group": "AWSManagedRulesSQLiRuleSet",
-    "field": "쿠키",
-    "cves": []
-  },
-  {
-    "fact": "AWS-SQLI-QUERYARGUMENTS",
-    "waf_vendor": "AWS WAF",
-    "signature": "SQLi_QUERYARGUMENTS",
-    "group": "AWSManagedRulesSQLiRuleSet",
-    "field": "쿼리 인수 값",
-    "cves": []
-  },
-  {
-    "fact": "AWS-SSRF-BODY",
-    "waf_vendor": "AWS WAF",
-    "signature": "EC2MetaDataSSRF_BODY",
-    "group": "AWSManagedRulesCommonRuleSet",
-    "field": "요청 본문",
-    "cves": []
-  },
-  {
-    "fact": "AWS-SSRF-COOKIE",
-    "waf_vendor": "AWS WAF",
-    "signature": "EC2MetaDataSSRF_COOKIE",
-    "group": "AWSManagedRulesCommonRuleSet",
-    "field": "쿠키",
-    "cves": []
-  },
-  {
-    "fact": "AWS-SSRF-QUERYARGUMENTS",
-    "waf_vendor": "AWS WAF",
-    "signature": "EC2MetaDataSSRF_QUERYARGUMENTS",
-    "group": "AWSManagedRulesCommonRuleSet",
-    "field": "쿼리 인수 값",
-    "cves": []
-  },
-  {
-    "fact": "AWS-SSRF-URIPATH",
-    "waf_vendor": "AWS WAF",
-    "signature": "EC2MetaDataSSRF_URIPATH",
-    "group": "AWSManagedRulesCommonRuleSet",
-    "field": "URI 경로",
-    "cves": []
-  },
-  {
-    "fact": "AWS-XSS-BODY",
-    "waf_vendor": "AWS WAF",
-    "signature": "CrossSiteScripting_BODY",
-    "group": "AWSManagedRulesCommonRuleSet",
-    "field": "요청 본문",
-    "cves": []
-  },
-  {
-    "fact": "AWS-XSS-COOKIE",
-    "waf_vendor": "AWS WAF",
-    "signature": "CrossSiteScripting_COOKIE",
-    "group": "AWSManagedRulesCommonRuleSet",
-    "field": "쿠키",
-    "cves": []
-  },
-  {
-    "fact": "AWS-XSS-HEADER",
-    "waf_vendor": "AWS WAF",
-    "signature": "CrossSiteScripting_HEADER",
-    "group": "AWSManagedRulesCommonRuleSet",
-    "field": "쿠키를 제외한 헤더 값",
-    "cves": []
-  },
-  {
-    "fact": "AWS-XSS-QUERYARGUMENTS",
-    "waf_vendor": "AWS WAF",
-    "signature": "CrossSiteScripting_QUERYARGUMENTS",
-    "group": "AWSManagedRulesCommonRuleSet",
-    "field": "쿼리 인수 값",
-    "cves": []
-  },
-  {
-    "fact": "AWS-XSS-URIPATH",
-    "waf_vendor": "AWS WAF",
-    "signature": "CrossSiteScripting_URIPATH",
-    "group": "AWSManagedRulesCommonRuleSet",
-    "field": "URI 경로",
-    "cves": []
+      "CVE-2021-44228",
+      "CVE-2021-45046"
+    ],
+    "edition": "2021년 대응 공지"
   },
   {
     "fact": "CF-LOG4J-BODY",
@@ -200,146 +102,6 @@
       "CVE-2021-45046"
     ],
     "edition": "2021년 대응 공지"
-  },
-  {
-    "fact": "CF-LOG4J-URL",
-    "waf_vendor": "Cloudflare",
-    "signature": "5f6744fa026a4638bda5b3d7d5e015dd",
-    "group": "Cloudflare Managed Ruleset",
-    "field": "URL",
-    "cves": [
-      "CVE-2021-44228",
-      "CVE-2021-45046"
-    ],
-    "edition": "2021년 대응 공지"
-  },
-  {
-    "fact": "CF-PATH-1",
-    "waf_vendor": "Cloudflare",
-    "signature": "1c3d3022129c48e9bb52e953fe8ceb2f",
-    "group": "Cloudflare Managed Ruleset",
-    "field": "URL 관련 항목",
-    "cves": [],
-    "edition": "2021년 대응 공지"
-  },
-  {
-    "fact": "CF-PATH-2",
-    "waf_vendor": "Cloudflare",
-    "signature": "ca955959c4ab4b1f84f681a4d0a5c982",
-    "group": "Cloudflare Managed Ruleset",
-    "field": "URL 관련 항목",
-    "cves": [],
-    "edition": "2021년 대응 공지"
-  },
-  {
-    "fact": "CF-SENTRY-LEGACY",
-    "waf_vendor": "Cloudflare",
-    "signature": "100705",
-    "group": "Cloudflare Managed Ruleset",
-    "field": "Sentry SSRF 관련 경보",
-    "cves": [],
-    "edition": "레거시 ID"
-  },
-  {
-    "fact": "CF-STRUTS-LEGACY",
-    "waf_vendor": "Cloudflare",
-    "signature": "100706",
-    "group": "Cloudflare Managed Ruleset",
-    "field": "Struts 업로드 관련 경보",
-    "cves": [
-      "CVE-2024-53677"
-    ],
-    "edition": "레거시 ID"
-  },
-  {
-    "fact": "CRS-930100",
-    "waf_vendor": "OWASP CRS",
-    "signature": "930100",
-    "group": "REQUEST-930-APPLICATION-ATTACK-LFI",
-    "field": "일치 변수는 경보에서 확인",
-    "cves": [],
-    "edition": "v4.10.0"
-  },
-  {
-    "fact": "CRS-930110",
-    "waf_vendor": "OWASP CRS",
-    "signature": "930110",
-    "group": "REQUEST-930-APPLICATION-ATTACK-LFI",
-    "field": "일치 변수는 경보에서 확인",
-    "cves": [],
-    "edition": "v4.10.0"
-  },
-  {
-    "fact": "CRS-941100",
-    "waf_vendor": "OWASP CRS",
-    "signature": "941100",
-    "group": "REQUEST-941-APPLICATION-ATTACK-XSS",
-    "field": "일치 변수는 경보에서 확인",
-    "cves": [],
-    "edition": "v4.10.0"
-  },
-  {
-    "fact": "CRS-941110",
-    "waf_vendor": "OWASP CRS",
-    "signature": "941110",
-    "group": "REQUEST-941-APPLICATION-ATTACK-XSS",
-    "field": "일치 변수는 경보에서 확인",
-    "cves": [],
-    "edition": "v4.10.0"
-  },
-  {
-    "fact": "CRS-942100",
-    "waf_vendor": "OWASP CRS",
-    "signature": "942100",
-    "group": "REQUEST-942-APPLICATION-ATTACK-SQLI",
-    "field": "일치 변수는 경보에서 확인",
-    "cves": [],
-    "edition": "v4.10.0"
-  },
-  {
-    "fact": "CRS-942140",
-    "waf_vendor": "OWASP CRS",
-    "signature": "942140",
-    "group": "REQUEST-942-APPLICATION-ATTACK-SQLI",
-    "field": "일치 변수는 경보에서 확인",
-    "cves": [],
-    "edition": "v4.10.0"
-  },
-  {
-    "fact": "CRS-944140",
-    "waf_vendor": "OWASP CRS",
-    "signature": "944140",
-    "group": "REQUEST-944-APPLICATION-ATTACK-JAVA",
-    "field": "일치 변수는 경보에서 확인",
-    "cves": [],
-    "edition": "v4.10.0"
-  },
-  {
-    "fact": "CRS-944150",
-    "waf_vendor": "OWASP CRS",
-    "signature": "944150",
-    "group": "REQUEST-944-APPLICATION-ATTACK-JAVA",
-    "field": "일치 변수는 경보에서 확인",
-    "cves": [],
-    "edition": "v4.10.0"
-  },
-  {
-    "fact": "CRS-944151",
-    "waf_vendor": "OWASP CRS",
-    "signature": "944151",
-    "group": "REQUEST-944-APPLICATION-ATTACK-JAVA",
-    "field": "일치 변수는 경보에서 확인",
-    "cves": [],
-    "edition": "v4.10.0"
-  },
-  {
-    "fact": "CRS-944152",
-    "waf_vendor": "OWASP CRS",
-    "signature": "944152",
-    "group": "REQUEST-944-APPLICATION-ATTACK-JAVA",
-    "field": "일치 변수는 경보에서 확인",
-    "cves": [],
-    "edition": "v4.10.0"
   },
   {
     "fact": "F5-200004450",
@@ -427,6 +189,103 @@
     "edition": "K59329043"
   },
   {
+    "fact": "CRS-944150",
+    "waf_vendor": "OWASP CRS",
+    "signature": "944150",
+    "group": "REQUEST-944-APPLICATION-ATTACK-JAVA",
+    "field": "일치 변수는 경보에서 확인",
+    "cves": [],
+    "edition": "v4.10.0"
+  },
+  {
+    "fact": "CRS-944151",
+    "waf_vendor": "OWASP CRS",
+    "signature": "944151",
+    "group": "REQUEST-944-APPLICATION-ATTACK-JAVA",
+    "field": "일치 변수는 경보에서 확인",
+    "cves": [],
+    "edition": "v4.10.0"
+  },
+  {
+    "fact": "CRS-944152",
+    "waf_vendor": "OWASP CRS",
+    "signature": "944152",
+    "group": "REQUEST-944-APPLICATION-ATTACK-JAVA",
+    "field": "일치 변수는 경보에서 확인",
+    "cves": [],
+    "edition": "v4.10.0"
+  },
+  {
+    "fact": "AWS-PATH-URIPATH",
+    "waf_vendor": "AWS WAF",
+    "signature": "GenericLFI_URIPATH",
+    "group": "AWSManagedRulesCommonRuleSet",
+    "field": "URI 경로",
+    "cves": []
+  },
+  {
+    "fact": "AWS-PATH-BODY",
+    "waf_vendor": "AWS WAF",
+    "signature": "GenericLFI_BODY",
+    "group": "AWSManagedRulesCommonRuleSet",
+    "field": "요청 본문",
+    "cves": []
+  },
+  {
+    "fact": "AWS-PATH-QUERYARGUMENTS",
+    "waf_vendor": "AWS WAF",
+    "signature": "GenericLFI_QUERYARGUMENTS",
+    "group": "AWSManagedRulesCommonRuleSet",
+    "field": "쿼리 인수 값",
+    "cves": []
+  },
+  {
+    "fact": "CF-PATH-1",
+    "waf_vendor": "Cloudflare",
+    "signature": "1c3d3022129c48e9bb52e953fe8ceb2f",
+    "group": "Cloudflare Managed Ruleset",
+    "field": "URL 관련 항목",
+    "cves": [],
+    "edition": "2021년 대응 공지"
+  },
+  {
+    "fact": "CF-PATH-2",
+    "waf_vendor": "Cloudflare",
+    "signature": "ca955959c4ab4b1f84f681a4d0a5c982",
+    "group": "Cloudflare Managed Ruleset",
+    "field": "URL 관련 항목",
+    "cves": [],
+    "edition": "2021년 대응 공지"
+  },
+  {
+    "fact": "CRS-930100",
+    "waf_vendor": "OWASP CRS",
+    "signature": "930100",
+    "group": "REQUEST-930-APPLICATION-ATTACK-LFI",
+    "field": "일치 변수는 경보에서 확인",
+    "cves": [],
+    "edition": "v4.10.0"
+  },
+  {
+    "fact": "CRS-930110",
+    "waf_vendor": "OWASP CRS",
+    "signature": "930110",
+    "group": "REQUEST-930-APPLICATION-ATTACK-LFI",
+    "field": "일치 변수는 경보에서 확인",
+    "cves": [],
+    "edition": "v4.10.0"
+  },
+  {
+    "fact": "AWS-RSC-BODY",
+    "waf_vendor": "AWS WAF",
+    "signature": "ReactJSRCE_BODY",
+    "group": "AWSManagedRulesKnownBadInputsRuleSet",
+    "field": "요청 본문",
+    "cves": [
+      "CVE-2025-55182"
+    ]
+  },
+  {
     "fact": "F5-200204048",
     "waf_vendor": "F5",
     "signature": "200204048",
@@ -447,5 +306,146 @@
       "CVE-2025-55182"
     ],
     "edition": "F5-RSC 2025-12-11"
+  },
+  {
+    "fact": "AWS-SQLI-BODY",
+    "waf_vendor": "AWS WAF",
+    "signature": "SQLi_BODY",
+    "group": "AWSManagedRulesSQLiRuleSet",
+    "field": "요청 본문",
+    "cves": []
+  },
+  {
+    "fact": "AWS-SQLI-COOKIE",
+    "waf_vendor": "AWS WAF",
+    "signature": "SQLi_COOKIE",
+    "group": "AWSManagedRulesSQLiRuleSet",
+    "field": "쿠키",
+    "cves": []
+  },
+  {
+    "fact": "AWS-SQLI-QUERYARGUMENTS",
+    "waf_vendor": "AWS WAF",
+    "signature": "SQLi_QUERYARGUMENTS",
+    "group": "AWSManagedRulesSQLiRuleSet",
+    "field": "쿼리 인수 값",
+    "cves": []
+  },
+  {
+    "fact": "CRS-942100",
+    "waf_vendor": "OWASP CRS",
+    "signature": "942100",
+    "group": "REQUEST-942-APPLICATION-ATTACK-SQLI",
+    "field": "일치 변수는 경보에서 확인",
+    "cves": [],
+    "edition": "v4.10.0"
+  },
+  {
+    "fact": "CRS-942140",
+    "waf_vendor": "OWASP CRS",
+    "signature": "942140",
+    "group": "REQUEST-942-APPLICATION-ATTACK-SQLI",
+    "field": "일치 변수는 경보에서 확인",
+    "cves": [],
+    "edition": "v4.10.0"
+  },
+  {
+    "fact": "AWS-SSRF-URIPATH",
+    "waf_vendor": "AWS WAF",
+    "signature": "EC2MetaDataSSRF_URIPATH",
+    "group": "AWSManagedRulesCommonRuleSet",
+    "field": "URI 경로",
+    "cves": []
+  },
+  {
+    "fact": "AWS-SSRF-BODY",
+    "waf_vendor": "AWS WAF",
+    "signature": "EC2MetaDataSSRF_BODY",
+    "group": "AWSManagedRulesCommonRuleSet",
+    "field": "요청 본문",
+    "cves": []
+  },
+  {
+    "fact": "AWS-SSRF-COOKIE",
+    "waf_vendor": "AWS WAF",
+    "signature": "EC2MetaDataSSRF_COOKIE",
+    "group": "AWSManagedRulesCommonRuleSet",
+    "field": "쿠키",
+    "cves": []
+  },
+  {
+    "fact": "AWS-SSRF-QUERYARGUMENTS",
+    "waf_vendor": "AWS WAF",
+    "signature": "EC2MetaDataSSRF_QUERYARGUMENTS",
+    "group": "AWSManagedRulesCommonRuleSet",
+    "field": "쿼리 인수 값",
+    "cves": []
+  },
+  {
+    "fact": "CF-SENTRY-LEGACY",
+    "waf_vendor": "Cloudflare",
+    "signature": "100705",
+    "group": "Cloudflare Managed Ruleset",
+    "field": "Sentry SSRF 관련 경보",
+    "cves": [],
+    "edition": "레거시 ID"
+  },
+  {
+    "fact": "AWS-XSS-URIPATH",
+    "waf_vendor": "AWS WAF",
+    "signature": "CrossSiteScripting_URIPATH",
+    "group": "AWSManagedRulesCommonRuleSet",
+    "field": "URI 경로",
+    "cves": []
+  },
+  {
+    "fact": "AWS-XSS-BODY",
+    "waf_vendor": "AWS WAF",
+    "signature": "CrossSiteScripting_BODY",
+    "group": "AWSManagedRulesCommonRuleSet",
+    "field": "요청 본문",
+    "cves": []
+  },
+  {
+    "fact": "AWS-XSS-COOKIE",
+    "waf_vendor": "AWS WAF",
+    "signature": "CrossSiteScripting_COOKIE",
+    "group": "AWSManagedRulesCommonRuleSet",
+    "field": "쿠키",
+    "cves": []
+  },
+  {
+    "fact": "AWS-XSS-HEADER",
+    "waf_vendor": "AWS WAF",
+    "signature": "CrossSiteScripting_HEADER",
+    "group": "AWSManagedRulesCommonRuleSet",
+    "field": "쿠키를 제외한 헤더 값",
+    "cves": []
+  },
+  {
+    "fact": "AWS-XSS-QUERYARGUMENTS",
+    "waf_vendor": "AWS WAF",
+    "signature": "CrossSiteScripting_QUERYARGUMENTS",
+    "group": "AWSManagedRulesCommonRuleSet",
+    "field": "쿼리 인수 값",
+    "cves": []
+  },
+  {
+    "fact": "CRS-941100",
+    "waf_vendor": "OWASP CRS",
+    "signature": "941100",
+    "group": "REQUEST-941-APPLICATION-ATTACK-XSS",
+    "field": "일치 변수는 경보에서 확인",
+    "cves": [],
+    "edition": "v4.10.0"
+  },
+  {
+    "fact": "CRS-941110",
+    "waf_vendor": "OWASP CRS",
+    "signature": "941110",
+    "group": "REQUEST-941-APPLICATION-ATTACK-XSS",
+    "field": "일치 변수는 경보에서 확인",
+    "cves": [],
+    "edition": "v4.10.0"
   }
 ]

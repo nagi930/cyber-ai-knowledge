@@ -12,7 +12,7 @@ class CatalogTests(unittest.TestCase):
 
     def test_all_markdown_files(self):
         ids = set()
-        for folder in ("L1", "L2", "L3", "L4", "sources", "examples", "authoring", ""):
+        for folder in ("L1", "L2", "L3", "L4", "sources", "examples", "authoring", "shared", "types", ""):
             files = (ROOT / folder).rglob("*.md") if folder else ROOT.glob("*.md")
             for path in files:
                 text = path.read_text(encoding="utf-8")

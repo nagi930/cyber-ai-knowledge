@@ -5,6 +5,8 @@ import re
 import shlex
 import unittest
 
+from taxonomy import TASK_FOLDERS
+
 from knowledge import Knowledge, ROOT
 
 TASKS = {
@@ -63,7 +65,9 @@ class F5Paths(unittest.TestCase):
         rows = [line for line in lines if line.startswith("| F5 |")]
         self.assertEqual(len(rows), 1)
         for task, (_, procedure) in TASKS.items():
-            self.assertIn(f"(L4/{task}/{procedure}.md)", rows[0])
+            path = Knowledge(task).read(procedure)["path"]
+            self.assertTrue(path.startswith(f"L4/cybersecurity/react2shell/{TASK_FOLDERS[task]}/"))
+            self.assertIn(f"({path})", rows[0])
 
 
 @unittest.skipUnless(importlib.util.find_spec("yaml"), "install editor requirements")

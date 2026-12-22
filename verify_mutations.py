@@ -35,7 +35,7 @@ def verify():
     for name, file, before, after, code in MUTATIONS:
         with tempfile.TemporaryDirectory(dir=ROOT) as temp:
             root = Path(temp)
-            for folder in ("L1", "L2", "L3", "L4", "sources", "examples", "authoring", "tests"):
+            for folder in ("L1", "L2", "L3", "L4", "sources", "examples", "authoring", "shared", "types", "tests"):
                 shutil.copytree(ROOT / folder, root / folder, ignore=shutil.ignore_patterns("__pycache__"))
             for pattern in ("*.md", "*.py", "*.json", "requirements-dev.txt"):
                 for path in ROOT.glob(pattern):

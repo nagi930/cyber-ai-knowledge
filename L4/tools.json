@@ -30,7 +30,7 @@
   },
   {
     "name": "lookup_rule",
-    "description": "벤더와 시그니처를 정확히 대조하고 관련 주제와 L4 시작 항목을 찾는다. 규칙 그룹을 생략하면 후보만 반환한다.",
+    "description": "벤더와 전체 시그니처를 대조한다. 그룹 생략 시 후보이며 여러 제품군에 해당하면 candidates 목록을 반환한다.",
     "parameters": {
       "type": "object",
       "properties": {
@@ -62,7 +62,7 @@
   },
   {
     "name": "search_knowledge",
-    "description": "주제명, 별칭, CVE, CWE, 공개 규칙명 또는 지식 본문을 검색한다. 조건을 생략하면 주제 목록을 반환한다.",
+    "description": "문서 제목과 주제명을 구분해 반환한다. 공유 자료는 scope=shared 또는 유형 키로 검색한다.",
     "parameters": {
       "type": "object",
       "properties": {
@@ -74,7 +74,7 @@
         },
         "topic": {
           "type": "string",
-          "description": "주제 ID",
+          "description": "주제 코드 또는 주제 폴더명. RSC와 react2shell은 같은 주제다.",
           "minLength": 1,
           "maxLength": 32
         },
@@ -92,9 +92,31 @@
         },
         "kind": {
           "type": "string",
-          "description": "지식 유형. 예: 반례",
+          "description": "등록 유형 키 또는 기존 한국어 분류명",
           "minLength": 1,
           "maxLength": 36
+        },
+        "domain": {
+          "type": "string",
+          "description": "업무 도메인. 예시 cybersecurity",
+          "minLength": 1,
+          "maxLength": 48
+        },
+        "tag": {
+          "type": "string",
+          "description": "문서 태그. 예시 반례",
+          "minLength": 1,
+          "maxLength": 48
+        },
+        "scope": {
+          "type": "string",
+          "description": "hierarchy는 L1~L4, shared는 계층을 공유하는 자료",
+          "minLength": 1,
+          "maxLength": 48,
+          "enum": [
+            "hierarchy",
+            "shared"
+          ]
         }
       },
       "required": [],
@@ -103,7 +125,7 @@
   },
   {
     "name": "read_knowledge",
-    "description": "지식 한 건의 본문, 유형, 근거 ID와 출처 ID를 반환한다.",
+    "description": "현재 업무에서 허용한 지식이나 공통 자료의 본문과 연결 ID를 읽는다. SQL을 실행하지 않는다.",
     "parameters": {
       "type": "object",
       "properties": {
@@ -128,7 +150,7 @@
       "properties": {
         "id": {
           "type": "string",
-          "description": "지식 ID 또는 출처 ID",
+          "description": "L1~L4 지식 ID. 공통 자료는 read_knowledge에서 읽는다.",
           "minLength": 1,
           "maxLength": 48
         },

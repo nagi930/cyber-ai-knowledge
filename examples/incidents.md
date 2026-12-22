@@ -79,8 +79,8 @@ flowchart TD
 ```
 
 1. 호스트가 [triage](../L4/triage.md) 본문을 첫 지침으로 정한다. 분석가는 경보의 요청 발췌와 장비 조치를 분리한다. 일치 위치가 비어 있다면 발췌에 보이는 값을 탐지 원인으로 대신 쓰지 않는다.
-2. [공개 지식 도구](../knowledge.py)가 제품과 공개 단서로 [RSC-10](../L4/triage/RSC-10.md)을 찾는다. H에서 사용한 CVE는 검색 단서다. P에서는 `React2Shell`이 주제명과 정확히 같아 제품 범위를 유지하고 `unmatched`로 검색을 이어 간다. X에서는 규칙 그룹과 이름이 일치한다. 어느 경우에도 조회 결과는 사건의 정답이 될 수 없다.
-3. `trace_basis`에서 [RSC-8](../L3/RSC-8.md), [RSC-9](../L3/RSC-9.md), [RSC-COMPARE](../L3/RSC-COMPARE.md), [RSC-7](../L2/RSC-7.md)을 따라간다. 각 지식의 `basis`는 직접 근거가 되는 다른 문서를, `source_ids`는 외부 출처 카드를 가리킨다. `read_source`는 카드의 URL과 요약, 정정 관계를 반환한다.
+2. [공개 지식 도구](../knowledge.py)가 제품과 공개 단서로 [RSC-10](../L4/cybersecurity/react2shell/alert-triage/공통-요청과-서버-영향-근거-확인.md)을 찾는다. H에서 사용한 CVE는 검색 단서다. P에서는 `React2Shell`이 주제명과 정확히 같아 제품 범위를 유지하고 `unmatched`로 검색을 이어 간다. X에서는 규칙 그룹과 이름이 일치한다. 어느 경우에도 조회 결과는 사건의 정답이 될 수 없다.
+3. `trace_basis`에서 [RSC-8](../L3/cybersecurity/react2shell/공격-시도와-서버-영향-구분.md), [RSC-9](../L3/cybersecurity/react2shell/요청-판정을-바꾸는-반례.md), [RSC-COMPARE](../L3/cybersecurity/react2shell/의심-입력의-용도와-처리-증거-대조.md), [RSC-7](../L2/cybersecurity/react2shell/서버-함수의-요청-처리와-관측-한계.md)을 따라간다. 각 지식의 `basis`는 직접 근거가 되는 다른 문서를, `source_ids`는 외부 출처 카드를 가리킨다. `read_source`는 카드의 URL과 요약, 정정 관계를 반환한다.
 4. 예를 들어 P의 처리 방식은 `read_asset_context.data.route_contract`에서 확인한다. [React 공식 문서](../sources/REACT-SERVER.md)는 정상 호출에서도 인수가 전송되는 이유를 설명한다. 이 서비스가 인수를 어떤 업무에 쓰는지는 합성 기능 명세에서만 확인할 수 있다.
 5. 주장마다 관측된 값과 위치, 관련 처리 단계, 근거 지식과 출처, 반대 설명을 적는다. 누락된 자료가 결론을 바꿀 수 있다면 어떤 담당자가 어떤 자료를 확인해야 하는지 남긴다.
 

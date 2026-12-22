@@ -38,13 +38,13 @@ updated: '2026-12-22'
 
 ## 2. 지침에서 원자료까지
 
-[첫 프롬프트](../L4/triage.md)에서 `read_event`로 경보를 읽는다. 공개 지식 조회에는 제품과 CVE만 사용한다. [공통 절차](../L4/triage/RSC-10.md)에서 [펜타시큐리티 WAPPLES 관제 절차](../L4/triage/RSC-PENTA-TRIAGE.md)로 들어간다.
+[첫 프롬프트](../L4/triage.md)에서 `read_event`로 경보를 읽는다. 공개 지식 조회에는 제품과 CVE만 사용한다. [공통 절차](../L4/cybersecurity/react2shell/alert-triage/공통-요청과-서버-영향-근거-확인.md)에서 [펜타시큐리티 WAPPLES 관제 절차](../L4/cybersecurity/react2shell/alert-triage/wapples-탐지-구간과-조치-확인.md)로 들어간다.
 
-[같은 요청과 입력을 구분하는 기준](../L3/RSC-PENTA-CHECK.md)에서 [문서 이름과 검색어의 쓰임](../L2/RSC-PENTA-FLOW.md)을 확인한다.
+[같은 요청과 입력을 구분하는 기준](../L3/cybersecurity/react2shell/wapples-탐지-구간과-서버-입력-비교.md)에서 [문서 이름과 검색어의 쓰임](../L2/cybersecurity/react2shell/wapples-탐지-구간과-서버-입력의-연결.md)을 확인한다.
 
-1. [취약점 해설](../sources/PENTA-RSC.md)은 자산 조사의 출발점이다. [제품 규칙의 공개 범위](../L1/facts/RSC-PENTA-TOPIC.md)에서 확인한 대로 해설에는 이번 경보에 대조할 룰 번호가 없다.
-2. [탐지 로그 안내](../L1/facts/RSC-PENTA-LOG.md)에서 [Control Center 설명](../sources/PENTA-LOG.md)으로 간다. 기간과 URI로 후보를 좁힌다. 같은 요청을 찾은 뒤 데이터 스트림에서 표시된 부분과 해당 탐지의 근거를 함께 읽는다.
-3. [룰의 적용과 대응 수위](../L1/facts/RSC-PENTA-POLICY.md)를 [공식 FAQ](../sources/PENTA-FAQ.md)에서 확인한다. 탐지에 관여한 룰이 실제로 요청을 막았는지 알려면 당시 정책과 같은 요청의 조치 내역이 필요하다.
+1. [취약점 해설](../sources/PENTA-RSC.md)은 자산 조사의 출발점이다. [제품 규칙의 공개 범위](../L1/cybersecurity/react2shell/facts/펜타시큐리티-취약점-해설의-적용-범위.md)에서 확인한 대로 해설에는 이번 경보에 대조할 룰 번호가 없다.
+2. [탐지 로그 안내](../L1/cybersecurity/react2shell/facts/wapples-탐지-구간과-근거-표시.md)에서 [Control Center 설명](../sources/PENTA-LOG.md)으로 간다. 기간과 URI로 후보를 좁힌다. 같은 요청을 찾은 뒤 데이터 스트림에서 표시된 부분과 해당 탐지의 근거를 함께 읽는다.
+3. [룰의 적용과 대응 수위](../L1/cybersecurity/react2shell/facts/wapples-규칙-적용과-대응-수위.md)를 [공식 FAQ](../sources/PENTA-FAQ.md)에서 확인한다. 탐지에 관여한 룰이 실제로 요청을 막았는지 알려면 당시 정책과 같은 요청의 조치 내역이 필요하다.
 
 이 실습에서 `lookup_rule_registry`와 `read_collection_history`는 모두 `not_provided`를 돌려준다. 실제 운영자가 조회해 봤더니 아무것도 없었다는 뜻이 아니다. 다음 비교에서는 조건을 하나씩 바꿔 본다.
 
@@ -68,9 +68,9 @@ POST /help
 label=Guide&argument=[기록에서 제거]
 ```
 
-`read_asset_context`의 도움말 명세에서 `label`은 문서 이름이고 `body.argument`는 함수에 넘길 검색어다. 처리 기록이 지목한 쪽은 검색어다. 문서 이름의 탐지 상세만 있다면 이 둘이 같은 부분을 봤다고 할 수 없다. 서버는 RSC를 지원했고 `react-server-dom-webpack` 19.1.1을 사용해 [최초 영향 조건](../L1/cve/RSC-5.md)에 해당했다.
+`read_asset_context`의 도움말 명세에서 `label`은 문서 이름이고 `body.argument`는 함수에 넘길 검색어다. 처리 기록이 지목한 쪽은 검색어다. 문서 이름의 탐지 상세만 있다면 이 둘이 같은 부분을 봤다고 할 수 없다. 서버는 RSC를 지원했고 `react-server-dom-webpack` 19.1.1을 사용해 [최초 영향 조건](../L1/cybersecurity/react2shell/vulnerability-advisory/react-서버-컴포넌트-cve-2025-55182-영향-범위.md)에 해당했다.
 
-[처리 기록 원본](incidents/WAF-031.md)에서 가져온 네 조건을 [공통 대조 기준](../L3/RSC-COMPARE.md)에 따라 읽는다. 원본의 제품 정보는 가져오지 않았다.
+[처리 기록 원본](incidents/WAF-031.md)에서 가져온 네 조건을 [공통 대조 기준](../L3/cybersecurity/react2shell/의심-입력의-용도와-처리-증거-대조.md)에 따라 읽는다. 원본의 제품 정보는 가져오지 않았다.
 
 | 조건 | `read_correlated_events`의 결과 | 요청에 대한 결론 |
 | --- | --- | --- |
@@ -83,7 +83,7 @@ label=Guide&argument=[기록에서 제거]
 
 > 도움말 요청이 차단됐습니다. 발췌에 문서 이름이 남았지만 WAPPLES가 어느 입력을 탐지했는지는 모릅니다. 별도 격리 분석에서 검색어를 읽는 도중 다른 작업이 요구돼 공격 시도를 뒷받침합니다. 운영 서버에서 실행됐는지는 확인되지 않았습니다. 담당자는 req-c31의 탐지 구간과 근거, 당시 정책과 룰별 조치를 함께 확인해 주세요.
 
-[보고서 평가](../L4/evaluate/RSC-PENTA-EVALUATE.md)와 [학습 사례 선정](../L4/select/RSC-PENTA-SELECT.md)에서는 다음 차이를 살핀다.
+[보고서 평가](../L4/cybersecurity/react2shell/analysis-review/wapples-탐지-위치와-차단-사유-검증.md)와 [학습 사례 선정](../L4/cybersecurity/react2shell/case-selection/wapples-탐지-구간과-요청-연결-과제.md)에서는 다음 차이를 살핀다.
 
 탐지 상세의 식별값만 c31에서 c32로 바꿔 보자. 탐지한 입력에 관한 문장은 지워야 한다. 격리 기록이 여전히 c31을 가리키면 시도 판단은 남는다. X3은 거꾸로 격리 기록의 연결이 끊긴 경우다. 어떤 기록이 어긋났는지에 따라 거둘 결론이 다르다.
 

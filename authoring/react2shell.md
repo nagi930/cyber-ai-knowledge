@@ -37,7 +37,7 @@ updated: '2026-12-22'
 
 ### 일치 문자열의 보관 범위
 
-[작성법](L1.md) / [RSC-3](../L1/facts/RSC-3.md) / `source_ids: [CF-LOG, CF-MATCH]`
+[작성법](L1.md) / [RSC-3](../L1/cybersecurity/react2shell/facts/cloudflare-일치-문자열-보관-범위.md) / `source_ids: [CF-LOG, CF-MATCH]`
 
 2026년 12월 22일에 확인한 Cloudflare 안내에서 Payload Logging은 Enterprise 요금제의 기능이다. 관리형 규칙과 사용자 지정 규칙을 지원하며 요청 빈도 제한 규칙은 지원하지 않는다. 기록 대상은 기능을 켠 이후 지원 규칙에 일치한 요청이다. 설정 이전의 이벤트에 일치값이 뒤늦게 생긴다고 가정할 수 없다. 같은 요청 필드를 여러 규칙이 검사했다면 해당 필드의 마지막 일치가 기록된다. 따라서 같은 요청에 속하는 값이라도 어느 규칙의 일치를 가리키는지 따로 확인해야 한다. 근거는 [CF-LOG 원문](https://developers.cloudflare.com/waf/payload-logging/)의 도입부 요금제 안내와 `Supported rules`다.
 
@@ -45,13 +45,13 @@ Logpush의 일치 자료에서 `content`는 일치한 내용이고 `before`와 `
 
 이 두 문서는 제품의 기록 방식을 설명한다. 별도 저장소가 어느 날부터 어떤 필드를 전달받았는지, 현재 보여 준 화면의 발췌가 어느 경로에서 왔는지는 말해 주지 않는다. 과거 사건에 적용하려면 당시 제품 설정과 전송 경로의 이력이 필요하다.
 
-**별도로 연결할 규칙 사실**. [RSC-1](../L1/facts/RSC-1.md)의 근거인 [2025년 12월 3일 변경 공지](https://developers.cloudflare.com/changelog/post/2025-12-03-emergency-waf-release/)는 관리형과 무료 규칙 집합을 다른 행에 싣고 해당 변경에서 설명을 갱신했으며 탐지 로직은 유지했다고 밝힌다. 표의 ID는 끝부분만 표시된다. 이는 관련 취약점에 대한 참고 자료다. 이 경보의 전체 규칙을 확인했다는 근거는 위 합성 입력의 가정에서만 온다.
+**별도로 연결할 규칙 사실**. [RSC-1](../L1/cybersecurity/react2shell/facts/cloudflare-규칙-변경-이력.md)의 근거인 [2025년 12월 3일 변경 공지](https://developers.cloudflare.com/changelog/post/2025-12-03-emergency-waf-release/)는 관리형과 무료 규칙 집합을 다른 행에 싣고 해당 변경에서 설명을 갱신했으며 탐지 로직은 유지했다고 밝힌다. 표의 ID는 끝부분만 표시된다. 이는 관련 취약점에 대한 참고 자료다. 이 경보의 전체 규칙을 확인했다는 근거는 위 합성 입력의 가정에서만 온다.
 
 ## L2
 
 ### 표시 이름을 보았는데 서버 동작을 알 수 없는 이유
 
-[작성법](L2.md) / [RSC-7 원리](../L2/RSC-7.md) / `basis: [RSC-5]` / `source_ids: [REACT, CWE-502]`
+[작성법](L2.md) / [RSC-7 원리](../L2/cybersecurity/react2shell/서버-함수의-요청-처리와-관측-한계.md) / `basis: [RSC-5]` / `source_ids: [REACT, CWE-502]`
 
 프로필 수정은 사용자에게 보이는 기능 이름이다. 서버가 이를 구현하는 방식은 여러 가지다. 예를 들어 일반 API가 폼 값을 읽어 저장할 수도 있고, React의 서버 함수 호출로 처리할 수도 있다. 같은 경로 이름과 표시 이름은 두 설계에서 모두 나타날 수 있다.
 
@@ -60,7 +60,7 @@ Logpush의 일치 자료에서 `content`는 일치한 내용이고 `before`와 `
 | 판단하고 싶은 내용 | 필요한 자료 | 위 입력으로 가능한 답 |
 | --- | --- | --- |
 | 이 서비스가 관련 기능을 지원하는가 | 프레임워크와 서버 구성 | 해당 기능 사용 여부 미확인 |
-| 영향을 받는 패키지와 버전인가 | 사건 당시 배포 내역과 [RSC-5](../L1/cve/RSC-5.md)의 공지 범위 | 설치 상태 미확인 |
+| 영향을 받는 패키지와 버전인가 | 사건 당시 배포 내역과 [RSC-5](../L1/cybersecurity/react2shell/vulnerability-advisory/react-서버-컴포넌트-cve-2025-55182-영향-범위.md)의 공지 범위 | 설치 상태 미확인 |
 | 이 요청이 해당 처리 경로를 거쳤는가 | 동일 요청에 연결되는 서버 측 처리 기록 | 경로 이름만으로 확인 불가 |
 | 어떤 동작이 실제 실행됐는가 | 관련 작업과 연결되는 독립적인 실행 증거 | 실행 여부 미확인 |
 
@@ -70,7 +70,7 @@ Logpush의 일치 자료에서 `content`는 일치한 내용이고 `before`와 `
 
 ### 대안 설명의 배제 조건
 
-[작성법](L3.md) / [RSC-8 판단 기준](../L3/RSC-8.md)과 [RSC-9 반례](../L3/RSC-9.md)
+[작성법](L3.md) / [RSC-8 판단 기준](../L3/cybersecurity/react2shell/공격-시도와-서버-영향-구분.md)과 [RSC-9 반례](../L3/cybersecurity/react2shell/요청-판정을-바꾸는-반례.md)
 
 정상 설명은 사용자가 프로필의 표시 이름을 수정했고 그 요청이 규칙에 일치했다는 것이다. 다른 설명은 표시 이름과 함께 제출된 별도 값이 의심 동작을 포함했고 그 부분이 발췌에서 빠졌다는 것이다. 두 설명 모두 현재 보이는 값과 양립한다. 결정적인 누락은 **어느 부분이 일치했고 그 값이 이 기능에서 무슨 일을 하는지**다.
 
@@ -90,7 +90,7 @@ Logpush의 일치 자료에서 `content`는 일치한 내용이고 `before`와 `
 
 ### 세 업무가 같은 근거로 다른 결과를 만드는 방법
 
-[작성법](L4.md) / [분석](../L4/triage/RSC-10.md) / [평가](../L4/evaluate/RSC-11.md) / [선정](../L4/select/RSC-12.md)
+[작성법](L4.md) / [분석](../L4/cybersecurity/react2shell/alert-triage/공통-요청과-서버-영향-근거-확인.md) / [평가](../L4/cybersecurity/react2shell/analysis-review/공통-주장별-근거-검증.md) / [선정](../L4/cybersecurity/react2shell/case-selection/공통-학습-과제-선정과-사례-분리.md)
 
 #### 관제 절차와 보고 문장
 

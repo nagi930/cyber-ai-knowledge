@@ -34,7 +34,9 @@ def discover(kb, event):
     cve = event.get("reported_cve")
     if cve in kb.cves:
         keys["cve"] = cve
-    rule = kb.rules.get((vendor.casefold(), event.get("rule_ref")))
+    match = kb.lookup_rule(vendor, event.get("rule_ref") or "", event.get("ruleset") or None)
+    require(match["status"] != "group_mismatch", "rule_group_conflict")
+    rule = match.get("rule")
     title = (event.get("alert_name") or "").strip().casefold()
     topics = [key for key, item in kb.topics.items() if item["title"].casefold() == title]
     if rule:

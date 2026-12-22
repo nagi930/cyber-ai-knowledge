@@ -37,7 +37,7 @@ updated: '2026-12-22'
 ```
 
 - `BLOCK`은 방화벽의 조치다. `reported_cve`는 분석자가 조사할 취약점을 표시한 값이다.
-- `200204048`은 [F5 공지](../sources/F5-RSC.md)에서 React 서버 컴포넌트의 원격 코드 실행 시도를 찾는 [탐지 규칙](../L1/rules/f5/F5-200204048.md)과 일치한다.
+- `200204048`은 [F5 공지](../sources/F5-RSC.md)에서 React 서버 컴포넌트의 원격 코드 실행 시도를 찾는 [탐지 규칙](../INDEX.md#제품별-규칙)과 일치한다.
 - `label=Guide`는 발췌에 남은 값이다. `match_location`이 비어 있어 방화벽이 그 단어에 반응했는지는 모른다.
 
 ## 2. 규칙 번호가 보이는데 왜 차단 사유는 모를까?
@@ -63,7 +63,7 @@ A에서는 규칙 번호를 확인할 수 있다. 이 한 줄에 차단을 지�
 
 이 실습에는 위 자료가 없다. **차단 사유는 여기서 보류한다.** 다음 질문에는 사용 가능한 자료가 따로 있다.
 
-[로그 필드와 요청 상세](../L1/facts/RSC-F5-LOG.md) / [설치 이력](../L1/facts/RSC-F5-SCOPE.md) / [시험 적용과 차단 조건](../L1/facts/RSC-F5-POLICY.md)
+[로그 필드와 요청 상세](../L1/cybersecurity/react2shell/facts/f5-위반-로그의-요청-조치와-시그니처.md) / [설치 이력](../L1/cybersecurity/react2shell/facts/f5-시그니처-배포-이력과-적용-범위.md) / [시험 적용과 차단 조건](../L1/cybersecurity/react2shell/facts/f5-차단-설정과-시그니처-시험-적용.md)
 
 ## 3. 가린 본문으로 공격 시도를 어떻게 판단했을까?
 
@@ -86,9 +86,9 @@ label=Guide&argument=[기록에서 제거]
 
 정상이라면 검색어만 만들어져야 하는 단계에서 별도 작업을 요구했다. 그래서 이 입력이 공격 시도였다는 판단을 뒷받침한다. **이 근거는 격리 기록에서 나왔다.** 방화벽이 `body.argument`를 지목했는지는 여전히 모른다.
 
-당시 서버는 React 서버 컴포넌트를 지원했고 `react-server-dom-webpack` 19.1.1을 사용했다. [React 최초 공지](../L1/cve/RSC-5.md)의 영향 조건에 해당한다. 그러나 격리 환경에서 거부된 작업이 운영 서버에서도 시도됐거나 성공했다는 증거는 없다.
+당시 서버는 React 서버 컴포넌트를 지원했고 `react-server-dom-webpack` 19.1.1을 사용했다. [React 최초 공지](../L1/cybersecurity/react2shell/vulnerability-advisory/react-서버-컴포넌트-cve-2025-55182-영향-범위.md)의 영향 조건에 해당한다. 그러나 격리 환경에서 거부된 작업이 운영 서버에서도 시도됐거나 성공했다는 증거는 없다.
 
-[방화벽과 React가 각각 하는 일](../L2/RSC-F5-FLOW.md) / [요청과 처리 기록을 대조하는 기준](../L3/RSC-COMPARE.md)
+[방화벽과 React가 각각 하는 일](../L2/cybersecurity/react2shell/f5-시그니처-일치와-요청-조치-과정.md) / [요청과 처리 기록을 대조하는 기준](../L3/cybersecurity/react2shell/의심-입력의-용도와-처리-증거-대조.md)
 
 ## 4. 처리 기록 하나를 바꾸면 결론도 달라질까?
 
@@ -101,7 +101,7 @@ label=Guide&argument=[기록에서 제거]
 | X3 | 처리 기록의 `request_id`가 다르다. | 다른 요청의 기록을 제외하면 시도를 판단할 자료가 부족하다. |
 | X0 | 처리 기록을 받지 못했다. | 차단만으로는 공격과 정상 사용을 구별할 수 없다. |
 
-네 경우 모두 차단한 규칙과 운영 서버의 실행 여부는 미확인이다. X1의 판단이 바뀌는 이유는 [F5 판단 기준](../L3/RSC-F5-CHECK.md)에서 확인할 수 있다.
+네 경우 모두 차단한 규칙과 운영 서버의 실행 여부는 미확인이다. X1의 판단이 바뀌는 이유는 [F5 판단 기준](../L3/cybersecurity/react2shell/f5-시그니처-차단-사유-판정.md)에서 확인할 수 있다.
 
 ## 5. 교대 보고서에 어떻게 쓸까?
 
@@ -111,7 +111,7 @@ label=Guide&argument=[기록에서 제거]
 >
 > 방화벽 담당자에게 당시 정책과 이 요청의 위반 상세를 요청해 주세요. 운영 서버에 도달했는지 확인하려면 애플리케이션 담당자가 같은 요청의 수신 및 처리 기록을 대조해야 합니다.
 
-[관제 담당자](../L4/triage/RSC-F5-TRIAGE.md)는 이 문장에 필요한 근거를 수집한다. [평가 담당자](../L4/evaluate/RSC-F5-EVALUATE.md)는 개별 주장이 근거를 넘어서는지 확인한다. [학습 사례 선정 담당자](../L4/select/RSC-F5-SELECT.md)는 X1과 X3으로 다른 요청의 기록을 걸러 내는 연습을 설계할 수 있다.
+[관제 담당자](../L4/cybersecurity/react2shell/alert-triage/f5-시그니처와-위반별-조치-확인.md)는 이 문장에 필요한 근거를 수집한다. [평가 담당자](../L4/cybersecurity/react2shell/analysis-review/f5-차단-사유와-운영-영향-검증.md)는 개별 주장이 근거를 넘어서는지 확인한다. [학습 사례 선정 담당자](../L4/cybersecurity/react2shell/case-selection/f5-시그니처와-차단-사유-비교-과제.md)는 X1과 X3으로 다른 요청의 기록을 걸러 내는 연습을 설계할 수 있다.
 
 ## 직접 따라가기
 
