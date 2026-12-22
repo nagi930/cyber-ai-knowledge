@@ -8,7 +8,7 @@ updated: '2026-12-22'
 
 # Cyber AI Knowledge
 
-**[공격 유형, CVE, WAF 제품별로 지식 찾아보기](INDEX.md)**  /  [한 사건을 세 업무에서 읽는 방법](examples/walkthrough.md)  /  [L1부터 L4까지 지식 작성 지침](AUTHORING.md)
+**[공격 유형, CVE, WAF 제품별로 지식 찾아보기](INDEX.md)**  /  [한 사건을 세 업무에서 읽는 방법](examples/walkthrough.md)  /  [지식 작성 프롬프트](authoring/prompt.md)  /  [L1부터 L4까지 작성법](AUTHORING.md)
 
 WAF 경보를 분석하고, 답변을 평가하고, 학습 사례 후보를 고르는 에이전트를 위한 공개 지식 저장소다. **지식 한 건은 YAML 프론트매터로 시작하는 Markdown 파일 하나**로 관리한다. JSON은 이 원본에서 만든 검색용 자료다.
 
@@ -160,6 +160,8 @@ python3 knowledge.py prefetch '{"waf_vendor":"Cloudflare","signature":"5fb92fba"
 위 결과의 `rule_lookup.status`는 `unmatched`, `retrieval`은 `context_found`다. Cloudflare의 참고 자료와 공통 지식 경로를 찾았다는 뜻이다. 입력한 규칙이 확인됐거나 요청 판정이 끝났다는 의미는 없다.
 
 ## 새 지식 추가와 검증
+
+AI와 함께 작성할 때는 [작성 프롬프트 사용법](AUTHORING.md#ai와-함께-지식-쓰기)에서 시작한다. [웹프론트-K 경보를 다시 쓴 예](authoring/reader-example.md)에서 같은 차단 기록을 L1부터 L4까지 어떻게 설명하는지 볼 수 있다.
 
 [작성 안내](AUTHORING.md)의 형식대로 Markdown을 추가하고 실행한다. `PyYAML`은 Markdown 빌드와 작성자용 실습에 사용한다.
 
