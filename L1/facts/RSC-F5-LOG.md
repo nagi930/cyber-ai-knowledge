@@ -10,31 +10,29 @@ source_ids:
 - F5-ASM-FIELDS
 - F5-ASM-VIEW
 status: draft
-version: 0.8.0
+version: 0.10.0
 updated: '2026-12-22'
 ---
 
-# F5 로그에서 차단 결과와 탐지 규칙을 어디서 구별할까?
+# F5 BIG-IP ASM 위반 로그의 요청 조치와 시그니처 필드
 
-BIG-IP ASM의 위반 로그에서 `request_status`는 요청에 내린 조치다. `sig_ids`는 탐지 규칙의 번호다. 두 값이 같은 줄에 있어도 **어느 규칙이 차단을 지시했는지**까지 알려 주지는 않는다. 한 요청에 위반이 여러 건 있을 수 있기 때문이다. (`F5-ASM-FIELDS`, `F5-ASM-VIEW`)
+BIG-IP ASM에서 `request_status`는 요청에 내린 조치이고 `sig_ids`는 시그니처 번호다. 한 요청에서 여러 위반이 관측될 수 있다. 같은 로그 행에 두 값이 있어도 각 번호에 어떤 조치를 내렸는지는 이 두 필드만으로 구분되지 않는다. (`F5-ASM-FIELDS`, Fields in ASM Violations event messages)
 
-## 경보 요약과 원래 기록을 맞춰 읽는 법
+## 원본 필드의 의미와 한계
 
-아래는 F5의 ASM 위반 이벤트 필드 표를 읽는 방법이다. 전달 설정과 수집기에 따라 일부 값만 남을 수 있다. (`F5-ASM-FIELDS`)
-
-| 궁금한 점 | 먼저 볼 필드 | 읽을 때 주의할 점 |
+| 확인 대상 | 원본 필드 | 해석 범위 |
 | --- | --- | --- |
-| 같은 요청을 보고 있나? | `support_id`, `unit_hostname`, `date_time`, `method`, `uri` | Support ID는 요청을 찾는 단서다. 장비, 시간대, 메서드와 경로를 함께 확인한다. |
-| 어떤 규칙이 표시됐나? | `sig_ids`, `sig_names`, `staged_sig_ids` | 시험 적용 중인 규칙은 별도 목록에 표시할 수 있다. 두 번호 목록을 합치면 이 차이가 사라진다. |
-| 어떤 정책과 위반이었나? | `policy_name`, `violations`, `violation_details` | `policy_apply_date`는 정책의 마지막 갱신 시각이다. 특정 규칙을 처음 켠 시각은 알 수 없다. |
-| 보이는 요청이 전부인가? | `request`, `is_truncated` | `truncated`라면 저장한 요청이 잘렸다. 잘림 표시가 전달되지 않았더라도 전체를 보존했다고 단정할 수 없다. |
-| 운영 서버가 응답했나? | `request_status`, `response_code` | F5는 차단되지 않은 요청에서만 이 응답 코드를 뒷단 서버의 응답으로 해석하도록 설명한다. 차단 기록의 숫자로 실행 성공이나 실패를 판단하지 않는다. |
+| 요청 연결 | `support_id`, `unit_hostname`, `date_time`, `method`, `uri` | Support ID로 상세 기록을 찾고 장비, 시간대, 메서드와 경로를 함께 대조한다. |
+| 시그니처 | `sig_ids`, `sig_names`, `staged_sig_ids` | 시험 적용 중인 시그니처는 별도 목록으로 표시될 수 있다. 목록을 합친 요약에서는 이 구분이 사라진다. |
+| 정책과 위반 | `policy_name`, `policy_apply_date`, `violations`, `violation_details` | 정책 변경 시각은 정책을 마지막으로 갱신한 때다. 개별 규칙의 최초 활성화 시점까지 나타내지는 않는다. |
+| 요청 보관 범위 | `request`, `is_truncated` | `truncated`는 기록된 요청이 잘렸다는 뜻이다. 잘림 필드 자체를 받지 못하면 전체 보존 여부를 알 수 없다. |
+| 응답 | `request_status`, `response_code` | F5는 뒷단 서버의 응답 코드가 차단되지 않은 요청에서만 의미 있다고 명시한다. 차단 기록의 숫자로 서버 처리를 추정할 수 없다. |
 
-## 현장에서 요청 상세를 찾는 위치
+이 표는 ASM 위반 이벤트의 필드 정의다. 외부 수집기가 필드를 바꾸거나 목록을 합쳤다면 원래 필드와의 대응을 확인할 수 있어야 같은 해석을 적용할 수 있다. `sig_set_names`는 시그니처 집합의 이름이므로 제품군을 나타내는 정보와 구분한다. (`F5-ASM-FIELDS`)
 
-BIG-IP 관리 화면의 `Security → Event Logs → Application → Requests`에서 해당 요청을 고른다. `Request Details`에서 정책과 Support ID를 확인한다. 위반 이름을 누르면 그 요청의 위반 상세가 열린다. 옆의 정보 아이콘은 일반적인 위반 설명을 보여 준다. 실제로 기록된 구간이 필요할 때 두 화면을 구별한다. (`F5-ASM-VIEW`)
+## 요청 상세와 일반 설명의 차이
 
-이 저장소의 합성 경보는 제품별 비교를 위해 `action`과 `rule_ref`라는 이름을 쓴다. 이 값들만 받았다면 원래 번호가 어느 목록에 있었는지 알 수 없다. 특히 이 저장소의 제품군 이름과 F5 로그의 시그니처 집합 이름(`sig_set_names`)은 용도가 다르다.
+F5의 Analyzing requests with violations 절은 `Security → Event Logs → Application → Requests`에서 한 요청을 고르면 `Request Details`에 정책, Support ID와 관련 위반이 표시된다고 설명한다. 위반 이름을 누르면 그 요청의 상세가 열리고 옆의 정보 아이콘은 위반 유형의 일반 설명을 보여 준다. 후자만으로 어떤 구간이 이 요청에서 일치했는지 확인할 수 없다. (`F5-ASM-VIEW`)
 
 ## 근거와 출처
 

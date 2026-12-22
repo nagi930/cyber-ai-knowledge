@@ -12,35 +12,32 @@ basis:
 - RSC-PENTA-POLICY
 source_ids: []
 status: draft
-version: 0.9.0
+version: 0.10.0
 updated: '2026-12-22'
 ---
 
-# WAPPLES 탐지 근거와 요청 본문을 연결하는 관제 절차
+# WAPPLES 경보의 탐지 구간 확인과 조치 분석 절차
 
-**발췌에 보이는 단어를 탐지 위치로 보고하기 전에 같은 요청의 탐지 상세를 찾는다.** 예를 들어 `match_location`이 비어 있다면 “요약에 문서 이름만 보입니다. 어느 입력을 탐지했는지는 확인되지 않았습니다”라고 시작한다.
+**발췌와 원래 탐지 구간을 분리해 기록한다.** 전달된 문구가 룰이 실제로 가리킨 부분인지 알기 전에는 일치값으로 인용하지 않는다. `RSC-PENTA-CHECK`에 따라 같은 요청과 같은 입력을 순서대로 확인한다.
 
-## 1. 경보와 탐지 상세 연결
+## 1. 지식과 사건 자료 선택
 
-`read_event`에서 서비스와 시각, 시간대, 메서드, 경로, 요청 식별값과 최종 조치를 읽는다. 사전 조회 결과를 먼저 본다. 직접 조회하면 `explore_catalog`에 Penta Security와 공개 CVE를 넣고 `RSC-10`에서 `trace_basis`로 좁힌다. `read_knowledge`에서 `RSC-PENTA-LOG`를, `read_source`에서 `PENTA-LOG`를 읽는다. 공개 검색에는 원문과 식별값을 보내지 않는다.
+`read_event` 또는 경보에서 서비스, 시간대, 메서드, 경로, 요청 식별 정보와 조치를 읽는다. 사전 조회한 Penta Security 경로가 맞으면 재사용한다. 직접 탐색할 때는 공개 제품과 CVE 단서로 `explore_catalog`를 조회한 뒤 `RSC-10`에서 `trace_basis`로 좁힌다. `read_source`에서 `PENTA-LOG`의 탐지 근거와 표시 방식의 범위를 확인한다.
 
-Control Center 상세가 제공된 경우 기간과 URI로 찾은 결과 중 같은 요청만 남긴다. 탐지 구간과 사유가 어느 입력을 가리키는지 함께 적는다. 상세가 없으면 수집 이력과 발췌 범위를 본다(`read_collection_history`, `read_request_evidence`). 표시용 본문에서 제거한 값을 추정하지 않는다.
+## 2. 요청과 탐지 상세 연결
 
-## 2. 탐지, 조치, 처리 분리
+1. Control Center 자료가 있으면 기간과 URI로 후보를 좁힌다. 같은 요청을 구분할 수 있는 전달 기록을 대조한 뒤 일치하는 탐지 상세만 남긴다. 식별 정보가 충돌하면 해당 행을 분리한다.
+2. 탐지 구간과 사유를 룰별로 묶는다. `read_request_evidence`에서 보관한 표현과 필드의 경계를 확인한다. 요약에서 위치가 사라졌으면 `read_collection_history`가 제공하는 수집 범위를 살핀다. 문자 위치가 바뀌었는지 확인할 변환 기록은 별도로 요청한다. (`RSC-PENTA-LOG`)
+3. 당시 보안 정책의 대응 수위와 실제 조치를 확인한다. `lookup_rule_registry`는 제공된 규칙과 정책 버전을 대조하는 데 사용한다. 대응 수위나 요청별 조치까지 조회했다고 쓰지 않는다. (`RSC-PENTA-POLICY`)
 
-- 해당 룰이 차단할 수 있었는지 당시 정책에서 확인한다. `lookup_rule_registry`로 룰과 정책 버전을 대조할 수 있어도 대응 수위나 요청별 조치는 알 수 없다. 그 둘이 빠졌다면 실제 차단 원인은 보류한다. (`RSC-PENTA-POLICY`)
-- `read_asset_context`에서 서비스가 각 입력을 쓰는 목적과 영향 조건을 확인한다. `read_correlated_events`에서 같은 요청의 같은 입력이 일반 검색과 달리 어떤 동작을 일으켰는지 확인한다. 다른 요청의 기록을 제외하고 남은 자료가 오류뿐이면 판정을 보류한다. (`RSC-PENTA-CHECK`)
+## 3. 입력의 동작과 인계 범위
 
-## 3. 다음 근무자에게 전달할 내용
+`read_asset_context`와 `read_correlated_events`가 있다면 당시 명세와 처리 관측이 같은 입력을 가리키는지 확인한다. 서로 다른 입력이면 자료를 합치지 않고 각각의 용도를 검토한다. `RSC-10`의 기준에 따라 요청 판단과 운영 영향을 따로 남긴다.
 
-다음은 상세가 없고 격리 관측만 있는 합성 보고다.
-
-> WAPPLES가 도움말 요청을 차단했습니다. 표시 구간과 사유가 없어 문서 이름과 검색어 중 어느 쪽을 탐지했는지 모릅니다. 같은 요청의 격리 기록에서 검색어를 만드는 중 별도 작업 요청이 거부돼 공격 시도로 판단합니다. 운영 서버 실행 여부는 확인하지 못했습니다.
-
-제공되지 않은 도구는 실행했다고 쓰지 않는다. 담당자에게 해당 요청의 표시 구간과 탐지 사유, 당시 대응 설정과 조치 기록을 함께 요청하도록 인계한다. 새 자료가 오면 그 자료가 뒷받침하는 문장만 수정한다.
+위치가 불분명하면 수집 담당자에게 해당 요청의 원래 표시 구간과 탐지 사유를, 조치가 불분명하면 정책 담당자에게 당시 설정과 룰별 처리 내역을 요청하도록 인계한다. 자료를 받을 수 없으면 그 한계와 결론을 바꿀 항목을 기록하고 반복 조회를 멈춘다.
 
 ## 근거와 출처
 
-- [RSC-PENTA-CHECK / WAPPLES 경보에서 같은 요청과 같은 입력을 판별하는 기준](../../L3/RSC-PENTA-CHECK.md)
-- [RSC-PENTA-LOG / WAPPLES 탐지 상세에서 구분할 입력 위치와 탐지 사유](../../L1/facts/RSC-PENTA-LOG.md)
-- [RSC-PENTA-POLICY / WAPPLES에서 탐지한 룰과 차단을 결정한 정책](../../L1/facts/RSC-PENTA-POLICY.md)
+- [RSC-PENTA-CHECK / WAPPLES 탐지 상세와 입력 증거의 동일성 판정 기준](../../L3/RSC-PENTA-CHECK.md)
+- [RSC-PENTA-LOG / WAPPLES Control Center의 탐지 구간과 탐지 근거](../../L1/facts/RSC-PENTA-LOG.md)
+- [RSC-PENTA-POLICY / WAPPLES 룰 적용 여부와 대응 수위의 의미](../../L1/facts/RSC-PENTA-POLICY.md)

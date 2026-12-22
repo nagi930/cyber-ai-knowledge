@@ -8,7 +8,7 @@ import yaml
 
 from knowledge import FILES, ROOT, index, require
 
-VERSION = "0.9.0"
+VERSION = "0.10.0"
 LEVELS = {"L1": "관측 사실", "L2": "취약점 원리", "L3": "판단 기준", "L4": "업무 지침"}
 
 

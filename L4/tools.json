@@ -19,7 +19,7 @@
         },
         "waf_vendor": {
           "type": "string",
-          "description": "등록 제품 키. AWS WAF, Cloudflare, F5, OWASP CRS",
+          "description": "제품 키. 인수 없이 explore_catalog를 호출한 결과의 vendors 목록에서 선택한다.",
           "minLength": 1,
           "maxLength": 120
         }

@@ -2,7 +2,7 @@
 id: INDEX
 type: 지식 색인
 status: draft
-version: 0.9.0
+version: 0.10.0
 updated: '2026-12-22'
 ---
 
