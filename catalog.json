@@ -1,0 +1,102 @@
+{
+  "version": "0.1.0",
+  "status": "draft",
+  "topics": {
+    "RSC": {
+      "title": "React2Shell",
+      "aliases": [
+        "CVE-2025-55182",
+        "React2Shell",
+        "React Server Components",
+        "React 서버 컴포넌트",
+        "역직렬화",
+        "CWE-502"
+      ]
+    },
+    "SQLI": {
+      "title": "SQL 삽입",
+      "aliases": [
+        "SQLi",
+        "SQL Injection",
+        "SQL 인젝션",
+        "SQL 삽입",
+        "CWE-89"
+      ]
+    },
+    "XSS": {
+      "title": "크로스 사이트 스크립팅",
+      "aliases": [
+        "XSS",
+        "Cross-site scripting",
+        "크로스 사이트 스크립팅",
+        "CWE-79"
+      ]
+    }
+  },
+  "levels": {
+    "L1": {
+      "title": "관측 사실",
+      "types": [
+        "규칙 식별",
+        "수집 범위",
+        "변경 이력",
+        "영향 범위"
+      ]
+    },
+    "L2": {
+      "title": "취약점 원리",
+      "types": [
+        "취약점 원리"
+      ]
+    },
+    "L3": {
+      "title": "판단 기준",
+      "types": [
+        "판단 기준",
+        "반례"
+      ]
+    },
+    "L4": {
+      "title": "업무 지침",
+      "types": [
+        "관제 절차",
+        "평가 기준",
+        "학습 사례 선정"
+      ]
+    }
+  },
+  "tasks": {
+    "triage": {
+      "prompt": "L4/triage.md",
+      "tools": [
+        "lookup_rule",
+        "search_knowledge",
+        "read_knowledge",
+        "trace_basis",
+        "read_source"
+      ]
+    },
+    "evaluate": {
+      "prompt": "L4/evaluate.md",
+      "tools": [
+        "lookup_rule",
+        "search_knowledge",
+        "read_knowledge",
+        "trace_basis",
+        "read_source",
+        "read_example_pair"
+      ]
+    },
+    "select": {
+      "prompt": "L4/select.md",
+      "tools": [
+        "lookup_rule",
+        "search_knowledge",
+        "read_knowledge",
+        "trace_basis",
+        "read_source",
+        "read_example_pair"
+      ]
+    }
+  }
+}

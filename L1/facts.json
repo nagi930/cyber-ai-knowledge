@@ -1,0 +1,145 @@
+[
+  {
+    "id": "RSC-1",
+    "level": "L1",
+    "type": "규칙 식별",
+    "content": "2025-12-03 Cloudflare 공지는 CVE-2025-55182와 Managed Ruleset의 …5fb92fba, Free Ruleset의 …99702280을 연결했다. 전날 도입된 규칙의 설명 변경으로 탐지 로직은 유지됐다. 12월 10일에 개선된 …15fce168은 별도 규칙이다. 표기된 값은 전체 ID의 끝자리다.",
+    "source_ids": [
+      "CF-1202",
+      "CF-1203",
+      "CF-1210"
+    ],
+    "topic": "RSC",
+    "origin": "public_summary",
+    "basis": []
+  },
+  {
+    "id": "RSC-2",
+    "level": "L1",
+    "type": "규칙 식별",
+    "content": "AWSManagedRulesKnownBadInputsRuleSet의 ReactJSRCE_BODY는 요청 본문에서 CVE-2025-55182 관련 패턴을 검사한다. 본문 한도를 넘으면 Continue 정책으로 범위 안의 내용만 검사한다. AWS WAF의 ruleMatchDetails는 SQL 삽입과 XSS를 검사하는 규칙에서만 제공된다.",
+    "source_ids": [
+      "AWS-BASE",
+      "AWS-LOG",
+      "AWS-SIZE"
+    ],
+    "topic": "RSC",
+    "origin": "public_summary",
+    "basis": []
+  },
+  {
+    "id": "RSC-3",
+    "level": "L1",
+    "type": "수집 범위",
+    "content": "Cloudflare의 Payload Logging은 기능을 켠 뒤에 발생한 지원 규칙의 일치만 기록한다. 같은 필드의 마지막 일치가 남을 수 있고, 일치 문자열 양쪽 문맥은 각각 최대 15바이트다.",
+    "source_ids": [
+      "CF-LOG",
+      "CF-MATCH"
+    ],
+    "topic": "RSC",
+    "origin": "public_summary",
+    "basis": []
+  },
+  {
+    "id": "RSC-4",
+    "level": "L1",
+    "type": "변경 이력",
+    "content": "Cloudflare는 2025-12-05 모든 요금제에 검사 한도를 1 MB로 확대한다고 발표했으나 오탐 증가 이후 조정했다. 당시 Enterprise 기본 상한은 128 KB로 복원됐다. 이력과 경보 당시의 설정을 구분한다.",
+    "source_ids": [
+      "CF-1205A",
+      "CF-1205B"
+    ],
+    "topic": "RSC",
+    "origin": "public_summary",
+    "basis": []
+  },
+  {
+    "id": "RSC-5",
+    "level": "L1",
+    "type": "영향 범위",
+    "content": "React 최초 공지에서 해당 CVE의 영향 대상으로 명시한 패키지는 react-server-dom-webpack, react-server-dom-parcel, react-server-dom-turbopack이다. 명시 버전은 19.0, 19.1.0, 19.1.1, 19.2.0이다. 개별 서비스의 설치 상태와 최신 업데이트 권고는 별도 확인 사항이다.",
+    "source_ids": [
+      "REACT"
+    ],
+    "topic": "RSC",
+    "origin": "public_summary",
+    "basis": []
+  },
+  {
+    "id": "SQLI-1",
+    "level": "L1",
+    "type": "규칙 식별",
+    "content": "AWSManagedRulesSQLiRuleSet에서 SQLi_QUERYARGUMENTS는 쿼리 인수 값, SQLi_BODY는 요청 본문을 검사한다. 같은 이름의 필드가 두 위치에 있어도 일치 위치를 옮겨 해석할 수 없다.",
+    "source_ids": [
+      "AWS-SQL"
+    ],
+    "topic": "SQLI",
+    "origin": "public_summary",
+    "basis": []
+  },
+  {
+    "id": "SQLI-2",
+    "level": "L1",
+    "type": "수집 범위",
+    "content": "SQLi_BODY가 본문 한도를 초과한 경우 Continue 정책으로 한도 안의 내용만 검사한다. oversizeFields에는 검사 대상 중 한도를 넘은 필드가 기록된다.",
+    "source_ids": [
+      "AWS-SQL",
+      "AWS-LOG",
+      "AWS-SIZE"
+    ],
+    "topic": "SQLI",
+    "origin": "public_summary",
+    "basis": []
+  },
+  {
+    "id": "XSS-1",
+    "level": "L1",
+    "type": "규칙 식별",
+    "content": "AWSManagedRulesCommonRuleSet에서 CrossSiteScripting_BODY는 본문, CrossSiteScripting_QUERYARGUMENTS는 쿼리 인수 값을 검사한다.",
+    "source_ids": [
+      "AWS-BASE"
+    ],
+    "topic": "XSS",
+    "origin": "public_summary",
+    "basis": []
+  },
+  {
+    "id": "XSS-2",
+    "level": "L1",
+    "type": "수집 범위",
+    "content": "AWS 문서상 이 그룹의 버전 2.0에서는 위 두 규칙의 일치 상세가 로그에 채워지지 않는다. 이 제약을 다른 버전에 일괄 적용하지 않는다.",
+    "source_ids": [
+      "AWS-BASE",
+      "AWS-LOG"
+    ],
+    "topic": "XSS",
+    "origin": "public_summary",
+    "basis": []
+  },
+  {
+    "id": "SQLI-8",
+    "level": "L1",
+    "type": "영향 범위",
+    "topic": "SQLI",
+    "content": "CWE-89에서 지적하는 경계는 외부 입력과 데이터베이스가 처리할 SQL 명령 사이에 있다. WAF 요청 로그 자체에는 애플리케이션이 생성한 SQL이 담긴다는 보장이 없다.",
+    "source_ids": [
+      "CWE-89",
+      "AWS-LOG"
+    ],
+    "origin": "public_summary",
+    "basis": []
+  },
+  {
+    "id": "XSS-8",
+    "level": "L1",
+    "type": "영향 범위",
+    "topic": "XSS",
+    "content": "CWE-79의 판단 대상에는 입력이 반영되는 웹 페이지 출력이 포함된다. AWS WAF 본문 규칙의 입력은 클라이언트가 보낸 요청 본문이다.",
+    "source_ids": [
+      "CWE-79",
+      "AWS-BASE"
+    ],
+    "origin": "public_summary",
+    "basis": []
+  }
+]

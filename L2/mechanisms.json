@@ -1,0 +1,47 @@
+[
+  {
+    "id": "RSC-7",
+    "level": "L2",
+    "type": "취약점 원리",
+    "content": "React가 HTTP 요청을 서버 함수 호출과 인수로 복원하는 과정에 결함이 있어 인증 전 원격 코드 실행으로 이어질 수 있다. 서버 함수를 직접 작성하지 않아도 서버 컴포넌트 지원 환경은 영향을 받을 수 있다. 브라우저에서만 React를 쓴다면 이 조건에 해당하지 않는다.",
+    "source_ids": [
+      "REACT",
+      "CWE-502"
+    ],
+    "basis": [
+      "RSC-5"
+    ],
+    "topic": "RSC",
+    "origin": "public_summary"
+  },
+  {
+    "id": "SQLI-3",
+    "level": "L2",
+    "type": "취약점 원리",
+    "content": "외부 입력이 SQL 명령의 구조를 변경할 때 발생하는 문제다. 데이터 값을 매개변수로 전달하는 방식과 열 이름, 정렬 방향을 미리 정한 값으로 고르는 방식은 역할이 다르다.",
+    "source_ids": [
+      "CWE-89",
+      "OWASP-SQL"
+    ],
+    "topic": "SQLI",
+    "basis": [
+      "SQLI-8"
+    ],
+    "origin": "public_summary"
+  },
+  {
+    "id": "XSS-3",
+    "level": "L2",
+    "type": "취약점 원리",
+    "content": "입력이 브라우저에서 텍스트, HTML, 스크립트 중 무엇으로 해석되는지에 따라 위험이 달라진다. HTML 편집을 허용하는 기능에서는 필요한 서식을 남기면서 위험한 요소를 정제하는 과정이 중요하다.",
+    "source_ids": [
+      "CWE-79",
+      "OWASP-XSS"
+    ],
+    "topic": "XSS",
+    "basis": [
+      "XSS-8"
+    ],
+    "origin": "public_summary"
+  }
+]

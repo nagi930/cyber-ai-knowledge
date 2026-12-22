@@ -1,0 +1,37 @@
+{
+  "name": "공개 WAF 지식 예시 v0.1.0",
+  "change_reason": "AWS WAF 공개 규칙 5건의 탐지 범위와 해석 한계를 검토하기 위한 테스트 후보",
+  "parent_id": null,
+  "entries": [
+    {
+      "waf_vendor": "AWS WAF",
+      "signature": "ReactJSRCE_BODY",
+      "signature_explanation": "AWSManagedRulesKnownBadInputsRuleSet의 규칙이다. 요청 본문에서 CVE-2025-55182 관련 패턴을 검사한다. 검사 한도 안의 값만 대상으로 하며 이 규칙만으로 대상의 설치 패키지, 실제 공격 시도나 서버의 실행 여부를 확인할 수 없다.",
+      "reference_source": "https://docs.aws.amazon.com/waf/latest/developerguide/aws-managed-rule-groups-baseline.html\nhttps://docs.aws.amazon.com/waf/latest/developerguide/waf-oversize-request-components.html\nhttps://react.dev/blog/2025/12/03/critical-security-vulnerability-in-react-server-components"
+    },
+    {
+      "waf_vendor": "AWS WAF",
+      "signature": "SQLi_BODY",
+      "signature_explanation": "AWSManagedRulesSQLiRuleSet의 규칙이다. 본문에서 SQL 삽입과 연관된 패턴을 찾는다. 해당 값이 검색어나 학습 문서의 일부로 쓰였는지, 명령 구조를 바꾸려는 동작을 보이는지 요청 문맥과 대조한다. 다른 위치의 문자열을 일치 원인으로 단정하지 않는다.",
+      "reference_source": "https://docs.aws.amazon.com/waf/latest/developerguide/aws-managed-rule-groups-use-case.html\nhttps://cwe.mitre.org/data/definitions/89.html"
+    },
+    {
+      "waf_vendor": "AWS WAF",
+      "signature": "SQLi_QUERYARGUMENTS",
+      "signature_explanation": "AWSManagedRulesSQLiRuleSet의 규칙이다. 쿼리 인수 값에서 SQL 삽입과 연관된 패턴을 찾는다. 해당 값이 검색어나 학습 문서의 일부로 쓰였는지, 명령 구조를 바꾸려는 동작을 보이는지 요청 문맥과 대조한다. 다른 위치의 문자열을 일치 원인으로 단정하지 않는다.",
+      "reference_source": "https://docs.aws.amazon.com/waf/latest/developerguide/aws-managed-rule-groups-use-case.html\nhttps://cwe.mitre.org/data/definitions/89.html"
+    },
+    {
+      "waf_vendor": "AWS WAF",
+      "signature": "CrossSiteScripting_BODY",
+      "signature_explanation": "AWSManagedRulesCommonRuleSet의 규칙이다. 본문에서 XSS와 관련된 패턴을 찾는다. 이 그룹의 버전 2.0에서는 해당 규칙의 일치 상세가 로그에 채워지지 않는다. 입력의 용도와 주변 문맥을 함께 검토하며 브라우저의 실행 결과는 별도 확인이 필요하다.",
+      "reference_source": "https://docs.aws.amazon.com/waf/latest/developerguide/aws-managed-rule-groups-baseline.html\nhttps://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet"
+    },
+    {
+      "waf_vendor": "AWS WAF",
+      "signature": "CrossSiteScripting_QUERYARGUMENTS",
+      "signature_explanation": "AWSManagedRulesCommonRuleSet의 규칙이다. 쿼리 인수 값에서 XSS와 관련된 패턴을 찾는다. 이 그룹의 버전 2.0에서는 해당 규칙의 일치 상세가 로그에 채워지지 않는다. 입력의 용도와 주변 문맥을 함께 검토하며 브라우저의 실행 결과는 별도 확인이 필요하다.",
+      "reference_source": "https://docs.aws.amazon.com/waf/latest/developerguide/aws-managed-rule-groups-baseline.html\nhttps://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet"
+    }
+  ]
+}

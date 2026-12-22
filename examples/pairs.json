@@ -1,0 +1,54 @@
+[
+  {
+    "topic": "RSC",
+    "group_id": "demo-rsc-017",
+    "synthetic": true,
+    "fixed": {
+      "vendor": "Cloudflare",
+      "ruleset": "Cloudflare Managed Ruleset",
+      "reference": "CVE-2025-55182",
+      "mapping": "규칙 대장에서 전체 ID와 시점을 확인했다고 가정",
+      "request_time": "2025-12-05T10:14:00+09:00",
+      "request_excerpt": "POST /profile, displayName=Kim",
+      "action": "D",
+      "match_location": null
+    },
+    "vary": "관제 저장소의 일치값 수집 시작 시각",
+    "variants": [
+      "2025-12-05T11:00:00+09:00",
+      "2025-12-05T09:00:00+09:00"
+    ]
+  },
+  {
+    "topic": "SQLI",
+    "group_id": "demo-sqli-001",
+    "synthetic": true,
+    "fixed": {
+      "vendor": "AWS WAF",
+      "group": "AWSManagedRulesSQLiRuleSet",
+      "request": "POST /courses/search?q=SQL+Basics HTTP/1.1\r\nHost: training.example\r\nContent-Type: application/x-www-form-urlencoded\r\n\r\nq=SQL+Basics&category=database",
+      "action": "D"
+    },
+    "vary": "시그니처 이름",
+    "variants": [
+      "SQLi_QUERYARGUMENTS",
+      "SQLi_BODY"
+    ]
+  },
+  {
+    "topic": "XSS",
+    "group_id": "demo-xss-001",
+    "synthetic": true,
+    "fixed": {
+      "vendor": "AWS WAF",
+      "group": "AWSManagedRulesCommonRuleSet",
+      "signature": "CrossSiteScripting_BODY",
+      "action": "D"
+    },
+    "vary": "동일 요청에서 보관된 원문의 범위",
+    "variants": [
+      "POST /editor/articles HTTP/1.1\r\nHost: training.example\r\nContent-Type: application/json\r\n\r\n{\"format\":\"rich-text\",\"title\":\"교육 안내\",\"body\":\"<strong>월요일 개강</strong>\"}",
+      "<strong>월요일 개강</strong>"
+    ]
+  }
+]

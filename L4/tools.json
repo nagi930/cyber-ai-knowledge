@@ -1,0 +1,151 @@
+[
+  {
+    "name": "lookup_rule",
+    "description": "벤더와 시그니처를 정확히 대조하고 관련 주제와 L4 시작 항목을 찾는다. 규칙 그룹을 생략하면 후보만 반환한다.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "waf_vendor": {
+          "type": "string",
+          "description": "공개 벤더 키. 예: AWS WAF",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "signature": {
+          "type": "string",
+          "description": "대소문자를 유지한 공개 규칙 이름",
+          "minLength": 1,
+          "maxLength": 1000
+        },
+        "group": {
+          "type": "string",
+          "description": "확인된 규칙 그룹 이름. 모르면 생략",
+          "minLength": 1,
+          "maxLength": 128
+        }
+      },
+      "required": [
+        "waf_vendor",
+        "signature"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "search_knowledge",
+    "description": "주제명, 별칭, CVE, CWE, 공개 규칙명 또는 지식 본문을 검색한다. 조건을 생략하면 주제 목록을 반환한다.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "query": {
+          "type": "string",
+          "description": "공개 기술 용어 또는 ID",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "topic": {
+          "type": "string",
+          "description": "주제 ID",
+          "minLength": 1,
+          "maxLength": 32
+        },
+        "level": {
+          "type": "string",
+          "description": "계층",
+          "minLength": 1,
+          "maxLength": 2,
+          "enum": [
+            "L1",
+            "L2",
+            "L3",
+            "L4"
+          ]
+        },
+        "kind": {
+          "type": "string",
+          "description": "지식 유형. 예: 반례",
+          "minLength": 1,
+          "maxLength": 36
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "read_knowledge",
+    "description": "지식 한 건의 본문, 유형, 근거 ID와 출처 ID를 반환한다.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "지식 ID 또는 출처 ID",
+          "minLength": 1,
+          "maxLength": 48
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "trace_basis",
+    "description": "선택한 지식부터 모든 하위 근거와 연결 경로, 공개 출처 ID를 중복 없이 반환한다.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "지식 ID 또는 출처 ID",
+          "minLength": 1,
+          "maxLength": 48
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "read_source",
+    "description": "공식 자료의 출처, 확인일, 요약과 후속 정정을 저장된 기록에서 확인한다. 외부 URL에 접속하지 않는다.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "지식 ID 또는 출처 ID",
+          "minLength": 1,
+          "maxLength": 48
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "read_example_pair",
+    "description": "평가와 학습 사례 선정을 위해 한 조건만 바꾼 합성 경보 쌍을 반환한다. 답안과 실제 요청은 제공하지 않는다.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "topic": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32,
+          "description": "주제 ID"
+        }
+      },
+      "required": [
+        "topic"
+      ],
+      "additionalProperties": false
+    }
+  }
+]

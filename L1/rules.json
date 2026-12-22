@@ -1,0 +1,37 @@
+[
+  {
+    "waf_vendor": "AWS WAF",
+    "signature": "ReactJSRCE_BODY",
+    "group": "AWSManagedRulesKnownBadInputsRuleSet",
+    "field": "본문",
+    "fact": "RSC-2"
+  },
+  {
+    "waf_vendor": "AWS WAF",
+    "signature": "SQLi_BODY",
+    "group": "AWSManagedRulesSQLiRuleSet",
+    "field": "본문",
+    "fact": "SQLI-1"
+  },
+  {
+    "waf_vendor": "AWS WAF",
+    "signature": "SQLi_QUERYARGUMENTS",
+    "group": "AWSManagedRulesSQLiRuleSet",
+    "field": "쿼리 인수 값",
+    "fact": "SQLI-1"
+  },
+  {
+    "waf_vendor": "AWS WAF",
+    "signature": "CrossSiteScripting_BODY",
+    "group": "AWSManagedRulesCommonRuleSet",
+    "field": "본문",
+    "fact": "XSS-1"
+  },
+  {
+    "waf_vendor": "AWS WAF",
+    "signature": "CrossSiteScripting_QUERYARGUMENTS",
+    "group": "AWSManagedRulesCommonRuleSet",
+    "field": "쿼리 인수 값",
+    "fact": "XSS-1"
+  }
+]
