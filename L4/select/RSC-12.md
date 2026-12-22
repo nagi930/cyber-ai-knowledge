@@ -10,12 +10,12 @@ basis:
 - RSC-9
 - RSC-3
 - RSC-F5-SELECT
-- RSC-PIO-CHECK
-- RSC-PENTA-CHECK
-- RSC-MON-CHECK
+- RSC-PIO-SELECT
+- RSC-PENTA-SELECT
+- RSC-MON-SELECT
 source_ids: []
 status: draft
-version: 0.8.0
+version: 0.9.0
 updated: '2026-12-22'
 ---
 
@@ -45,6 +45,6 @@ updated: '2026-12-22'
 - [RSC-9 / React2Shell / 반례](../../L3/RSC-9.md)
 - [RSC-3 / Cloudflare 일치 문자열의 보관 범위](../../L1/facts/RSC-3.md)
 - [RSC-F5-SELECT / F5 차단 경보로 어떤 판단을 연습할 수 있을까?](RSC-F5-SELECT.md)
-- [RSC-PIO-CHECK / 파이오링크 WEBFRONT-K / 무엇으로 판단을 바꿀 것인가](../../L3/RSC-PIO-CHECK.md)
-- [RSC-PENTA-CHECK / 펜타시큐리티 WAPPLES / 무엇으로 판단을 바꿀 것인가](../../L3/RSC-PENTA-CHECK.md)
-- [RSC-MON-CHECK / 모니터랩 AIWAF / AIWAAP / 무엇으로 판단을 바꿀 것인가](../../L3/RSC-MON-CHECK.md)
+- [RSC-PIO-SELECT / WEBFRONT-K 적용 시각을 구별하는 학습 사례 선정](RSC-PIO-SELECT.md)
+- [RSC-PENTA-SELECT / WAPPLES 탐지 위치와 요청 식별을 연습할 사례 선정](RSC-PENTA-SELECT.md)
+- [RSC-MON-SELECT / 모니터랩 전용 패턴과 범용 패턴을 비교할 학습 사례 선정](RSC-MON-SELECT.md)

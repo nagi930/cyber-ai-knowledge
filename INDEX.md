@@ -2,7 +2,7 @@
 id: INDEX
 type: 지식 색인
 status: draft
-version: 0.8.0
+version: 0.9.0
 updated: '2026-12-22'
 ---
 
@@ -24,14 +24,14 @@ updated: '2026-12-22'
 
 ## React2Shell 제품별 분석 경로
 
-[F5 경보 한 건 해설](examples/f5-react2shell.md) / [동일 요청의 네 가지 분석 비교](examples/vendors.md)
+[F5](examples/f5-react2shell.md) / [파이오링크](examples/piolink-react2shell.md) / [펜타시큐리티](examples/wapples-react2shell.md) / [모니터랩](examples/monitorapp-react2shell.md) / [같은 요청의 네 가지 분석 비교](examples/vendors.md)
 
 | 벤더 | L4 지침 | L3 기준 | L2 해석 | L1 사실 |
 | --- | --- | --- | --- | --- |
 | F5 | [관제](L4/triage/RSC-F5-TRIAGE.md) / [평가](L4/evaluate/RSC-F5-EVALUATE.md) / [사례 선정](L4/select/RSC-F5-SELECT.md) | [RSC-F5-CHECK](L3/RSC-F5-CHECK.md) | [RSC-F5-FLOW](L2/RSC-F5-FLOW.md) | [RSC-F5-LOG](L1/facts/RSC-F5-LOG.md), [RSC-F5-POLICY](L1/facts/RSC-F5-POLICY.md), [RSC-F5-SCOPE](L1/facts/RSC-F5-SCOPE.md), [F5-200204048](L1/rules/f5/F5-200204048.md), [F5-200204050](L1/rules/f5/F5-200204050.md) |
-| MONITORAPP | [관제](L4/triage/RSC-MON-TRIAGE.md) | [RSC-MON-CHECK](L3/RSC-MON-CHECK.md) | [RSC-MON-FLOW](L2/RSC-MON-FLOW.md) | [RSC-MON-2248](L1/facts/RSC-MON-2248.md), [RSC-MON-736](L1/facts/RSC-MON-736.md), [RSC-MON-737](L1/facts/RSC-MON-737.md), [RSC-MON-738](L1/facts/RSC-MON-738.md), [RSC-MON-SCOPE](L1/facts/RSC-MON-SCOPE.md) |
-| Penta Security | [관제](L4/triage/RSC-PENTA-TRIAGE.md) | [RSC-PENTA-CHECK](L3/RSC-PENTA-CHECK.md) | [RSC-PENTA-FLOW](L2/RSC-PENTA-FLOW.md) | [RSC-PENTA-LOG](L1/facts/RSC-PENTA-LOG.md), [RSC-PENTA-TOPIC](L1/facts/RSC-PENTA-TOPIC.md) |
-| PIOLINK | [관제](L4/triage/RSC-PIO-TRIAGE.md) | [RSC-PIO-CHECK](L3/RSC-PIO-CHECK.md) | [RSC-PIO-FLOW](L2/RSC-PIO-FLOW.md) | [RSC-PIO-LOG](L1/facts/RSC-PIO-LOG.md), [RSC-PIO-NOTICE](L1/facts/RSC-PIO-NOTICE.md) |
+| MONITORAPP | [관제](L4/triage/RSC-MON-TRIAGE.md) / [평가](L4/evaluate/RSC-MON-EVALUATE.md) / [사례 선정](L4/select/RSC-MON-SELECT.md) | [RSC-MON-CHECK](L3/RSC-MON-CHECK.md) | [RSC-MON-FLOW](L2/RSC-MON-FLOW.md) | [RSC-MON-2248](L1/facts/RSC-MON-2248.md), [RSC-MON-736](L1/facts/RSC-MON-736.md), [RSC-MON-737](L1/facts/RSC-MON-737.md), [RSC-MON-738](L1/facts/RSC-MON-738.md), [RSC-MON-LOG](L1/facts/RSC-MON-LOG.md), [RSC-MON-SCOPE](L1/facts/RSC-MON-SCOPE.md) |
+| Penta Security | [관제](L4/triage/RSC-PENTA-TRIAGE.md) / [평가](L4/evaluate/RSC-PENTA-EVALUATE.md) / [사례 선정](L4/select/RSC-PENTA-SELECT.md) | [RSC-PENTA-CHECK](L3/RSC-PENTA-CHECK.md) | [RSC-PENTA-FLOW](L2/RSC-PENTA-FLOW.md) | [RSC-PENTA-LOG](L1/facts/RSC-PENTA-LOG.md), [RSC-PENTA-POLICY](L1/facts/RSC-PENTA-POLICY.md), [RSC-PENTA-TOPIC](L1/facts/RSC-PENTA-TOPIC.md) |
+| PIOLINK | [관제](L4/triage/RSC-PIO-TRIAGE.md) / [평가](L4/evaluate/RSC-PIO-EVALUATE.md) / [사례 선정](L4/select/RSC-PIO-SELECT.md) | [RSC-PIO-CHECK](L3/RSC-PIO-CHECK.md) | [RSC-PIO-FLOW](L2/RSC-PIO-FLOW.md) | [RSC-PIO-APPLY](L1/facts/RSC-PIO-APPLY.md), [RSC-PIO-LOG](L1/facts/RSC-PIO-LOG.md), [RSC-PIO-NOTICE](L1/facts/RSC-PIO-NOTICE.md) |
 
 ## CVE별 공지와 규칙
 

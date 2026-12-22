@@ -2,7 +2,7 @@
 id: README
 type: 사용 안내
 status: draft
-version: 0.8.0
+version: 0.9.0
 updated: '2026-12-22'
 ---
 
@@ -12,13 +12,18 @@ updated: '2026-12-22'
 
 WAF 경보를 분석하고, 답변을 평가하고, 학습 사례 후보를 고르는 에이전트를 위한 공개 지식 저장소다. **지식 한 건은 YAML 프론트매터로 시작하는 Markdown 파일 하나**로 관리한다. JSON은 이 원본에서 만든 검색용 자료다.
 
-**v0.8.0 검토안**  /  2026-12-22 확인  /  공개 출처 59건  /  7개 주제  /  11개 CVE  /  48개 규칙
+**v0.9.0 검토안**  /  2026-12-22 확인  /  공개 출처 66건  /  7개 주제  /  11개 CVE  /  48개 규칙
 
-## [F5 경보에 200204048과 BLOCK이 함께 뜨면 어떤 규칙이 막은 걸까?](examples/f5-react2shell.md)
+## 오후 3시 21분에 차단된 도움말 검색 요청
 
-오후 3시 21분에 도움말 검색 요청 한 건이 차단됐다. 경보에 보이는 번호는 F5의 React2Shell 탐지 규칙과 일치한다. [이 요청을 따라가며](examples/f5-react2shell.md) 차단 원인은 모르는데도 공격 시도를 판단할 수 있는 이유를 살펴본다.
+네 제품이 같은 요청을 차단했다고 가정한다. 경보의 번호나 단어를 어디에서 가져왔는지, 어떤 기록을 추가하면 차단 사유를 밝힐 수 있는지 제품별로 따라간다.
 
-[경보 분석](L4/triage/RSC-F5-TRIAGE.md) / [보고서 평가](L4/evaluate/RSC-F5-EVALUATE.md) / [학습 사례 선정](L4/select/RSC-F5-SELECT.md)
+| 제품별 해설 | 첫 번째로 확인할 근거 | 관제 업무 | 검토 업무 |
+| --- | --- | --- | --- |
+| [F5 BIG-IP](examples/f5-react2shell.md) | 위반별 조치 | [경보 분석](L4/triage/RSC-F5-TRIAGE.md) | [평가](L4/evaluate/RSC-F5-EVALUATE.md) / [사례 선정](L4/select/RSC-F5-SELECT.md) |
+| [파이오링크 WEBFRONT-K](examples/piolink-react2shell.md) | 최초 적용과 갱신 | [경보 분석](L4/triage/RSC-PIO-TRIAGE.md) | [평가](L4/evaluate/RSC-PIO-EVALUATE.md) / [사례 선정](L4/select/RSC-PIO-SELECT.md) |
+| [펜타시큐리티 WAPPLES](examples/wapples-react2shell.md) | 탐지 상세와 요청 연결 | [경보 분석](L4/triage/RSC-PENTA-TRIAGE.md) | [평가](L4/evaluate/RSC-PENTA-EVALUATE.md) / [사례 선정](L4/select/RSC-PENTA-SELECT.md) |
+| [모니터랩 AIWAF / AIWAAP](examples/monitorapp-react2shell.md) | 보고서 번호의 의미 | [경보 분석](L4/triage/RSC-MON-TRIAGE.md) | [평가](L4/evaluate/RSC-MON-EVALUATE.md) / [사례 선정](L4/select/RSC-MON-SELECT.md) |
 
 ## [React2Shell을 네 벤더에서 비교하기](examples/vendors.md)
 
@@ -98,12 +103,12 @@ flowchart TD
 
 | 계층 | 유형 | 항목 수 | 원본 |
 | --- | --- | ---: | --- |
-| L4 업무 지침 | 주제별 관제 절차, 평가 기준, 학습 사례 선정 | 27 | [경보 분석](L4/triage), [결과 평가](L4/evaluate), [사례 선정](L4/select) |
+| L4 업무 지침 | 주제별 관제 절차, 평가 기준, 학습 사례 선정 | 33 | [경보 분석](L4/triage), [결과 평가](L4/evaluate), [사례 선정](L4/select) |
 | L3 판단 기준 | 판단 기준, 증거 대조와 반례 | 19 | [판단과 예외](L3) |
 | L2 취약점 원리 | 입력을 처리하는 과정과 영향 조건 | 11 | [원리](L2) |
-| L1 관측 사실 | 제품 규칙, 취약점 공지, 요청 식별, 영향 범위, 수집 조건과 변경 이력 | 90 | [규칙](L1/rules), [CVE](L1/cve), [기타 사실](L1/facts) |
+| L1 관측 사실 | 제품 규칙, 취약점 공지, 요청 식별, 영향 범위, 수집 조건과 변경 이력 | 93 | [규칙](L1/rules), [CVE](L1/cve), [기타 사실](L1/facts) |
 
-L1과 L2는 공개 자료를 바탕으로 작성한다. 이해를 돕기 위해 가정한 설계는 본문에 별도로 표시한다. L3과 L4는 검토용 제안이다. 위 147건 외에 [출처](sources) 59건, L4 시작 프롬프트 3종, [읽기 전용 도구](L4/tools.json) 7종, [합성 사례](examples/pairs) 7쌍이 있다. 실제 고객 요청이나 분석가의 과거 판정은 포함하지 않는다.
+L1과 L2는 공개 자료를 바탕으로 작성한다. 이해를 돕기 위해 가정한 설계는 본문에 별도로 표시한다. L3과 L4는 검토용 제안이다. 위 156건 외에 [출처](sources) 66건, L4 시작 프롬프트 3종, [읽기 전용 도구](L4/tools.json) 7종, [합성 사례](examples/pairs) 7쌍이 있다. 실제 고객 요청이나 분석가의 과거 판정은 포함하지 않는다.
 
 ## 직접 탐색
 

@@ -5,12 +5,14 @@ publisher: Penta Security
 url: https://www.pentasecurity.co.kr/wapples-control-center/
 checked_on: '2026-12-22'
 status: draft
-version: 0.7.0
+version: 0.9.0
 updated: '2026-12-22'
 ---
 
-# WAPPLES Control Center의 로그와 탐지 근거
+# WAPPLES Control Center의 탐지 구간과 근거 표시
 
-로그 조회 설명에서 시각, URI와 규칙으로 탐지를 좁히고 스트림의 표시 구간과 탐지 이유를 살피는 기능을 확인했다. FAQ는 웹 로그, 탐지 로그와 감사 로그 및 외부 전송 기능을 설명한다. 콘솔에서 보이는 내용이 외부 전송본에 같은 형태로 남는다고 보장하지 않는다.
+제품 소개의 탐지 로그 설명에 기간, 출발지, URI, 룰 등으로 기록을 찾는 방법이 나온다. 데이터 스트림에서 탐지 부분을 색으로 구분하고 탐지 근거도 제공한다고 설명한다. 보고서 항목은 웹 로그, 탐지 로그, 감사 로그를 구분한다.
+
+엑셀 내보내기 기능이 있지만 외부 시스템의 한 줄 요약에 색상, 위치와 탐지 근거가 모두 보존되는지는 이 설명만으로 알 수 없다. 사건을 조사할 때는 어떤 형태로 전달받았는지 먼저 본다.
 
 [공식 자료 열기](https://www.pentasecurity.co.kr/wapples-control-center/)

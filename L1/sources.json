@@ -544,11 +544,11 @@
       "url": "https://www.aioncloud.com/2025-12-vulnerability-report-react2shell-cve-2025-55182/",
       "checked_on": "2026-12-22",
       "status": "draft",
-      "version": "0.7.0",
+      "version": "0.9.0",
       "updated": "2026-12-22",
       "path": "sources/MON-EN.md",
-      "title": "AIONCLOUD 영문 보고서의 대응 현황",
-      "note": "4절 Response Status에서 번호 736, 737, 738의 명칭과 기존 2248의 범위를 대조한다. MON-REPORT와 같은 출처 계열의 언어별 판본으로, 서로 독립된 관측 두 건으로 세지 않는다. 번호와 로컬 정책이 동일하다는 보증도 없다."
+      "title": "모니터랩 영문 보고서의 RSC 패턴과 기존 범용 패턴",
+      "note": "4절 Response Status에서 RSC 원격 코드 실행 항목 736, 737, 738을 확인할 수 있다. 738에는 유니코드 표기가 있다. 기존 패턴으로 소개하는 2248의 이름은 JavaScript 서버 측 템플릿 주입이다.\n\n번호를 해석할 때는 번호 바로 옆의 명칭과 기존 패턴을 설명한 문장을 함께 읽는다. 일본어판 MON-REPORT와 동일한 보고서 계열이다. 같은 표를 두 번 읽어도 현장 장비의 적용 증거는 늘지 않는다."
     },
     {
       "id": "MON-PRODUCT",
@@ -576,6 +576,32 @@
       "path": "sources/MON-REPORT.md",
       "title": "모니터랩 2025년 12월 React2Shell 취약점 보고서",
       "note": "일본어판의 대응 현황 절만 인용한다. RSC 원격 코드 실행 계열 세 번호와 기존 JavaScript 서버 측 템플릿 주입 패턴이 함께 제시된다. 개별 장비별 패턴 대장이나 정책 변경 이력은 없다. AIONCLOUD 영문판과 같은 보고서로 취급한다."
+    },
+    {
+      "id": "MON-VE5",
+      "type": "출처",
+      "publisher": "MONITORAPP",
+      "url": "https://www.monitorapp.com/wp-content/uploads/2024/07/AIWAF-VE-v5.0.2-Quick-Guide.pdf#page=23",
+      "checked_on": "2026-12-22",
+      "status": "draft",
+      "version": "0.9.0",
+      "updated": "2026-12-22",
+      "path": "sources/MON-VE5.md",
+      "title": "AIWAF-VE v5.0.2 탐지 로그의 Action 열",
+      "note": "Quick Guide 23쪽의 Step 3에서 Web UI → Log analysis → Detection log view 경로를 안내한다. 예시 화면의 Action 열에서 탐지와 차단 결과를 확인하도록 설명한다.\n\n이 문서는 다른 유형의 공격으로 화면을 설명한다. 해당 열의 용도를 확인할 수 있으나 React2Shell 패턴의 탑재 시점, 번호 또는 기본 조치는 알 수 없다. 다른 버전의 메뉴 위치는 해당 버전에서 확인한다."
+    },
+    {
+      "id": "MON-VE6",
+      "type": "출처",
+      "publisher": "MONITORAPP",
+      "url": "https://portal-api.monitorapp.com/home-api/v1/common/download?filename=AIWAAP-VE_v6.0.0_Specification_Sheet_AWS.pdf",
+      "checked_on": "2026-12-22",
+      "status": "draft",
+      "version": "0.9.0",
+      "updated": "2026-12-22",
+      "path": "sources/MON-VE6.md",
+      "title": "AIWAAP-VE v6.0.0 AWS 사양의 패턴별 CVE 조회",
+      "note": "사양서에서 “Individual Detection Patterns”를 찾으면 보안 정책에 포함된 개별 탐지 패턴의 CVE 코드 조회 기능을 확인할 수 있다. 다음 항목은 정책별 내장 패턴 활성화와 비활성화를 설명한다. 로그 관련 항목에는 탐지 근거 강조 표시와 민감정보 마스킹이 나온다.\n\n특정 패턴에 실제로 어떤 코드가 연결되는지, 사건 당시 어떤 정책이 사용됐는지는 조회 결과와 변경 이력이 필요하다. AWS용 가상 장비 사양을 물리 장비나 관리형 서비스의 설명으로 확대하지 않는다."
     },
     {
       "id": "MS-EXCHANGE",
@@ -657,17 +683,43 @@
       "note": "텍스트 출력, HTML 편집, 스크립트 등 사용 위치에 맞게 안전한 출력 방식이나 정제 방법을 선택해야 한다."
     },
     {
+      "id": "PENTA-COCEP",
+      "type": "출처",
+      "publisher": "Penta Security",
+      "url": "https://www.pentasecurity.com/product/wapples/",
+      "checked_on": "2026-12-22",
+      "status": "draft",
+      "version": "0.9.0",
+      "updated": "2026-12-22",
+      "path": "sources/PENTA-COCEP.md",
+      "title": "WAPPLES 논리 기반 탐지 엔진의 역할",
+      "note": "WAPPLES 제품 설명의 COCEP 항목은 요청을 논리적으로 분석하는 탐지 엔진을 소개한다. 문자열 하나가 화면에 보였을 때 어느 기준에 걸렸는지 탐지 근거를 함께 찾아야 하는 배경이다.\n\n이 소개는 특정 입력에 대한 판정 사례나 React2Shell 전용 룰의 식별자 목록을 제공하지 않는다. 제품 설명에서 개별 사건의 탐지 결과를 추정하지 않는다."
+    },
+    {
+      "id": "PENTA-FAQ",
+      "type": "출처",
+      "publisher": "Penta Security",
+      "url": "https://www.pentasecurity.co.kr/faq/",
+      "checked_on": "2026-12-22",
+      "status": "draft",
+      "version": "0.9.0",
+      "updated": "2026-12-22",
+      "path": "sources/PENTA-FAQ.md",
+      "title": "WAPPLES 보안 정책의 룰 적용 여부와 대응 수위",
+      "note": "WAPPLES 관련 답변에서 보안 정책을 설정할 때 각 룰을 사용할지, 어떤 수위로 대응할지 정한다고 설명한다. 웹페이지에서 “대응 수위”를 찾으면 해당 설명을 확인할 수 있다.\n\n임의의 설치 환경에서 선택한 값이나 특정 요청의 차단 사유는 제공하지 않는다. 사건 시각의 실제 정책과 해당 요청에 대한 조치 기록이 있어야 두 값을 알 수 있다."
+    },
+    {
       "id": "PENTA-LOG",
       "type": "출처",
       "publisher": "Penta Security",
       "url": "https://www.pentasecurity.co.kr/wapples-control-center/",
       "checked_on": "2026-12-22",
       "status": "draft",
-      "version": "0.7.0",
+      "version": "0.9.0",
       "updated": "2026-12-22",
       "path": "sources/PENTA-LOG.md",
-      "title": "WAPPLES Control Center의 로그와 탐지 근거",
-      "note": "로그 조회 설명에서 시각, URI와 규칙으로 탐지를 좁히고 스트림의 표시 구간과 탐지 이유를 살피는 기능을 확인했다. FAQ는 웹 로그, 탐지 로그와 감사 로그 및 외부 전송 기능을 설명한다. 콘솔에서 보이는 내용이 외부 전송본에 같은 형태로 남는다고 보장하지 않는다."
+      "title": "WAPPLES Control Center의 탐지 구간과 근거 표시",
+      "note": "제품 소개의 탐지 로그 설명에 기간, 출발지, URI, 룰 등으로 기록을 찾는 방법이 나온다. 데이터 스트림에서 탐지 부분을 색으로 구분하고 탐지 근거도 제공한다고 설명한다. 보고서 항목은 웹 로그, 탐지 로그, 감사 로그를 구분한다.\n\n엑셀 내보내기 기능이 있지만 외부 시스템의 한 줄 요약에 색상, 위치와 탐지 근거가 모두 보존되는지는 이 설명만으로 알 수 없다. 사건을 조사할 때는 어떤 형태로 전달받았는지 먼저 본다."
     },
     {
       "id": "PENTA-RSC",
@@ -684,6 +736,47 @@
       "note": "기사의 영향 범위와 대응 부분에서 서버 컴포넌트 사용 여부를 포함한 자산 확인 및 패치 필요성을 설명한다. 주제 식별과 자산 조사에 쓰며 WAPPLES 전용 탐지 규칙을 제공하는 자료로 간주하지 않는다. 세부 버전은 원발행자인 React의 공지와 대조한다."
     },
     {
+      "id": "PIO-ENGINE",
+      "type": "출처",
+      "publisher": "PIOLINK",
+      "url": "https://www.piolink.com/kr/company/News.php?bbsCode=media_press&idx=577&vType=view",
+      "checked_on": "2026-12-22",
+      "document_date": "2019-07-17",
+      "status": "draft",
+      "version": "0.9.0",
+      "updated": "2026-12-22",
+      "path": "sources/PIO-ENGINE.md",
+      "title": "WEBFRONT-K 확장형의 두 탐지 방식",
+      "note": "제품 출시 자료에서 WEBFRONT-K 확장형이 알려진 특성을 대조하는 시그니처 방식과 지능형 논리분석을 함께 사용한다고 설명한다. 탐지 방식이 여러 가지일 수 있다는 제품 사례다.\n\n대상은 2019년 발표한 확장형이다. 이 글만으로 이후의 특정 취약점 대응 방식이나 모든 모델의 동작을 정할 수 없다."
+    },
+    {
+      "id": "PIO-LOGS",
+      "type": "출처",
+      "publisher": "PIOLINK",
+      "url": "https://www.piolink.com/kr/service/Security-Analysis.php?bbsCode=security&idx=134&vType=view",
+      "checked_on": "2026-12-22",
+      "document_date": "2024-11-06",
+      "status": "draft",
+      "version": "0.9.0",
+      "updated": "2026-12-22",
+      "path": "sources/PIO-LOGS.md",
+      "title": "WEBFRONT-K의 로그 종류와 시각 관리",
+      "note": "「WEBFRONT-K로 PCI DSS v4.0 충족하기」의 요구사항 10 설명에서 보안 로그, 감사 로그, 접근 로그를 구분한다. 백업과 시각 동기화 기능도 설명한다.\n\n어떤 기록을 요청할지 정할 때 참고한다. 실제 백업 성공 여부나 로그별 필드 목록, 사건 당시 장비 시계의 정확성은 따로 확인해야 한다. 이 글은 React2Shell 발표 이전에 작성됐다."
+    },
+    {
+      "id": "PIO-PAIR",
+      "type": "출처",
+      "publisher": "PIOLINK",
+      "url": "https://www.piolink.com/kr/support/Case-Studies.php?bbsCode=customer_case&idx=60&page=2&vType=view",
+      "checked_on": "2026-12-22",
+      "status": "draft",
+      "version": "0.9.0",
+      "updated": "2026-12-22",
+      "path": "sources/PIO-PAIR.md",
+      "title": "WEBFRONT-K 두 대를 사용한 보험사 구축 사례",
+      "note": "보험사 구축 사례의 이중화 구성 설명에서 WEBFRONT-K 두 대를 운용한 예를 볼 수 있다. 서비스 이름이 같아도 요청을 실제로 처리한 장비를 확인해야 하는 이유를 설명할 때 쓴다.\n\n이 사례는 다른 환경에서 두 대가 동작했는지, 어느 장비가 어떤 시각에 정책을 적용했는지 알려 주지 않는다."
+    },
+    {
       "id": "PIO-RSC",
       "type": "출처",
       "publisher": "PIOLINK",
@@ -691,11 +784,11 @@
       "checked_on": "2026-12-22",
       "document_date": "2025-12-05",
       "status": "draft",
-      "version": "0.7.0",
+      "version": "0.9.0",
       "updated": "2026-12-22",
       "path": "sources/PIO-RSC.md",
-      "title": "웹프론트-K의 React 및 Next.js 긴급 대응 발표",
-      "note": "발표 본문에서 서버 컴포넌트 취약점을 대상으로 웹프론트-K 전용 시그니처를 긴급 배포했고 탐지와 차단이 가능하다고 설명한다. 발표일은 개별 고객 장비가 업데이트를 완료한 시각이 아니다. 확인한 본문에는 사건 대장과 대조할 전체 시그니처 번호가 없다."
+      "title": "파이오링크의 WEBFRONT-K 긴급 배포 발표",
+      "note": "첫 문단에서 배포 대상이 WEBFRONT-K이고 React 및 Next.js 원격 코드 실행 취약점에 대응하는 전용 시그니처라고 밝힌다. 뒤의 방어 기능 설명은 비정상 RSC 요청을 탐지하고 악성 입력을 차단하는 용도를 설명한다.\n\n본문에서 현장의 규칙 대장과 대조할 전체 번호는 확인되지 않는다. 주소의 `idx=889`는 기사 조회에 쓰이는 값이다. 고객 장비의 설치 날짜나 정책 상태를 이 발표에서 읽을 수는 없다."
     },
     {
       "id": "PIO-WFK",

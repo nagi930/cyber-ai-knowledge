@@ -8,7 +8,7 @@ import yaml
 
 from knowledge import FILES, ROOT, index, require
 
-VERSION = "0.8.0"
+VERSION = "0.9.0"
 LEVELS = {"L1": "관측 사실", "L2": "취약점 원리", "L3": "판단 기준", "L4": "업무 지침"}
 
 
@@ -138,7 +138,7 @@ def render_index(topics, docs, cves, rules, by_id):
         lines.append("| " + " | ".join([key, link(mech, topic["title"]), criteria,
                                         *(link(d, d["id"]) for d in tasks)]) + " |")
     lines.extend(["", "## React2Shell 제품별 분석 경로", "",
-                  "[F5 경보 한 건 해설](examples/f5-react2shell.md) / [동일 요청의 네 가지 분석 비교](examples/vendors.md)", "",
+                  "[F5](examples/f5-react2shell.md) / [파이오링크](examples/piolink-react2shell.md) / [펜타시큐리티](examples/wapples-react2shell.md) / [모니터랩](examples/monitorapp-react2shell.md) / [같은 요청의 네 가지 분석 비교](examples/vendors.md)", "",
                   "| 벤더 | L4 지침 | L3 기준 | L2 해석 | L1 사실 |",
                   "| --- | --- | --- | --- | --- |"])
     # Each vendor appears once, even when it has separate task procedures.

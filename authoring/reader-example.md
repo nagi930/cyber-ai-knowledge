@@ -2,7 +2,7 @@
 id: GUIDE-READER-EXAMPLE
 type: 지식 퇴고 예시
 status: draft
-version: 1.0.0
+version: 1.0.1
 updated: '2026-12-22'
 ---
 
@@ -26,7 +26,7 @@ updated: '2026-12-22'
 
 ## 초안에서 막히는 지점
 
-[기존 L3 문서](../L3/RSC-PIO-CHECK.md)는 이렇게 설명한다.
+[수정 전 L3 문서](https://github.com/nagi930/cyber-ai-knowledge/blob/d9fafe390c4910c3cea35ee31aeff161d7def27b/L3/RSC-PIO-CHECK.md)에는 다음 문장이 있었다. [현재 판단 기준](../L3/RSC-PIO-CHECK.md)과 비교해 보자.
 
 > 장비와 당시 판본이 일치하고 기록이 전용 항목을 가리키면 사건 대장의 연결을 기록한다.
 

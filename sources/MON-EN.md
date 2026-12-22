@@ -5,12 +5,14 @@ publisher: MONITORAPP
 url: https://www.aioncloud.com/2025-12-vulnerability-report-react2shell-cve-2025-55182/
 checked_on: '2026-12-22'
 status: draft
-version: 0.7.0
+version: 0.9.0
 updated: '2026-12-22'
 ---
 
-# AIONCLOUD 영문 보고서의 대응 현황
+# 모니터랩 영문 보고서의 RSC 패턴과 기존 범용 패턴
 
-4절 Response Status에서 번호 736, 737, 738의 명칭과 기존 2248의 범위를 대조한다. MON-REPORT와 같은 출처 계열의 언어별 판본으로, 서로 독립된 관측 두 건으로 세지 않는다. 번호와 로컬 정책이 동일하다는 보증도 없다.
+4절 Response Status에서 RSC 원격 코드 실행 항목 736, 737, 738을 확인할 수 있다. 738에는 유니코드 표기가 있다. 기존 패턴으로 소개하는 2248의 이름은 JavaScript 서버 측 템플릿 주입이다.
+
+번호를 해석할 때는 번호 바로 옆의 명칭과 기존 패턴을 설명한 문장을 함께 읽는다. 일본어판 MON-REPORT와 동일한 보고서 계열이다. 같은 표를 두 번 읽어도 현장 장비의 적용 증거는 늘지 않는다.
 
 [공식 자료 열기](https://www.aioncloud.com/2025-12-vulnerability-report-react2shell-cve-2025-55182/)
