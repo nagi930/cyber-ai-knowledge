@@ -172,7 +172,7 @@ python3 knowledge.py prefetch '{"waf_vendor":"Cloudflare","signature":"5fb92fba"
 
 ## 새 지식 추가와 검증
 
-AI와 함께 작성할 때는 [작성 프롬프트 사용법](AUTHORING.md#ai와-함께-지식-쓰기)에서 시작한다. [웹프론트-K 경보를 다시 쓴 예](authoring/reader-example.md)에서 같은 차단 기록을 L1부터 L4까지 어떻게 설명하는지 볼 수 있다.
+AI와 함께 작성할 때는 [작성 프롬프트 사용법](AUTHORING.md#ai와-함께-지식-쓰기)에서 시작한다. [웹프론트-K 퇴고 예시](authoring/reader-example.md)에서 제품의 공개 사실, 차단 원인을 판단하는 기준, 사건별 증거와 결과를 어떻게 나누는지 볼 수 있다.
 
 [작성 안내](AUTHORING.md)의 형식대로 Markdown을 추가하고 실행한다. `PyYAML`은 Markdown 빌드와 작성자용 실습에 사용한다.
 
