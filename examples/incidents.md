@@ -3,7 +3,7 @@ id: GUIDE-RSC-INCIDENTS
 type: 관제 실습
 topic: RSC
 status: draft
-version: 0.5.0
+version: 0.6.0
 updated: '2026-12-22'
 ---
 
@@ -17,6 +17,7 @@ updated: '2026-12-22'
 
 ```bash
 python3 -m pip install -r requirements-dev.txt
+python3 replay.py P1 --discover
 python3 replay.py P1
 python3 replay.py P2
 ```
@@ -29,6 +30,32 @@ python3 replay.py P2 --review
 ```
 
 `--full`은 지식과 사건 자료를 분리한 전체 입력이다. `--review`는 작성자가 별도로 기록한 검토 예시다. 둘은 함께 실행할 수 없다. 실습 코드는 두 조회 방식과 인용 연결을 비교하며 모델을 호출하거나 판정을 생성하지 않는다.
+
+## 첫 검색 단서는 어디에서 오는가
+
+각 사건의 `event`에서 직접 탐색을 시작한다. 첫 지침이 허용한 공개 식별자만 대조한다. 입력 파일에 사전 검색용 `lookup`이나 진입점 ID를 지정할 필요가 없다. `--discover`에서 다음 차이를 확인할 수 있다.
+
+| 경보 | 관측한 단서 | 검색에서 확인한 범위 |
+| --- | --- | --- |
+| H | `reported_cve` | 경보에 표시된 CVE의 주제를 찾는다. H5에서 대장 확인이 실패해도 이 검색 단서는 남는다. |
+| P | `alert_name` | 공개 주제명과 같아서 해당 제품의 지식을 찾는다. 개별 규칙은 미확인이다. |
+| X | `rule_ref`, `ruleset` | 제품과 공개 규칙 및 그룹이 모두 일치한다. 요청의 실제 일치 위치는 별도로 본다. |
+
+**단서를 가리는 실습**에서는 P1의 사본에서 탐지명만 제거한다. 발췌 안에 주제명이 있더라도 이를 검색어로 쓰지 않는다. Cloudflare라는 정보만으로는 여러 주제가 남는다. `replay`는 이때 `no_public_clue`로 멈춘다. 모델의 자율 탐색 성능은 이 비교에서 측정하지 않는다.
+
+```python
+from knowledge import Knowledge
+from replay import cases, discover
+
+kb = Knowledge("triage")
+incident, _ = cases(kb)["P1"]
+event = incident.call("read_event", {})["data"]
+del event["alert_name"]
+event["request_excerpt"] = "React2Shell"
+keys = discover(kb, event)
+assert keys == {"waf_vendor": "Cloudflare"}
+assert kb.prefetch(**keys)["retrieval"] == "ambiguous"
+```
 
 ## 한 경보에서 결론에 도달하는 과정
 
@@ -74,24 +101,28 @@ flowchart TD
 
 `available`이면 제공된 필드만 사용한다. `not_provided`는 자료 미제공, `unverified`는 확인 조건 부족, `conflict`는 자료 충돌이다. 거절된 값은 도구 응답에 포함하지 않는다. 저장소에 일치 기록이 반드시 존재한다거나 아예 없다는 의미로 해석하지 않는다.
 
+예를 들어 P4의 응답은 `{"status":"conflict","issue":"binding","conflicting_fields":["capture_id"]}`다. 어느 항목이 달랐는지 알려 주되 잘못 연결된 보관본의 값은 반환하지 않는다. X3의 `request_id` 충돌과 구분한다. P5는 `span`과 `quote`가 맞지 않는다.
+
+P의 `plain_form`은 인코딩하지 않은 단순 `key=value` 쌍을 `&`로 연결한 합성 형식이다. 문자 범위가 해당 값에 속하는지 대조하고, 제목과 작업 권한을 비교할 때는 값 전체를 확인한다. 중복 키, 인코딩, 지원하지 않는 형식은 확인을 유보한다. 일반 HTTP 요청을 복원하는 파서로 사용하지 않는다. X의 `redacted`는 원문 내용이 제거된 표시용 문자열이다. 해당 문자열의 내용으로 동작을 추정하지 않는다.
+
 `read_collection_history.next_lookup`은 일치값을 추가로 찾아야 할 때 쓴다. `confirm_scope`는 시각과 필드 확인, `confirm_backfill`은 소급 적재 범위 확인, `check_record`는 해당 저장소의 개별 기록 확인, `alternate_archive`는 별도 승인 보관본 확인이다.
 
 ## 직접 탐색과 사전 조회
 
 ```python
 from knowledge import Knowledge
-from replay import cases, replay
+from replay import cases, direct, replay
 
 kb = Knowledge("triage")
-incident, lookup = cases()["P2"]
+incident, lookup = cases(kb)["P2"]
 start = kb.start()
 tools = start["tools"] + incident.tools()
 event = incident.call("read_event", {})
 request = incident.call("read_request_evidence", {})
 contract = incident.call("read_asset_context", {})
-route = kb.call("trace_basis", {"id": "RSC-10", "waf_vendor": "Cloudflare"})
-packet = replay(kb, incident, lookup)
-assert packet["knowledge"]["routes"] == [route]
+manual = direct(kb, lookup)
+packet = replay(kb, incident)
+assert packet["knowledge"]["routes"] == manual["routes"]
 assert packet["evidence"]["read_request_evidence"] == request
 ```
 
@@ -105,4 +136,4 @@ assert packet["evidence"]["read_request_evidence"] == request
 | P1~P5 | [WAF-024](incidents/WAF-024.md) | 처리 명세, 수집 키, 인용 위치 |
 | X1~X3 | [WAF-031](incidents/WAF-031.md) | 독립된 처리 기록의 관측 내용 또는 요청 참조 |
 
-모든 사례는 합성이다. [검토 기준](incident-review.md)의 답과 비교할 때는 결론뿐 아니라 어떤 사건 필드와 원문을 사용했는지 확인한다. `--review`는 답안에 명시한 사건 필드의 존재, 연결 경로, 자료 상태와 수집 조치를 검증한다. 문장의 의미나 모델의 정확성을 자동 채점하지 않는다.
+모든 사례는 합성이다. [검토 기준](incident-review.md)의 답과 비교할 때는 결론뿐 아니라 어떤 사건 필드와 원문을 사용했는지 확인한다. `--review`는 사건 필드, 연결 경로, 충돌 항목, 판정 근거 유형과 수집 조치를 대조한다. [검증 범위와 재현 방법](regression.md)을 참조한다. 문장의 의미나 모델의 정확성을 자동 채점하지 않는다.

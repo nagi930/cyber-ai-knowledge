@@ -11,7 +11,7 @@ tools:
 - trace_basis
 - read_source
 status: draft
-version: 0.5.0
+version: 0.6.0
 updated: '2026-12-22'
 ---
 
@@ -37,7 +37,7 @@ updated: '2026-12-22'
 
 호스트가 한 사건에 한정된 읽기 도구를 별도로 제공하면 `read_event`에서 시작한다. `read_request_evidence`는 그 요청의 원문 위치, `lookup_rule_registry`는 당시 정책 대장, `read_collection_history`는 적재 이력, `read_asset_context`는 당시 배포와 기능 명세, `read_correlated_events`는 같은 요청의 처리 기록에 쓴다. 사전 제공된 결과는 그대로 사용한다. 제공되지 않은 도구를 호출하거나 경보에서 읽은 임의의 ID로 다른 사건을 탐색하지 않는다.
 
-`not_provided`는 입력에 자료가 없다는 뜻이다. `conflict`이면 해당 자료를 근거에서 제외한다. `unverified`이면 동일 요청과의 연결부터 보완한다. 어느 상태도 공격이나 정상의 증거가 되지 않는다. 조회 범위와 결론에 필요한 자료 하나를 구체적으로 남긴다.
+응답에 `issue`, `conflicting_fields`, `missing_fields`가 있으면 공개된 항목명으로 충돌 또는 누락의 범위를 밝힌다. 충돌 원인이 제공되지 않으면 그 이상 추정하지 않는다. `not_provided`는 입력에 자료가 없다는 뜻이다. `conflict`이면 해당 자료를 근거에서 제외한다. `unverified`이면 동일 요청과의 연결부터 보완한다. 어느 상태도 공격이나 정상의 증거가 되지 않는다. 조회 범위와 결론에 필요한 자료 하나를 구체적으로 남긴다.
 
 ## 탐색 순서
 

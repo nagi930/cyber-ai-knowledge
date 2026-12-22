@@ -6,9 +6,11 @@ import json
 from build import parse
 from evidence import Incident
 from knowledge import Knowledge, ROOT, require
+from rsc_review import verify_claims
 
 
-def cases():
+def cases(kb=None):
+    kb = kb or Knowledge("triage")
     result = {}
     for path in sorted((ROOT / "examples/incidents").glob("*.md")):
         doc, _, _ = parse(path.read_text(encoding="utf-8"))
@@ -19,29 +21,43 @@ def cases():
             for section, change in changes.items():
                 require(section in rows and len(change) == 1, "change just one field")
                 rows[section].update(change)
-            result[key] = (Incident(doc["event"], rows), deepcopy(doc["lookup"]))
+            incident = Incident(doc["event"], rows)
+            result[key] = (incident, discover(kb, incident.call("read_event", {})["data"]))
     return result
+
+
+def discover(kb, event):
+    """Match only public names in dedicated event fields. Never search excerpts or private IDs."""
+    vendor = event.get("vendor")
+    require(vendor in kb.explore()["vendors"], "unregistered vendor")
+    keys = {"waf_vendor": vendor}
+    cve = event.get("reported_cve")
+    if cve in kb.cves:
+        keys["cve"] = cve
+    rule = kb.rules.get((vendor.casefold(), event.get("rule_ref")))
+    title = (event.get("alert_name") or "").strip().casefold()
+    topics = [key for key, item in kb.topics.items() if item["title"].casefold() == title]
+    if rule:
+        keys["signature"] = rule["signature"]
+        if event.get("ruleset") == rule["group"]:
+            keys["group"] = rule["group"]
+        elif event.get("ruleset"):
+            raise ValueError("rule_group_conflict")
+        if topics and kb.read(rule["fact"])["topic"] not in topics:
+            raise ValueError("public_clue_conflict")
+    elif len(topics) == 1:
+        keys["signature"] = kb.topics[topics[0]]["title"]
+    if topics and "cve" in keys and kb.cves[cve]["topic"] not in topics:
+        raise ValueError("public_clue_conflict")
+    return keys
 
 
 def public_filters(kb, event, keys):
     """Allow only predeclared public terms. Never derive a query from a request body."""
-    require(keys.keys() <= {"waf_vendor", "cve", "signature", "group"}, "unexpected filter")
-    vendor = keys["waf_vendor"]
-    require(vendor == event["vendor"] and vendor in kb.explore()["vendors"], "unexpected vendor")
-    if "cve" in keys:
-        require(keys["cve"] in kb.cves, "unknown advisory")
-    if "signature" in keys:
-        sig = keys["signature"]
-        rule = kb.rules.get((vendor.casefold(), sig))
-        require(rule or sig in {t["title"] for t in kb.topics.values()}, "unregistered term")
-        if rule:
-            require(sig == event["rule_ref"], "wrong rule")
-    if "group" in keys:
-        require("signature" in keys and keys["group"] == event["ruleset"] and
-                keys["group"] in {r["group"] for r in kb.rules.values() if r["waf_vendor"] == vendor},
-                "unknown group")
-    require("signature" in keys or "cve" in keys, "missing public clue")
-    return dict(keys)
+    derived = discover(kb, event)
+    require(keys is None or keys == derived, "public_clue_conflict")
+    require("signature" in derived or "cve" in derived, "no_public_clue")
+    return derived
 
 
 def direct(kb, keys):
@@ -71,7 +87,7 @@ def direct(kb, keys):
     return {"routes": [route], "sources": list(sources.values()), "rule_lookup": hit}
 
 
-def replay(kb, incident, lookup):
+def replay(kb, incident, lookup=None):
     require(kb.task == "triage", "expected triage")
     event = incident.call("read_event", {})["data"]
     keys = public_filters(kb, event, lookup)
@@ -86,7 +102,7 @@ def replay(kb, incident, lookup):
 
 
 def check_reference(result, report):
-    """Check cited paths and field availability only. Never infer a label from metadata."""
+    """Check paths and the explicit premises of a synthetic editorial decision."""
     require(report["verdict"] in {"true_positive", "false_positive", "inconclusive"}
             and all(report.get(k) for k in ("reason", "server_impact", "rule_mapping", "follow_up")),
             "missing review dimension")
@@ -99,6 +115,7 @@ def check_reference(result, report):
                     "missing citation edge")
         require(chain[-1] in route["source_ids"], "expected a cited source")
     require(report["paths"] and report["fields"], "missing evidence")
+    verify_claims(result, report, nodes)
     for ref in report["fields"]:
         name, field = ref.split(".")
         row = result["evidence"][name]
@@ -117,17 +134,30 @@ def references():
 
 
 def main():
-    examples = cases()
+    kb = Knowledge("triage")
+    examples = cases(kb)
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("case", choices=examples)
     mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--discover", action="store_true", help="show public clues and topic discovery only")
     mode.add_argument("--full", action="store_true", help="include the prompt and public knowledge")
     mode.add_argument("--review", action="store_true", help="open the separate editorial reference")
     args = parser.parse_args()
-    result = replay(Knowledge("triage"), *examples[args.case])
+    incident, keys = examples[args.case]
+    if args.discover:
+        packet = kb.prefetch(**keys)
+        print(json.dumps({"public_filters": keys, "retrieval": packet["retrieval"],
+                          "rule_status": packet.get("rule_lookup", {}).get("status"),
+                          "entries": [r["root"] for r in packet["routes"]],
+                          "choices": packet.get("choices", [])}, ensure_ascii=False, indent=2))
+        return
+    result = replay(kb, incident)
     if args.review:
         report = references()[args.case]
-        check_reference(result, report)
+        try:
+            check_reference(result, report)
+        except ValueError as exc:
+            parser.error(f"{args.case}: {exc}")
         output = {"editorial_reference": report}
     elif args.full:
         output = result

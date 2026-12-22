@@ -147,7 +147,9 @@ class ReplayTests(unittest.TestCase):
         ):
             row = dict(view[name]["data"], binding=event, **changes)
             reply = Incident(event, {section: row}).call(name, {})
-            self.assertEqual(reply, {"status": "conflict"})
+            self.assertEqual(reply["status"], "conflict")
+            self.assertEqual(reply["conflicting_fields"], list(changes))
+            self.assertNotIn("data", reply)
 
     def test_quote_boundaries_and_non_ascii(self):
         event = self.run_case("H1")["evidence"]["read_event"]["data"]

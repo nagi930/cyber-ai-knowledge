@@ -2,7 +2,7 @@
 id: README
 type: 사용 안내
 status: draft
-version: 0.5.0
+version: 0.6.0
 updated: '2026-12-22'
 ---
 
@@ -12,7 +12,7 @@ updated: '2026-12-22'
 
 WAF 경보를 분석하고, 답변을 평가하고, 학습 사례 후보를 고르는 에이전트를 위한 공개 지식 저장소다. **지식 한 건은 YAML 프론트매터로 시작하는 Markdown 파일 하나**로 관리한다. JSON은 이 원본에서 만든 검색용 자료다.
 
-**v0.5.0 검토안**  /  2026-12-22 확인  /  공개 출처 46건  /  7개 주제  /  11개 CVE  /  46개 규칙
+**v0.6.0 검토안**  /  2026-12-22 확인  /  공개 출처 46건  /  7개 주제  /  11개 CVE  /  46개 규칙
 
 ## [React2Shell 경보로 시작하기](examples/incidents.md)
 
@@ -20,12 +20,15 @@ WAF 경보를 분석하고, 답변을 평가하고, 학습 사례 후보를 고�
 
 ```bash
 python3 -m pip install -r requirements-dev.txt
+python3 replay.py P1 --discover
 python3 replay.py P1
 python3 replay.py P2
 python3 replay.py P2 --review
 ```
 
-`--full`은 첫 프롬프트, 지식 본문, 출처와 사건 자료를 보여 준다. `--review`는 별도 검토 예시를 연다. 실습은 오프라인 조회와 인용 대조까지 수행한다. 모델을 호출하지 않는다. 이번 검토 범위는 React2Shell이며 다른 주제의 항목은 각자 초안 버전을 유지한다.
+`--discover`는 경보에서 고른 공개 단서와 지식 진입점을, `--full`은 첫 프롬프트와 사건 증거를 포함한 분석 입력을 보여 준다. `--review`는 별도 검토 답안의 근거를 확인한다. 이 실습은 모델을 호출하지 않는다. 이번에 보강한 판정 검증은 React2Shell 합성 사건에 적용된다.
+
+[오류 5건의 재현 방법과 결과](examples/regression.md)에서 실제로 어느 조건이 판단을 바꾸는지 확인할 수 있다. `python3 verify_mutations.py`는 매번 별도 사본을 만들어 같은 오류가 다시 통과하는지 검사한다.
 
 ## 지식이 판단에 도움이 되는지 확인하기
 

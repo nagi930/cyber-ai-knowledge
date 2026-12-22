@@ -6,11 +6,13 @@ topic: RSC
 origin: public_summary
 product: React Server Components
 cve: CVE-2025-55182
+initial_packages: [react-server-dom-webpack, react-server-dom-parcel, react-server-dom-turbopack]
+initial_versions: ['19.0', '19.1.0', '19.1.1', '19.2.0']
 basis: []
 source_ids:
 - REACT
 status: draft
-version: 0.4.0
+version: 0.6.0
 updated: '2026-12-22'
 ---
 
