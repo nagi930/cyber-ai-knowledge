@@ -9,9 +9,13 @@ basis:
 - RSC-8
 - RSC-9
 - RSC-3
+- RSC-F5-CHECK
+- RSC-PIO-CHECK
+- RSC-PENTA-CHECK
+- RSC-MON-CHECK
 source_ids: []
 status: draft
-version: 0.6.0
+version: 0.7.0
 updated: '2026-12-22'
 ---
 
@@ -31,8 +35,16 @@ updated: '2026-12-22'
 
 정탐 판정을 그대로 하나의 학습 목표로 묶지 않는다. 권한과 명세를 근거로 한 제출 제한 위반, 격리 기록을 해석하는 공격 시도 판단, 원문만으로 판단하는 과제는 필요한 입력이 다르다. 이미 해석된 처리 기록이 입력된 사례로 원문 판정 능력을 평가하지 않는다. 주제명이 노출된 과제와 제품명만 남겨 탐색을 중단해야 하는 과제도 구별한다.
 
+## 제품 근거의 범위
+
+같은 요청과 처리 흔적을 유지하고 공개 자료의 종류만 바꿔도 요청 판정이 유지되는 비교쌍을 우선한다. 다음에는 제품을 고정하고 처리 흔적만 바꿔 판단 근거가 달라지는지 확인한다. 제품명이나 번호로 정답을 추측할 수 있는 사례는 보류한다. 동일 요청에서 파생한 모든 변형은 같은 분할에 묶고, 출처의 언어별 판본을 독립 사례로 세지 않는다.
+
 ## 근거와 출처
 
 - [RSC-8 / React2Shell / 판단 기준](../../L3/RSC-8.md)
 - [RSC-9 / React2Shell / 반례](../../L3/RSC-9.md)
 - [RSC-3 / Cloudflare 일치 문자열의 보관 범위](../../L1/facts/RSC-3.md)
+- [RSC-F5-CHECK / F5 BIG-IP / 무엇으로 판단을 바꿀 것인가](../../L3/RSC-F5-CHECK.md)
+- [RSC-PIO-CHECK / 파이오링크 WEBFRONT-K / 무엇으로 판단을 바꿀 것인가](../../L3/RSC-PIO-CHECK.md)
+- [RSC-PENTA-CHECK / 펜타시큐리티 WAPPLES / 무엇으로 판단을 바꿀 것인가](../../L3/RSC-PENTA-CHECK.md)
+- [RSC-MON-CHECK / 모니터랩 AIWAF / AIWAAP / 무엇으로 판단을 바꿀 것인가](../../L3/RSC-MON-CHECK.md)

@@ -108,6 +108,10 @@ def check_processing(report, request, contract, processing):
     cited(report, "read_request_evidence", "field", "coverage")
     cited(report, "read_asset_context", "route_contract")
     cited(report, "read_correlated_events", "origin", "environment", "stage", "observation", "target_outcome")
+    return processing_basis(request, contract, processing)
+
+
+def processing_basis(request, contract, processing):
     obs = processing["observation"]
     require(processing["environment"] == "isolated" and processing["stage"] == "argument_restoration"
             and processing["target_outcome"] == "미확인", "processing_scope_mismatch")

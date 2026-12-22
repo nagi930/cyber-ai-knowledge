@@ -137,7 +137,8 @@ class CatalogTests(unittest.TestCase):
 
     def test_no_cross_vendor_sources(self):
         vendors = {"AWS": "AWS WAF", "Cloudflare": "Cloudflare", "F5": "F5",
-                   "OWASP CRS": "OWASP CRS"}
+                   "OWASP CRS": "OWASP CRS", "PIOLINK": "PIOLINK",
+                   "Penta Security": "Penta Security", "MONITORAPP": "MONITORAPP"}
         for task in self.kb.catalog["tasks"]:
             kb = Knowledge(task)
             for vendor in kb.explore()["vendors"]:
@@ -156,7 +157,7 @@ class CatalogTests(unittest.TestCase):
             kb = Knowledge(task)
             for fallback in ({"query": "React2Shell"}, {"topic": "RSC"},
                              {"cve": "CVE-2025-55182"}):
-                p = kb.prefetch(waf_vendor="F5", signature="missing", **fallback)
+                p = kb.prefetch(waf_vendor="OWASP CRS", signature="missing", **fallback)
                 self.assertEqual(p["retrieval"], "no_match")
                 self.assertEqual(p["rule_lookup"]["status"], "unmatched")
                 self.assertFalse(p["routes"] or p["sources"] or p["choices"])

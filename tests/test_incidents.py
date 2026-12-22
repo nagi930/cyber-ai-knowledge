@@ -20,7 +20,7 @@ class IncidentTests(unittest.TestCase):
             for name in ("React2Shell sample", "React2", "5fb92fba", "CWE-502"):
                 self.assertEqual(kb.prefetch(waf_vendor="Cloudflare", signature=name)["retrieval"],
                                  "no_match")
-            self.assertEqual(kb.prefetch(waf_vendor="F5", signature="React2Shell")["retrieval"],
+            self.assertEqual(kb.prefetch(waf_vendor="OWASP CRS", signature="React2Shell")["retrieval"],
                              "no_match")
 
     def test_one_event_only(self):

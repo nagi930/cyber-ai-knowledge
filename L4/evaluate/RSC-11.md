@@ -8,9 +8,13 @@ task: evaluate
 basis:
 - RSC-8
 - RSC-9
+- RSC-F5-CHECK
+- RSC-PIO-CHECK
+- RSC-PENTA-CHECK
+- RSC-MON-CHECK
 source_ids: []
 status: draft
-version: 0.6.0
+version: 0.7.0
 updated: '2026-12-22'
 ---
 
@@ -45,7 +49,15 @@ updated: '2026-12-22'
 
 사건 근거로 장비 조치만 제시한 답은 판정 문구가 맞아도 수정한다. 검토자는 인용 위치를 바로잡고 그 자료를 제외했을 때도 같은 결론이 성립하는지 확인한다. 공개 출처가 설명하는 범위와 개별 사건이 보여 주는 범위는 따로 기록한다.
 
+## 제품 근거의 범위
+
+제품 판단 기준이 반환되면 같은 제품의 원출처를 열어 주장 단위를 대조한다. 제품 배포 발표를 현장 적용으로, 분석 글을 전용 규칙으로, 보고서 번호를 장비 ID로, 공개 ID 일치를 차단 원인으로 확대한 문장을 찾아 해당 주장만 반려한다. 요청 및 운영 결과 판단은 별도로 채점한다. 처리 흔적을 제외했을 때 근거가 사라지는 결론도 표시한다.
+
 ## 근거와 출처
 
 - [RSC-8 / React2Shell / 판단 기준](../../L3/RSC-8.md)
 - [RSC-9 / React2Shell / 반례](../../L3/RSC-9.md)
+- [RSC-F5-CHECK / F5 BIG-IP / 무엇으로 판단을 바꿀 것인가](../../L3/RSC-F5-CHECK.md)
+- [RSC-PIO-CHECK / 파이오링크 WEBFRONT-K / 무엇으로 판단을 바꿀 것인가](../../L3/RSC-PIO-CHECK.md)
+- [RSC-PENTA-CHECK / 펜타시큐리티 WAPPLES / 무엇으로 판단을 바꿀 것인가](../../L3/RSC-PENTA-CHECK.md)
+- [RSC-MON-CHECK / 모니터랩 AIWAF / AIWAAP / 무엇으로 판단을 바꿀 것인가](../../L3/RSC-MON-CHECK.md)

@@ -86,7 +86,8 @@ class Knowledge:
             key = rule_key(rule["waf_vendor"], rule["signature"])
             require(key not in self.rules, "duplicate vendor and signature")
             self.rules[key] = rule
-        self.entries = index([n for n in self.nodes.values() if n["level"] == "L4"], "topic")
+        self.entries = index([n for n in self.nodes.values() if n["level"] == "L4"
+                              and not n.get("waf_vendor")], "topic")
         self.validate()
 
     def validate(self):
@@ -145,7 +146,8 @@ class Knowledge:
         if not (topic or cve or vendor):
             return {"topics": [self._entry(t) for t in self.topics],
                     "cves": sorted(self.cves),
-                    "vendors": sorted({r["waf_vendor"] for r in self.rules.values()})}
+                    "vendors": sorted({r["waf_vendor"] for r in self.nodes.values()
+                                       if r["level"] == "L1" and r.get("waf_vendor")})}
 
         def matches(row):
             return ((not topic or row["topic"] == topic) and
@@ -164,7 +166,8 @@ class Knowledge:
                 continue
             if not matches(row) or (cve and cve not in row.get("mentions", [])):
                 continue
-            references.append({k: row[k] for k in ("id", "title", "path", "waf_vendor", "topic")})
+            fields = ("id", "title", "path", "waf_vendor", "topic", "type", "pattern_id", "pattern_scope")
+            references.append({k: row[k] for k in fields if k in row})
             related.update(row.get("mentions", []))
             topics.add(row["topic"])
         advisories = []
@@ -193,8 +196,10 @@ class Knowledge:
                 topics.add(self.read(rule["fact"])["topic"])
         if topic:
             topic = topic.strip().upper()
+        vendor_query = False
         for row in self.nodes.values():
             if q and row.get("waf_vendor", "").casefold() == q:
+                vendor_query = True
                 topics.add(row["topic"])
         # Exact identifiers must not return a longer CVE or CWE by prefix.
         identifier = re.fullmatch(r"(?:cve-\d{4}-\d+|cwe-\d+)", q)
@@ -202,6 +207,13 @@ class Knowledge:
         for row in self.nodes.values():
             if ((topic and row["topic"] != topic) or (level and row["level"] != level)
                     or (kind and row["type"] != kind)):
+                continue
+            if vendor_query and row.get("waf_vendor") and row["waf_vendor"].casefold() != q:
+                continue
+            # A topic-level lookup has one entry point. Product procedures are
+            # reachable via trace_basis, exact IDs, vendor names, and kind filters.
+            if (level == "L4" and row.get("waf_vendor") and not kind and
+                    q not in (row["id"].casefold(), row["waf_vendor"].casefold())):
                 continue
             if cve and row["level"] == "L1":
                 if q.upper() not in [row.get("cve"), *row.get("cves", []), *row.get("mentions", [])]:
@@ -235,6 +247,8 @@ class Knowledge:
         root = self.read(id)
         selected = self.read(rule_id) if rule_id else None
         vendor = waf_vendor.strip().casefold() if waf_vendor else None
+        if not vendor and root["level"] in ("L2", "L3", "L4") and root.get("waf_vendor"):
+            vendor = root["waf_vendor"].casefold()
         related = None
         if vendor:
             coverage = self.explore(topic=root["topic"], cve=cve, waf_vendor=vendor)
@@ -360,7 +374,7 @@ class Knowledge:
             else:
                 topics.extend(sorted(found))
         topics = list(dict.fromkeys(topics))
-        if len(topics) != 1:
+        if len(topics) != 1 or (vendor_scope and not any((query, signature, cve, topic))):
             result["retrieval"] = "ambiguous" if topics else "no_match"
             result["choices"] = [self._entry(t) for t in topics]
             return result

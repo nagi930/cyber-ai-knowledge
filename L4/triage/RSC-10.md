@@ -10,9 +10,13 @@ basis:
 - RSC-4
 - RSC-8
 - RSC-9
+- RSC-F5-TRIAGE
+- RSC-PIO-TRIAGE
+- RSC-PENTA-TRIAGE
+- RSC-MON-TRIAGE
 source_ids: []
 status: draft
-version: 0.6.0
+version: 0.7.0
 updated: '2026-12-22'
 ---
 
@@ -52,9 +56,17 @@ updated: '2026-12-22'
 
 제품 기록이 생성되는 조건과 관제 저장소의 적재 이력을 분리한다. 입력에 `backfill`이 있으면 해당 저장소와 사건 범위를 먼저 확인한다. 누락은 `false`가 아니다. 자료를 확보하면 요청의 성격부터 다시 판단하고, 서버 영향은 연결된 처리 증거로만 보고한다.
 
+## 제품 근거의 범위
+
+독립적인 주제 단서가 있을 때만 제품 범위를 지정해 `trace_basis`를 호출한다. 반환된 제품 관제 절차를 공통 판단 순서와 함께 적용한다. 공개 규칙 일치, 제품 배포 공지, 취약점 해설, 보고서 패턴을 구분한다. 전체 번호가 없어도 별도로 확보한 요청 근거는 검토한다.
+
 ## 근거와 출처
 
 - [RSC-3 / Cloudflare 일치 문자열의 보관 범위](../../L1/facts/RSC-3.md)
 - [RSC-4 / 검사 크기 확대와 같은 날의 후속 정정](../../L1/facts/RSC-4.md)
 - [RSC-8 / React2Shell / 판단 기준](../../L3/RSC-8.md)
 - [RSC-9 / React2Shell / 반례](../../L3/RSC-9.md)
+- [RSC-F5-TRIAGE / F5 BIG-IP / 경보 분석 지침](RSC-F5-TRIAGE.md)
+- [RSC-PIO-TRIAGE / 파이오링크 WEBFRONT-K / 경보 분석 지침](RSC-PIO-TRIAGE.md)
+- [RSC-PENTA-TRIAGE / 펜타시큐리티 WAPPLES / 경보 분석 지침](RSC-PENTA-TRIAGE.md)
+- [RSC-MON-TRIAGE / 모니터랩 AIWAF / AIWAAP / 경보 분석 지침](RSC-MON-TRIAGE.md)

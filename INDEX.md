@@ -2,7 +2,7 @@
 id: INDEX
 type: 지식 색인
 status: draft
-version: 0.6.0
+version: 0.7.0
 updated: '2026-12-22'
 ---
 
@@ -22,6 +22,17 @@ updated: '2026-12-22'
 | UPLOAD | [파일 업로드](L2/UPLOAD-MECH.md) | [판단 기준](L3/UPLOAD-DECIDE.md) / [반례](L3/UPLOAD-EXCEPT.md) | [UPLOAD-TRIAGE](L4/triage/UPLOAD-TRIAGE.md) | [UPLOAD-EVALUATE](L4/evaluate/UPLOAD-EVALUATE.md) | [UPLOAD-SELECT](L4/select/UPLOAD-SELECT.md) |
 | XSS | [크로스 사이트 스크립팅](L2/XSS-3.md) | [판단 기준](L3/XSS-4.md) / [반례](L3/XSS-5.md) | [XSS-6](L4/triage/XSS-6.md) | [XSS-7](L4/evaluate/XSS-7.md) | [XSS-9](L4/select/XSS-9.md) |
 
+## React2Shell 제품별 분석 경로
+
+[동일 요청의 네 가지 분석 비교](examples/vendors.md)
+
+| 벤더 | L4 지침 | L3 기준 | L2 해석 | L1 사실 |
+| --- | --- | --- | --- | --- |
+| F5 | [RSC-F5-TRIAGE](L4/triage/RSC-F5-TRIAGE.md) | [RSC-F5-CHECK](L3/RSC-F5-CHECK.md) | [RSC-F5-FLOW](L2/RSC-F5-FLOW.md) | [RSC-F5-SCOPE](L1/facts/RSC-F5-SCOPE.md), [F5-200204048](L1/rules/f5/F5-200204048.md), [F5-200204050](L1/rules/f5/F5-200204050.md) |
+| MONITORAPP | [RSC-MON-TRIAGE](L4/triage/RSC-MON-TRIAGE.md) | [RSC-MON-CHECK](L3/RSC-MON-CHECK.md) | [RSC-MON-FLOW](L2/RSC-MON-FLOW.md) | [RSC-MON-2248](L1/facts/RSC-MON-2248.md), [RSC-MON-736](L1/facts/RSC-MON-736.md), [RSC-MON-737](L1/facts/RSC-MON-737.md), [RSC-MON-738](L1/facts/RSC-MON-738.md), [RSC-MON-SCOPE](L1/facts/RSC-MON-SCOPE.md) |
+| Penta Security | [RSC-PENTA-TRIAGE](L4/triage/RSC-PENTA-TRIAGE.md) | [RSC-PENTA-CHECK](L3/RSC-PENTA-CHECK.md) | [RSC-PENTA-FLOW](L2/RSC-PENTA-FLOW.md) | [RSC-PENTA-LOG](L1/facts/RSC-PENTA-LOG.md), [RSC-PENTA-TOPIC](L1/facts/RSC-PENTA-TOPIC.md) |
+| PIOLINK | [RSC-PIO-TRIAGE](L4/triage/RSC-PIO-TRIAGE.md) | [RSC-PIO-CHECK](L3/RSC-PIO-CHECK.md) | [RSC-PIO-FLOW](L2/RSC-PIO-FLOW.md) | [RSC-PIO-LOG](L1/facts/RSC-PIO-LOG.md), [RSC-PIO-NOTICE](L1/facts/RSC-PIO-NOTICE.md) |
+
 ## CVE별 공지와 규칙
 
 직접 연결에는 공개 자료에서 대응을 확인한 전체 규칙 식별자만 센다. 참고 자료에는 별도로 확인한 부분 ID나 묶음 공지가 포함된다. 0건은 이 저장소의 수집 범위를 뜻한다.
@@ -37,7 +48,7 @@ updated: '2026-12-22'
 | [CVE-2023-34362](L1/cve/CVE-2023-34362.md) | Progress MOVEit Transfer | SQLI | 0 | 없음 |
 | [CVE-2023-50164](L1/cve/CVE-2023-50164.md) | Apache Struts | UPLOAD | 0 | 없음 |
 | [CVE-2024-53677](L1/cve/CVE-2024-53677.md) | Apache Struts | UPLOAD | 1 | 없음 |
-| [CVE-2025-55182](L1/cve/RSC-5.md) | React Server Components | RSC | 1 | [RSC-1](L1/facts/RSC-1.md) |
+| [CVE-2025-55182](L1/cve/RSC-5.md) | React Server Components | RSC | 3 | [RSC-1](L1/facts/RSC-1.md), [RSC-F5-SCOPE](L1/facts/RSC-F5-SCOPE.md), [RSC-MON-2248](L1/facts/RSC-MON-2248.md), [RSC-MON-736](L1/facts/RSC-MON-736.md), [RSC-MON-737](L1/facts/RSC-MON-737.md), [RSC-MON-738](L1/facts/RSC-MON-738.md), [RSC-MON-SCOPE](L1/facts/RSC-MON-SCOPE.md), [RSC-PENTA-LOG](L1/facts/RSC-PENTA-LOG.md), [RSC-PENTA-TOPIC](L1/facts/RSC-PENTA-TOPIC.md), [RSC-PIO-LOG](L1/facts/RSC-PIO-LOG.md), [RSC-PIO-NOTICE](L1/facts/RSC-PIO-NOTICE.md) |
 | [CVE-2026-64638](L1/cve/CVE-2026-64638.md) | WordPress | XSS | 0 | [XSS-10](L1/facts/XSS-10.md) |
 
 ## 제품별 규칙
@@ -92,6 +103,8 @@ updated: '2026-12-22'
 | [200104771](L1/rules/f5/F5-200104771.md) | LOG4J | 일치 위치는 경보에서 확인 | 유형 참고 |
 | [200104772](L1/rules/f5/F5-200104772.md) | LOG4J | 일치 위치는 경보에서 확인 | 유형 참고 |
 | [200104773](L1/rules/f5/F5-200104773.md) | LOG4J | 일치 위치는 경보에서 확인 | 유형 참고 |
+| [200204048](L1/rules/f5/F5-200204048.md) | RSC | 일치 위치는 경보에서 확인 | [CVE-2025-55182](L1/cve/RSC-5.md) |
+| [200204050](L1/rules/f5/F5-200204050.md) | RSC | 일치 위치는 경보에서 확인 | [CVE-2025-55182](L1/cve/RSC-5.md) |
 
 ### OWASP CRS
 

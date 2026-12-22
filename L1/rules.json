@@ -425,5 +425,27 @@
     "field": "일치 위치는 경보에서 확인",
     "cves": [],
     "edition": "K59329043"
+  },
+  {
+    "fact": "F5-200204048",
+    "waf_vendor": "F5",
+    "signature": "200204048",
+    "group": "BIG-IP ASM/Advanced WAF",
+    "field": "일치 위치는 경보에서 확인",
+    "cves": [
+      "CVE-2025-55182"
+    ],
+    "edition": "F5-RSC 2025-12-11"
+  },
+  {
+    "fact": "F5-200204050",
+    "waf_vendor": "F5",
+    "signature": "200204050",
+    "group": "BIG-IP ASM/Advanced WAF",
+    "field": "일치 위치는 경보에서 확인",
+    "cves": [
+      "CVE-2025-55182"
+    ],
+    "edition": "F5-RSC 2025-12-11"
   }
 ]

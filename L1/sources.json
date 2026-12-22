@@ -420,6 +420,19 @@
       "note": "서버가 외부에서 전달받은 주소의 목적지를 충분히 제한하지 않은 채 자원을 가져오는 문제를 정의한다."
     },
     {
+      "id": "F5-ASM-VIEW",
+      "type": "출처",
+      "publisher": "F5",
+      "url": "https://techdocs.f5.com/en-us/bigip-15-0-0/big-ip-asm-implementations/displaying-reports-and-monitoring-asm.html",
+      "checked_on": "2026-12-22",
+      "status": "draft",
+      "version": "0.7.0",
+      "updated": "2026-12-22",
+      "path": "sources/F5-ASM-VIEW.md",
+      "title": "BIG-IP ASM 15.0의 요청 상세와 위반 조회",
+      "note": "요청 목록과 상세 보기 절에서 보안 정책, 위반 내역과 개별 요청을 함께 검토하는 UI 흐름을 확인했다. 이 문서는 15.0 계열의 조회 기능 예시다. 다른 버전이나 원격 로그의 필드명, 전체 본문 저장 여부를 보증하지 않는다. React2Shell 대응 시점은 F5-RSC를 따른다."
+    },
+    {
       "id": "F5-JNDI",
       "type": "출처",
       "publisher": "F5",
@@ -431,6 +444,20 @@
       "path": "sources/F5-JNDI.md",
       "title": "K59329043 / BIG-IP ASM 및 Advanced WAF",
       "note": "Apache Log4j2 대응 문서에서 특정 JNDI 시그니처 두 개와 범용 JNDI 시그니처 일곱 개를 구분한다."
+    },
+    {
+      "id": "F5-RSC",
+      "type": "출처",
+      "publisher": "F5",
+      "url": "https://www.f5.com/company/blog/f5-provides-enhanced-protections-against-react-vulnerability-cve-2025-55182",
+      "checked_on": "2026-12-22",
+      "document_date": "2025-12-04",
+      "status": "draft",
+      "version": "0.7.0",
+      "updated": "2026-12-22",
+      "path": "sources/F5-RSC.md",
+      "title": "React 취약점 방어 공지와 제품별 적용 조건",
+      "note": "2025년 12월 4일 게시 후 11일 갱신된 공지다. BIG-IP Advanced WAF / ASM 및 NGINX 시그니처 절에서 RCE 두 건, 서비스 거부 한 건과 코드 노출 한 건을 구분한다. ASM 갱신 파일과 차단 모드 조건을 명시한다. Distributed Cloud 부분의 배포 설명은 별도다.\n\n이 자료는 규칙의 공개 이름과 번호, 적용 조건의 근거다. 이전 시점에 특정 장비가 어느 파일을 적용했는지, 어떤 필드가 일치했는지는 다루지 않는다."
     },
     {
       "id": "HTTPD",
@@ -457,6 +484,46 @@
       "path": "sources/LOG4J.md",
       "title": "Logging Services 보안 공지",
       "note": "Log4j Core에서 발생한 조회 관련 문제를 CVE별로 정리한다. 비기본 구성과 재귀 처리의 영향이 각각 다르다."
+    },
+    {
+      "id": "MON-EN",
+      "type": "출처",
+      "publisher": "MONITORAPP",
+      "url": "https://www.aioncloud.com/2025-12-vulnerability-report-react2shell-cve-2025-55182/",
+      "checked_on": "2026-12-22",
+      "status": "draft",
+      "version": "0.7.0",
+      "updated": "2026-12-22",
+      "path": "sources/MON-EN.md",
+      "title": "AIONCLOUD 영문 보고서의 대응 현황",
+      "note": "4절 Response Status에서 번호 736, 737, 738의 명칭과 기존 2248의 범위를 대조한다. MON-REPORT와 같은 출처 계열의 언어별 판본으로, 서로 독립된 관측 두 건으로 세지 않는다. 번호와 로컬 정책이 동일하다는 보증도 없다."
+    },
+    {
+      "id": "MON-PRODUCT",
+      "type": "출처",
+      "publisher": "MONITORAPP",
+      "url": "https://www.monitorapp.com/en/company/press/388",
+      "checked_on": "2026-12-22",
+      "status": "draft",
+      "version": "0.7.0",
+      "updated": "2026-12-22",
+      "path": "sources/MON-PRODUCT.md",
+      "title": "모니터랩의 AIWAF 및 AIWAAP 명칭 안내",
+      "note": "제품 변경 발표에서 AIWAF와 AIWAAP의 명칭 관계를 확인한다. 과거 제품명을 정리할 때 쓰되 명칭의 연속성으로 서비스, 장비, 펌웨어별 패턴 번호나 정책의 연속성을 추정하지 않는다."
+    },
+    {
+      "id": "MON-REPORT",
+      "type": "출처",
+      "publisher": "MONITORAPP",
+      "url": "https://www.monitorapp.com/jp/resources/report/333",
+      "checked_on": "2026-12-22",
+      "document_date": "2025-12-26",
+      "status": "draft",
+      "version": "0.7.0",
+      "updated": "2026-12-22",
+      "path": "sources/MON-REPORT.md",
+      "title": "모니터랩 2025년 12월 React2Shell 취약점 보고서",
+      "note": "일본어판의 대응 현황 절만 인용한다. RSC 원격 코드 실행 계열 세 번호와 기존 JavaScript 서버 측 템플릿 주입 패턴이 함께 제시된다. 개별 장비별 패턴 대장이나 정책 변경 이력은 없다. AIONCLOUD 영문판과 같은 보고서로 취급한다."
     },
     {
       "id": "MS-EXCHANGE",
@@ -536,6 +603,60 @@
       "path": "sources/OWASP-XSS.md",
       "title": "Cross Site Scripting Prevention",
       "note": "텍스트 출력, HTML 편집, 스크립트 등 사용 위치에 맞게 안전한 출력 방식이나 정제 방법을 선택해야 한다."
+    },
+    {
+      "id": "PENTA-LOG",
+      "type": "출처",
+      "publisher": "Penta Security",
+      "url": "https://www.pentasecurity.co.kr/wapples-control-center/",
+      "checked_on": "2026-12-22",
+      "status": "draft",
+      "version": "0.7.0",
+      "updated": "2026-12-22",
+      "path": "sources/PENTA-LOG.md",
+      "title": "WAPPLES Control Center의 로그와 탐지 근거",
+      "note": "로그 조회 설명에서 시각, URI와 규칙으로 탐지를 좁히고 스트림의 표시 구간과 탐지 이유를 살피는 기능을 확인했다. FAQ는 웹 로그, 탐지 로그와 감사 로그 및 외부 전송 기능을 설명한다. 콘솔에서 보이는 내용이 외부 전송본에 같은 형태로 남는다고 보장하지 않는다."
+    },
+    {
+      "id": "PENTA-RSC",
+      "type": "출처",
+      "publisher": "Penta Security",
+      "url": "https://www.pentasecurity.co.kr/insight/react2shell-log4j-like-vulnerability/",
+      "checked_on": "2026-12-22",
+      "document_date": "2025-12-30",
+      "status": "draft",
+      "version": "0.7.0",
+      "updated": "2026-12-22",
+      "path": "sources/PENTA-RSC.md",
+      "title": "펜타시큐리티의 React2Shell 영향 분석",
+      "note": "기사의 영향 범위와 대응 부분에서 서버 컴포넌트 사용 여부를 포함한 자산 확인 및 패치 필요성을 설명한다. 주제 식별과 자산 조사에 쓰며 WAPPLES 전용 탐지 규칙을 제공하는 자료로 간주하지 않는다. 세부 버전은 원발행자인 React의 공지와 대조한다."
+    },
+    {
+      "id": "PIO-RSC",
+      "type": "출처",
+      "publisher": "PIOLINK",
+      "url": "https://www.piolink.com/kr/company/News.php?bbsCode=media_press&idx=889&vType=view",
+      "checked_on": "2026-12-22",
+      "document_date": "2025-12-05",
+      "status": "draft",
+      "version": "0.7.0",
+      "updated": "2026-12-22",
+      "path": "sources/PIO-RSC.md",
+      "title": "웹프론트-K의 React 및 Next.js 긴급 대응 발표",
+      "note": "발표 본문에서 서버 컴포넌트 취약점을 대상으로 웹프론트-K 전용 시그니처를 긴급 배포했고 탐지와 차단이 가능하다고 설명한다. 발표일은 개별 고객 장비가 업데이트를 완료한 시각이 아니다. 확인한 본문에는 사건 대장과 대조할 전체 시그니처 번호가 없다."
+    },
+    {
+      "id": "PIO-WFK",
+      "type": "출처",
+      "publisher": "PIOLINK",
+      "url": "https://www.piolink.com/kr/product/Web-Application-Firewall.php",
+      "checked_on": "2026-12-22",
+      "status": "draft",
+      "version": "0.7.0",
+      "updated": "2026-12-22",
+      "path": "sources/PIO-WFK.md",
+      "title": "WEBFRONT-K의 탐지 방식과 로그 분석 기능",
+      "note": "제품 소개의 탐지 방식 및 관리 기능에서 시그니처 외의 행위 기반 식별과 로그 분석, 보고 기능을 확인한다. 탐지 방식이 여럿이라는 점만 뒷받침한다. 해당 요청을 처리한 정책이나 외부 분석기로 전달되는 필드는 공개 제품 소개로 확정할 수 없다."
     },
     {
       "id": "PROGRESS",
