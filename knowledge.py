@@ -324,8 +324,11 @@ class Knowledge:
             result["rule_lookup"] = match
             if "topic" in match:
                 topics.append(match["topic"])
-        if cve or (waf_vendor and not signature):
-            args = {k: v for k, v in (("waf_vendor", waf_vendor if not signature else None),
+        # A failed signature lookup still constrains every fallback to the supplied
+        # vendor. Do not turn an unknown signature alone into a vendor-wide search.
+        vendor_scope = waf_vendor if "rule" not in match else None
+        if cve or (vendor_scope and (not signature or topic or query)):
+            args = {k: v for k, v in (("waf_vendor", vendor_scope),
                                        ("topic", topic), ("cve", cve)) if v is not None}
             coverage = self.call("explore_catalog", args)
             if not coverage["topics"]:
@@ -336,11 +339,11 @@ class Knowledge:
             if "rule" in match and cve and cve.strip().upper() not in match["rule"]["cves"]:
                 result["retrieval"] = "unverified_mapping"
                 return result
-        if query is not None or (topic is not None and not cve and (signature or not waf_vendor)):
+        if query is not None or (topic is not None and not cve and not vendor_scope):
             args = {k: v for k, v in (("query", query), ("topic", topic)) if v is not None}
             hits = self.call("search_knowledge", args)
             found = {hit["topic"] for hit in hits["results"]}
-            if topics and waf_vendor and not signature:
+            if topics and vendor_scope:
                 topics = [t for t in topics if t in found]
             else:
                 topics.extend(sorted(found))
@@ -353,8 +356,8 @@ class Knowledge:
         scope = {"id": self.entries[topic]["id"]}
         if "rule" in match:
             scope["rule_id"] = match["rule"]["fact"]
-        elif waf_vendor and not signature:
-            scope["waf_vendor"] = waf_vendor
+        elif vendor_scope:
+            scope["waf_vendor"] = vendor_scope
         if cve:
             scope["cve"] = cve
         trace = self.call("trace_basis", scope)
@@ -367,7 +370,11 @@ class Knowledge:
         result["sources"] = list(sources.values())
         result["checked_on"] = self.checked_on
         if "read_example_pair" in self.tools:
-            result["example"] = self.call("read_example_pair", {"topic": topic})
+            pair = self.call("read_example_pair", {"topic": topic})
+            example_vendor = pair["fixed"].get("vendor")
+            if (not waf_vendor or not example_vendor or
+                    example_vendor.casefold() == waf_vendor.strip().casefold()):
+                result["example"] = pair
         return result
 
 

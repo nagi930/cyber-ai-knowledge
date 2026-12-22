@@ -12,16 +12,20 @@ fixed:
   request_time: '2025-12-05T10:14:00+09:00'
   request_excerpt: POST /profile, displayName=Kim
   action: D
+  action_meaning: 차단
+  store_id: demo-store-p
+  backfill: false
   match_location: null
+variant_field: collector_started_at
 vary: 관제 저장소의 일치값 수집 시작 시각
 variants:
 - '2025-12-05T11:00:00+09:00'
 - '2025-12-05T09:00:00+09:00'
 status: draft
-version: 0.2.0
+version: 0.4.0
 updated: '2026-12-22'
 ---
 
 # React2Shell / 관제 저장소의 일치값 수집 시작 시각
 
-관제 저장소의 일치값 수집 시작 시각만 변경한다. 두 변형은 같은 사건 그룹에 속한다. 실제 고객에게서 수집한 기록은 포함하지 않는다.
+`collector_started_at`은 이 저장소가 일치값을 받기 시작한 시각이다. `backfill: false`는 해당 저장소가 수집 전 자료를 따로 가져오지 않았다는 합성 설정이다. 두 입력에서 수집 시작 시각만 변경한다. 두 변형은 같은 사건 그룹에 속한다. 실제 고객에게서 수집한 기록은 포함하지 않는다.

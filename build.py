@@ -8,7 +8,7 @@ import yaml
 
 from knowledge import FILES, ROOT, index, require
 
-VERSION = "0.2.0"
+VERSION = "0.4.0"
 LEVELS = {"L1": "관측 사실", "L2": "취약점 원리", "L3": "판단 기준", "L4": "업무 지침"}
 
 
@@ -61,7 +61,13 @@ def generate():
                 continue
             if area == "examples/pairs":
                 require(meta["synthetic"] is True and meta["group_id"] == key, "bad example " + key)
-                pairs.append({k: meta[k] for k in ("topic", "group_id", "synthetic", "fixed", "vary", "variants")})
+                pair = {k: meta[k] for k in ("topic", "group_id", "synthetic", "fixed", "vary", "variants")}
+                if "variant_field" in meta:
+                    field = meta["variant_field"]
+                    require(isinstance(field, str) and field.isidentifier() and
+                            field not in pair["fixed"], "invalid variant field " + key)
+                    pair["variant_field"] = field
+                pairs.append(pair)
                 continue
             require(meta["level"] == area, "wrong folder " + key)
             if meta["type"] == "시작 프롬프트":

@@ -7,17 +7,17 @@ origin: public_summary
 basis: []
 source_ids:
 - CWE-79
-- AWS-BASE
 status: draft
-version: 0.2.0
+version: 0.4.0
 updated: '2026-12-22'
 ---
 
 # 입력과 웹 페이지 출력의 경계
 
-CWE-79의 판단 대상에는 입력이 반영되는 웹 페이지 출력이 포함된다. AWS WAF 본문 규칙의 입력은 클라이언트가 보낸 요청 본문이다.
+CWE-79의 `Description`에서 설명하는 문제는 외부에서 제어하는 값이 웹 페이지 출력에 포함될 때 그 값에 필요한 처리가 제대로 이뤄지지 않는 경우다.
+
+요청에서 입력값을 확인해도 브라우저가 받은 출력 위치와 표현 방식은 남은 질문이다. 이 요청에 대응하는 응답과 렌더링 문맥이 있어야 어느 위치에 어떤 형태로 반영됐는지 확인할 수 있다.
 
 ## 근거와 출처
 
 - [CWE-79 / CWE-79 / 5.1](../../sources/CWE-79.md)
-- [AWS-BASE / Baseline rule groups / Known bad inputs, Core rule set](../../sources/AWS-BASE.md)

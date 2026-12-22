@@ -1,5 +1,5 @@
 {
-  "name": "공개 WAF 지식 예시 v0.2.0",
+  "name": "공개 WAF 지식 예시 v0.4.0",
   "change_reason": "공개된 규칙의 유형과 적용 범위를 대조하는 테스트 후보",
   "parent_id": null,
   "entries": [

@@ -7,17 +7,17 @@ origin: public_summary
 basis: []
 source_ids:
 - CWE-89
-- AWS-LOG
 status: draft
-version: 0.2.0
+version: 0.4.0
 updated: '2026-12-22'
 ---
 
 # HTTP 입력과 실행된 SQL 사이의 경계
 
-CWE-89에서 지적하는 경계는 외부 입력과 데이터베이스가 처리할 SQL 명령 사이에 있다. WAF 요청 로그 자체에는 애플리케이션이 생성한 SQL이 담긴다는 보장이 없다.
+CWE-89의 `Description`은 외부 입력이 SQL 명령의 의미에 영향을 주는 경계를 다룬다. 받은 값이 명령의 일부가 되는지, 데이터로 바인딩되는지에 따라 같은 값도 다르게 처리된다.
+
+요청 필드만으로 데이터베이스에 전달된 명령 구조를 확인할 수 없다. 같은 기능과 배포본의 질의 생성 방식이나 해당 처리 기록을 대조해야 한다.
 
 ## 근거와 출처
 
 - [CWE-89 / CWE-89 / 5.1](../../sources/CWE-89.md)
-- [AWS-LOG / Log fields / ruleGroupList, ruleMatchDetails, oversizeFields](../../sources/AWS-LOG.md)

@@ -13,7 +13,7 @@ class CatalogTests(unittest.TestCase):
 
     def test_all_markdown_files(self):
         ids = set()
-        for folder in ("L1", "L2", "L3", "L4", "sources", "examples", ""):
+        for folder in ("L1", "L2", "L3", "L4", "sources", "examples", "authoring", ""):
             files = (ROOT / folder).rglob("*.md") if folder else ROOT.glob("*.md")
             for path in files:
                 text = path.read_text(encoding="utf-8")
@@ -111,6 +111,57 @@ class CatalogTests(unittest.TestCase):
                 self.assertEqual({r["waf_vendor"] for r in nodes if "waf_vendor" in r}, {vendor})
         self.assertEqual(self.kb.prefetch(waf_vendor="AWS WAF")["retrieval"], "ambiguous")
         self.assertFalse(self.kb.prefetch(waf_vendor="Unknown", topic="SSRF")["routes"])
+
+    def test_failed_lookup_keeps_vendor_scope(self):
+        for task in self.kb.catalog["tasks"]:
+            kb = Knowledge(task)
+            for lookup, status in [
+                ({"waf_vendor": "Cloudflare", "signature": "5fb92fba"}, "unmatched"),
+                ({"waf_vendor": "AWS WAF", "signature": "ReactJSRCE_BODY",
+                  "group": "unknown"}, "group_mismatch"),
+            ]:
+                vendor = lookup["waf_vendor"]
+                root = kb.entries["RSC"]["id"]
+                for fallback in ({"topic": "RSC"}, {"query": "React2Shell"},
+                                 {"cve": "CVE-2025-55182"}, {"query": "CVE-2025-55182"}):
+                    with self.subTest(task=task, vendor=vendor, fallback=fallback):
+                        packet = kb.prefetch(**lookup, **fallback)
+                        self.assertEqual(packet["rule_lookup"], {"status": status})
+                        self.assertEqual(packet["retrieval"], "context_found")
+                        filters = {"id": root, "waf_vendor": vendor}
+                        if "CVE-2025-55182" in fallback.values():
+                            filters["cve"] = "CVE-2025-55182"
+                        self.assertEqual(packet["routes"], [kb.call("trace_basis", filters)])
+                        self.assertEqual({n["waf_vendor"] for n in packet["routes"][0]["nodes"]
+                                          if "waf_vendor" in n}, {vendor})
+                self.assertEqual(kb.prefetch(**lookup)["retrieval"], "no_match")
+
+    def test_no_cross_vendor_sources(self):
+        vendors = {"AWS": "AWS WAF", "Cloudflare": "Cloudflare", "F5": "F5",
+                   "OWASP CRS": "OWASP CRS"}
+        for task in self.kb.catalog["tasks"]:
+            kb = Knowledge(task)
+            for vendor in kb.explore()["vendors"]:
+                for entry in kb.explore(waf_vendor=vendor)["topics"]:
+                    with self.subTest(task=task, vendor=vendor, topic=entry["topic"]):
+                        p = kb.prefetch(waf_vendor=vendor, topic=entry["topic"])
+                        foreign = [s["id"] for s in p["sources"] if s["publisher"] in vendors
+                                   and vendors[s["publisher"]] != vendor]
+                        self.assertEqual(foreign, [])
+                        if task != "triage":
+                            example_vendor = kb.pair(entry["topic"])["fixed"].get("vendor")
+                            self.assertEqual("example" in p, example_vendor in (None, vendor))
+
+    def test_missing_rule_cannot_expand_to_unrelated_vendor(self):
+        for task in self.kb.catalog["tasks"]:
+            kb = Knowledge(task)
+            for fallback in ({"query": "React2Shell"}, {"topic": "RSC"},
+                             {"cve": "CVE-2025-55182"}):
+                p = kb.prefetch(waf_vendor="F5", signature="missing", **fallback)
+                self.assertEqual(p["retrieval"], "no_match")
+                self.assertEqual(p["rule_lookup"]["status"], "unmatched")
+                self.assertFalse(p["routes"] or p["sources"] or p["choices"])
+                self.assertNotIn("example", p)
 
     def test_export_bounds(self):
         entries = load("examples/console-catalog.json")["entries"]

@@ -2,7 +2,7 @@
 id: README
 type: 사용 안내
 status: draft
-version: 0.2.0
+version: 0.4.0
 updated: '2026-12-22'
 ---
 
@@ -12,9 +12,13 @@ updated: '2026-12-22'
 
 WAF 경보를 분석하고, 답변을 평가하고, 학습 사례 후보를 고르는 에이전트를 위한 공개 지식 저장소다. **지식 한 건은 YAML 프론트매터로 시작하는 Markdown 파일 하나**로 관리한다. JSON은 이 원본에서 만든 검색용 자료와 콘솔용 설명집이다.
 
-**v0.2.0 검토안**  /  2026-12-22 확인  /  공개 출처 44건  /  7개 주제  /  11개 CVE  /  46개 규칙
+**v0.4.0 검토안**  /  2026-12-22 확인  /  공개 출처 44건  /  7개 주제  /  11개 CVE  /  46개 규칙
 
-새 지식을 쓰기 전 [계층별 작성법](AUTHORING.md)과 [React2Shell 작성 예시](authoring/react2shell.md)를 읽는다. 기존 초안의 품질은 [반례와 검토 기준](authoring/review.md)으로 점검한다.
+이번 개정에서는 [React2Shell 사례](authoring/react2shell.md)와 [SSRF 판단 기준](L3/SSRF-DECIDE.md)을 중심으로 원리와 판단, 예외를 연결했다. 각 항목은 독립적인 버전을 가지며 나머지 초기 초안까지 모두 검토한 것은 아니다.
+
+## 지식이 판단에 도움이 되는지 확인하기
+
+[계층별 작성법](AUTHORING.md)을 읽고 [입력만 보는 실습](authoring/practice.md)을 진행한다. 편집용 의존성을 설치한 뒤 `python3 practice.py S1`과 `python3 practice.py S2`를 차례로 실행하면 같은 주소와 정책이 주어진 두 입력을 비교할 수 있다. 각 요청의 근거를 기록한 뒤 [문항별 검토 기준](authoring/review.md#실습-결과를-대조하는-법)을 연다. 공개 실습 11건은 방법을 검토하는 예시다.
 
 ## 무엇부터 찾을까
 
@@ -75,7 +79,7 @@ flowchart TD
 | L2 취약점 원리 | 입력을 처리하는 과정과 영향 조건 | 7 | [원리](L2) |
 | L1 관측 사실 | 제품 규칙, 취약점 공지, 영향 범위, 수집 조건과 변경 이력 | 75 | [규칙](L1/rules), [CVE](L1/cve), [기타 사실](L1/facts) |
 
-L1과 L2는 공개 자료의 요약이다. L3과 L4는 검토용 제안이다. 위 117건 외에 [출처](sources) 44건, L4 시작 프롬프트 3종, [읽기 전용 도구](L4/tools.json) 7종, [합성 사례](examples/pairs) 7쌍이 있다. 실제 고객 요청이나 분석가의 과거 판정은 포함하지 않는다.
+L1과 L2는 공개 자료를 바탕으로 작성한다. 이해를 돕기 위해 가정한 설계는 본문에 별도로 표시한다. L3과 L4는 검토용 제안이다. 위 117건 외에 [출처](sources) 44건, L4 시작 프롬프트 3종, [읽기 전용 도구](L4/tools.json) 7종, [합성 사례](examples/pairs) 7쌍이 있다. 실제 고객 요청이나 분석가의 과거 판정은 포함하지 않는다.
 
 ## 직접 탐색
 
@@ -123,9 +127,17 @@ if packet["retrieval"] == "context_found":
     print(packet["routes"][0]["root"])  # RSC-10
 ```
 
-호스트는 `system`을 먼저 적용하고 `routes`와 `sources`를 참조 자료로 구분해 전달한다. 평가와 사례 선정에는 `example`이 추가된다. 검색 인수에는 공개 용어만 사용한다. 운영 요청과 쿠키는 이 저장소와 조회 인수에 넣지 않는다.
+호스트는 `system`을 먼저 적용하고 `routes`와 `sources`를 참조 자료로 구분해 전달한다. 평가와 사례 선정에서는 제품 범위에 맞는 합성 쌍이 있으면 `example`도 제공한다. 검색 인수에는 공개 용어만 사용한다. 운영 요청과 쿠키는 이 저장소와 조회 인수에 넣지 않는다.
 
-규칙과 CVE가 직접 연결되지 않으면 `unverified_mapping`을 반환한다. 후보 주제가 없으면 `no_match`, 복수이면 `ambiguous`와 후보 목록을 반환한다. 조회 결과는 판정을 자동 할당하지 않는다. 그룹 불일치 또는 미등록 규칙에서 주제 검색이 성공해도 기존 `rule_lookup` 상태를 보존한다.
+규칙이 검색됐지만 입력한 CVE와 직접 연결되지 않으면 `unverified_mapping`을 반환한다. 조회 조건을 동시에 만족하는 경로가 없으면 `no_match`, 여러 주제가 남으면 `ambiguous`와 후보 목록을 반환한다. `no_match`만으로 해당 CVE나 제품의 개별 지식이 없다고 단정하지 않는다.
+
+예를 들어 Cloudflare 규칙의 끝자리와 CVE를 함께 전달하면 전체 ID가 없어 규칙을 확정할 수 없다. 이때도 제품 범위는 유지된다.
+
+```bash
+python3 knowledge.py prefetch '{"waf_vendor":"Cloudflare","signature":"5fb92fba","cve":"CVE-2025-55182"}'
+```
+
+위 결과의 `rule_lookup.status`는 `unmatched`, `retrieval`은 `context_found`다. Cloudflare의 참고 자료와 공통 지식 경로를 찾았다는 뜻이다. 입력한 규칙이 확인됐거나 요청 판정이 끝났다는 의미는 없다.
 
 ## WAF AI Console에서 검토하기
 
@@ -135,7 +147,7 @@ if packet["retrieval"] == "context_found":
 
 ## 새 지식 추가와 검증
 
-[작성 안내](AUTHORING.md)의 형식대로 Markdown을 추가하고 실행한다. `PyYAML`은 편집본을 빌드할 때만 필요하다.
+[작성 안내](AUTHORING.md)의 형식대로 Markdown을 추가하고 실행한다. `PyYAML`은 Markdown 빌드와 작성자용 실습에 사용한다.
 
 ```bash
 python3 -m pip install -r requirements-dev.txt
