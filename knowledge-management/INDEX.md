@@ -2,7 +2,7 @@
 id: INDEX-KNOWLEDGE-MANAGEMENT
 type: guide
 status: reviewed
-version: 0.17.0
+version: 0.18.0
 updated: '2026-12-23'
 ---
 

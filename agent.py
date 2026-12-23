@@ -189,6 +189,8 @@ CLAIM = {**schema("확인할 주장", ("subject", "property", "scope", "value"),
                   property=TEXT, scope=TEXT, value=TEXT, source_ids=LIST)["parameters"]}
 EDIT = schema("변경안", ("path", "markdown"), path=TEXT, markdown=TEXT, expected_version=TEXT)["parameters"]
 TOOLS = {
+    "claim_material": schema("분석할 본문과 원자료에 번호를 붙인다. 기존 문서의 id 또는 새 본문의 text와 source_ids를 준다.",
+                             id=TEXT, text=TEXT, source_ids={**LIST, "minItems": 1, "maxItems": 25}),
     "search_knowledge": schema("대상 분야에서 ID, 제목, 별칭, 현재와 이전 파일명 및 경로를 찾는다. 기본 검색의 source_hits는 원자료와 인용 ID다. 원자료만 찾을 때 scope=sources.",
                                query=TEXT, topic=TEXT, level=TEXT, kind=TEXT, tag=TEXT, scope=TEXT),
     "read_knowledge": schema("문서의 원문, 조건과 상태를 읽는다.", ("id",), id=TEXT),

@@ -40,7 +40,7 @@ class Knowledge:
         self.entry = self.nodes.get(self.tasks.get((domain, self.task)))
         if self.manager:
             self.task, self.entry = self.manager.task, self.manager.entry
-        self.tools = self.entry["tools"] if self.entry else [t for t in TOOLS if t not in ("preview_change", "draft_criterion", "preservation_plan")]
+        self.tools = self.entry["tools"] if self.entry else [t for t in TOOLS if t not in ("preview_change", "draft_criterion", "preservation_plan", "claim_material")]
         self.version = data["version"]
 
     def start(self):
@@ -225,6 +225,9 @@ class Knowledge:
             key = arguments["id"]
             if key in self.manager.nodes or key in self.manager.sources:
                 return self.manager.call(name, arguments)
+        if name == "claim_material":
+            from claim_review import material
+            return material(self, **arguments)
         if name == "preservation_plan":
             from preservation import outline
             return outline(self, **arguments)
@@ -240,11 +243,13 @@ class Knowledge:
         return handler(**arguments)
 
     def prefetch(self, query=None, topic=None, id=None, claims=None, decisions=None, basis=None,
-                 impact_id=None, source_ids=None):
+                 impact_id=None, source_ids=None, claim_input=None):
         packet = {**self.start(), "tools": []}
         if not packet["readiness"]["ready"]:
             return {**packet, "retrieval": "needs_review"}
         packet["route"] = self.call("trace_basis", {"id": self.entry["id"]})
+        if claim_input is not None:
+            packet["claim_material"] = self.call("claim_material", claim_input)
         if id:
             check(id in self.nodes, "unknown target knowledge ID " + id)
             packet["target"] = self.call("trace_basis", {"id": id})

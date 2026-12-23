@@ -1,0 +1,2 @@
+-r requirements-dev.txt
+moduagent @ git+https://github.com/nagix999/moduagent.git@d1d883de87795c2c207eca95334ce2ae810ff91c

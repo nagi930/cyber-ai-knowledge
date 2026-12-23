@@ -9,6 +9,7 @@ from knowledge import Knowledge
 from taxonomy import check
 
 PREFETCH = schema("사전 조회", query=TEXT, topic=TEXT, id=TEXT, impact_id=TEXT, source_ids=LIST,
+                  claim_input=TOOLS["claim_material"]["parameters"],
                   **TOOLS["assess_task"]["parameters"]["properties"],
                   claims=TOOLS["compare_claims"]["parameters"]["properties"]["claims"])["parameters"]
 
