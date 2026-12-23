@@ -30,3 +30,17 @@ outcome은 같은 결론이면 agree, 충돌이면 conflict, 판정 근거 부�
 conflict와 unknown은 issues에도 남긴다. 양쪽에 같은 정보가 없어 업무 적용만 불확실하면
 application_gap으로 표시하고 application에도 확인할 항목을 적는다.
 """ + FORMAT
+
+# Each role can choose its own claim boundaries. Both use the same textual convention.
+SCOPE_FORMAT = """
+같은 결론이 여러 대상이나 장소에 적용되면 공통 업무의 목적어를 subject로, 행위 명사를 property로 쓴다.
+서로 바뀌는 대상이나 장소는 scope로 구별한다. value는 조건을 뺀 공통 결론 구절로, 목적어가 있으면
+목적어부터 문장 끝까지 원문 그대로 적는다. 조건이 있는 규칙의 scope에는 본문에서 인용한 조건만 적는다.
+모두 충족해야 하는 조건은 ' 그리고 ', 각각 충분한 조건은 ' 또는 '으로 잇는다. 띄어쓰기를 유지한다.
+분기마다 공통 전제를 반복한다. 예외는 각 해당 주장의 exception 근거에 남기고 scope에는 ' / 제외 ' 뒤에 적는다.
+각 대안의 명칭만 짧게 condition으로 인용한다. 한 주장에 여러 문장의 결론을 합치면 모든 문장의
+statement를 각각 연결한다. 문장 하나에 대안이 여럿이면 같은 statement를 재사용할 수 있다.
+단위를 나누면 조건의 뜻이 바뀌거나 해석이 모호한 경우에는 나누지 말고 issues에 이유를 적는다.
+"""
+EDITOR += SCOPE_FORMAT
+REVIEWER += SCOPE_FORMAT

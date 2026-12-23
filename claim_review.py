@@ -8,6 +8,7 @@ from yaml import YAMLError
 
 from agent import TEXT, check_args, schema
 from claim_match import compare_readings
+from condition_match import simple_exception
 from preservation import bind, fingerprint
 from taxonomy import check, valid
 
@@ -152,7 +153,11 @@ def missing_limits(packet, facts):
                 sections.add((s.split(".")[0], sources[s]["section"]))
                 for key, quote in ((pair["unit"], pair["quote"]), (s, pair["source_quote"])):
                     text = (body if key in body else sources)[key]["text"]
-                    if text.find(quote) == text.rfind(quote):
+                    # Keep the original quote. A short object covers the cue only
+                    # in a complete standalone exclusion with that exact scope.
+                    if role == "exception" and simple_exception(fact["scope"], text, quote):
+                        spans[role, key].append((0, len(text)))
+                    elif text.find(quote) == text.rfind(quote):
                         start = text.index(quote)
                         spans[role, key].append((start, start + len(quote)))
     for key, part in {**body, **sources}.items():
@@ -199,7 +204,7 @@ def literal_copy(kb, args, packet):
 async def analyze(kb, request, extract, verify=None, *, policy="paired", purpose="reference", impacts=()):
     """Compare blind readings. The host controls routing, validation and the final gate."""
     from review_policy import options, reasons
-    from review_prompts import EDITOR, REVIEWER, EXTRACT, VERIFY
+    from review_prompts import EDITOR, REVIEWER, EXTRACT, VERIFY, SCOPE_FORMAT
 
     options(policy, purpose, impacts)
     args, impacts = deepcopy(request), tuple(impacts)
@@ -232,7 +237,7 @@ async def analyze(kb, request, extract, verify=None, *, policy="paired", purpose
                 break
         prompt, spec = (EDITOR, EXTRACT) if role == "extract" else (REVIEWER, VERIFY)
         if policy == "paired":
-            prompt, spec = INSTRUCTIONS[role] + CONTRACT, READING
+            prompt, spec = INSTRUCTIONS[role] + CONTRACT + SCOPE_FORMAT, READING
         route["roles_run"].append(role)
         try:
             raw = deepcopy(await reader(prompt, deepcopy(packet), deepcopy(spec)))
@@ -254,7 +259,7 @@ async def analyze(kb, request, extract, verify=None, *, policy="paired", purpose
             problems.extend(missing_limits(packet, results[role]))
 
     if len(results) == 2:
-        conflicts, report["wording"] = compare_readings(results["extract"], results["verify"])
+        conflicts, report["wording"] = compare_readings(results["extract"], results["verify"], packet)
         problems.extend(conflicts)
         if not problems:
             problems.extend(missing_limits(packet, results["verify"]))

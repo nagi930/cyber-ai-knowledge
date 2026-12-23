@@ -3,6 +3,7 @@ from collections import defaultdict
 import re
 
 from preservation import fingerprint
+from condition_match import group_cases
 
 EVIDENCE = ("mode", "source_ids", "condition", "exception")
 CLOCK = re.compile(r"당일|즉시|이튿날|다음 날|[0-9]+\s*(?:분|시간|일|주|개월|년)\s*(?:안|이내|전|후)")
@@ -97,8 +98,8 @@ def equivalent(a, b):
             and same_statement(a, b) and same_value(a, b) and same_labels(a, b))
 
 
-def compare_readings(left, right):
-    """Match exact claims first. Ambiguous many-to-many alignments stay unresolved."""
+def compare_readings(left, right, material=None):
+    """Resolve complete cases first, then compare remaining claims one to one."""
     def index(facts):
         locations = defaultdict(list)
         for fact in facts:
@@ -106,8 +107,9 @@ def compare_readings(left, right):
             locations[anchor].append(fact)
         return locations
 
+    left, right, wording = group_cases(left, right, material)
     a, b = index(left), index(right)
-    conflicts, wording = [], []
+    conflicts = []
     for anchor in sorted(a.keys() | b.keys()):
         x, y = a[anchor], b[anchor]
         common = {fingerprint(c) for c in x} & {fingerprint(c) for c in y}

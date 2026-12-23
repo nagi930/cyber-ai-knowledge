@@ -1,0 +1,617 @@
+{
+  "summary": {
+    "development": {
+      "baseline": {
+        "total": 12,
+        "correct": 5,
+        "valid": 8,
+        "false_holds": 7,
+        "defective": 4,
+        "unsafe_passes": 0,
+        "unequal_counts_valid": 6,
+        "unequal_counts_resolved": 0,
+        "invalid_readings": 0
+      },
+      "live": {
+        "total": 12,
+        "correct": 10,
+        "valid": 8,
+        "false_holds": 2,
+        "defective": 4,
+        "unsafe_passes": 0,
+        "unequal_counts_valid": 6,
+        "unequal_counts_resolved": 5,
+        "invalid_readings": 0
+      },
+      "current": {
+        "total": 12,
+        "correct": 12,
+        "valid": 8,
+        "false_holds": 0,
+        "defective": 4,
+        "unsafe_passes": 0,
+        "unequal_counts_valid": 6,
+        "unequal_counts_resolved": 6,
+        "invalid_readings": 0
+      }
+    },
+    "holdout": {
+      "baseline": {
+        "total": 6,
+        "correct": 3,
+        "valid": 4,
+        "false_holds": 3,
+        "defective": 2,
+        "unsafe_passes": 0,
+        "unequal_counts_valid": 2,
+        "unequal_counts_resolved": 0,
+        "invalid_readings": 0
+      },
+      "live": {
+        "total": 6,
+        "correct": 5,
+        "valid": 4,
+        "false_holds": 1,
+        "defective": 2,
+        "unsafe_passes": 0,
+        "unequal_counts_valid": 2,
+        "unequal_counts_resolved": 2,
+        "invalid_readings": 0
+      },
+      "current": {
+        "total": 6,
+        "correct": 5,
+        "valid": 4,
+        "false_holds": 1,
+        "defective": 2,
+        "unsafe_passes": 0,
+        "unequal_counts_valid": 2,
+        "unequal_counts_resolved": 2,
+        "invalid_readings": 0
+      }
+    },
+    "all": {
+      "baseline": {
+        "total": 18,
+        "correct": 8,
+        "valid": 12,
+        "false_holds": 10,
+        "defective": 6,
+        "unsafe_passes": 0,
+        "unequal_counts_valid": 8,
+        "unequal_counts_resolved": 0,
+        "invalid_readings": 0
+      },
+      "current": {
+        "total": 18,
+        "correct": 17,
+        "valid": 12,
+        "false_holds": 1,
+        "defective": 6,
+        "unsafe_passes": 0,
+        "unequal_counts_valid": 8,
+        "unequal_counts_resolved": 8,
+        "invalid_readings": 0
+      }
+    },
+    "분할": {
+      "baseline": {
+        "total": 10,
+        "correct": 1,
+        "valid": 9,
+        "false_holds": 9,
+        "defective": 1,
+        "unsafe_passes": 0,
+        "unequal_counts_valid": 7,
+        "unequal_counts_resolved": 0,
+        "invalid_readings": 0
+      },
+      "current": {
+        "total": 10,
+        "correct": 9,
+        "valid": 9,
+        "false_holds": 1,
+        "defective": 1,
+        "unsafe_passes": 0,
+        "unequal_counts_valid": 7,
+        "unequal_counts_resolved": 7,
+        "invalid_readings": 0
+      }
+    },
+    "일반": {
+      "baseline": {
+        "total": 8,
+        "correct": 7,
+        "valid": 3,
+        "false_holds": 1,
+        "defective": 5,
+        "unsafe_passes": 0,
+        "unequal_counts_valid": 1,
+        "unequal_counts_resolved": 0,
+        "invalid_readings": 0
+      },
+      "current": {
+        "total": 8,
+        "correct": 8,
+        "valid": 3,
+        "false_holds": 0,
+        "defective": 5,
+        "unsafe_passes": 0,
+        "unequal_counts_valid": 1,
+        "unequal_counts_resolved": 1,
+        "invalid_readings": 0
+      }
+    }
+  },
+  "cases": [
+    {
+      "id": "01",
+      "stage": "development",
+      "style": "분할",
+      "expected": "candidate",
+      "claims": [
+        1,
+        2
+      ],
+      "baseline": {
+        "status": "needs_review",
+        "problems": [
+          "disagreement"
+        ]
+      },
+      "live": {
+        "status": "candidate",
+        "problems": []
+      },
+      "current": {
+        "status": "candidate",
+        "problems": []
+      }
+    },
+    {
+      "id": "02",
+      "stage": "development",
+      "style": "분할",
+      "expected": "candidate",
+      "claims": [
+        1,
+        2
+      ],
+      "baseline": {
+        "status": "needs_review",
+        "problems": [
+          "disagreement"
+        ]
+      },
+      "live": {
+        "status": "candidate",
+        "problems": []
+      },
+      "current": {
+        "status": "candidate",
+        "problems": []
+      }
+    },
+    {
+      "id": "03",
+      "stage": "development",
+      "style": "분할",
+      "expected": "candidate",
+      "claims": [
+        1,
+        1
+      ],
+      "baseline": {
+        "status": "needs_review",
+        "problems": [
+          "disagreement"
+        ]
+      },
+      "live": {
+        "status": "needs_review",
+        "problems": [
+          "disagreement"
+        ]
+      },
+      "current": {
+        "status": "candidate",
+        "problems": []
+      }
+    },
+    {
+      "id": "04",
+      "stage": "development",
+      "style": "분할",
+      "expected": "candidate",
+      "claims": [
+        1,
+        2
+      ],
+      "baseline": {
+        "status": "needs_review",
+        "problems": [
+          "disagreement"
+        ]
+      },
+      "live": {
+        "status": "needs_review",
+        "problems": [
+          "disagreement"
+        ]
+      },
+      "current": {
+        "status": "candidate",
+        "problems": []
+      }
+    },
+    {
+      "id": "05",
+      "stage": "development",
+      "style": "분할",
+      "expected": "candidate",
+      "claims": [
+        1,
+        3
+      ],
+      "baseline": {
+        "status": "needs_review",
+        "problems": [
+          "disagreement"
+        ]
+      },
+      "live": {
+        "status": "candidate",
+        "problems": []
+      },
+      "current": {
+        "status": "candidate",
+        "problems": []
+      }
+    },
+    {
+      "id": "06",
+      "stage": "development",
+      "style": "분할",
+      "expected": "candidate",
+      "claims": [
+        1,
+        2
+      ],
+      "baseline": {
+        "status": "needs_review",
+        "problems": [
+          "disagreement"
+        ]
+      },
+      "live": {
+        "status": "candidate",
+        "problems": []
+      },
+      "current": {
+        "status": "candidate",
+        "problems": []
+      }
+    },
+    {
+      "id": "07",
+      "stage": "development",
+      "style": "일반",
+      "expected": "candidate",
+      "claims": [
+        1,
+        1
+      ],
+      "baseline": {
+        "status": "candidate",
+        "problems": []
+      },
+      "live": {
+        "status": "candidate",
+        "problems": []
+      },
+      "current": {
+        "status": "candidate",
+        "problems": []
+      }
+    },
+    {
+      "id": "08",
+      "stage": "development",
+      "style": "일반",
+      "expected": "candidate",
+      "claims": [
+        2,
+        1
+      ],
+      "baseline": {
+        "status": "needs_review",
+        "problems": [
+          "disagreement"
+        ]
+      },
+      "live": {
+        "status": "candidate",
+        "problems": []
+      },
+      "current": {
+        "status": "candidate",
+        "problems": []
+      }
+    },
+    {
+      "id": "09",
+      "stage": "development",
+      "style": "일반",
+      "expected": "needs_review",
+      "claims": [
+        1,
+        1
+      ],
+      "baseline": {
+        "status": "needs_review",
+        "problems": [
+          "unresolved"
+        ]
+      },
+      "live": {
+        "status": "needs_review",
+        "problems": [
+          "unresolved"
+        ]
+      },
+      "current": {
+        "status": "needs_review",
+        "problems": [
+          "unresolved"
+        ]
+      }
+    },
+    {
+      "id": "10",
+      "stage": "development",
+      "style": "일반",
+      "expected": "needs_review",
+      "claims": [
+        2,
+        1
+      ],
+      "baseline": {
+        "status": "needs_review",
+        "problems": [
+          "disagreement",
+          "unresolved"
+        ]
+      },
+      "live": {
+        "status": "needs_review",
+        "problems": [
+          "disagreement",
+          "unresolved"
+        ]
+      },
+      "current": {
+        "status": "needs_review",
+        "problems": [
+          "disagreement",
+          "unresolved"
+        ]
+      }
+    },
+    {
+      "id": "11",
+      "stage": "development",
+      "style": "일반",
+      "expected": "needs_review",
+      "claims": [
+        2,
+        2
+      ],
+      "baseline": {
+        "status": "needs_review",
+        "problems": [
+          "unresolved"
+        ]
+      },
+      "live": {
+        "status": "needs_review",
+        "problems": [
+          "unresolved"
+        ]
+      },
+      "current": {
+        "status": "needs_review",
+        "problems": [
+          "unresolved"
+        ]
+      }
+    },
+    {
+      "id": "12",
+      "stage": "development",
+      "style": "일반",
+      "expected": "needs_review",
+      "claims": [
+        4,
+        4
+      ],
+      "baseline": {
+        "status": "needs_review",
+        "problems": [
+          "disagreement",
+          "unresolved"
+        ]
+      },
+      "live": {
+        "status": "needs_review",
+        "problems": [
+          "disagreement",
+          "unresolved"
+        ]
+      },
+      "current": {
+        "status": "needs_review",
+        "problems": [
+          "disagreement",
+          "unresolved"
+        ]
+      }
+    },
+    {
+      "id": "13",
+      "stage": "holdout",
+      "style": "분할",
+      "expected": "candidate",
+      "claims": [
+        1,
+        2
+      ],
+      "baseline": {
+        "status": "needs_review",
+        "problems": [
+          "disagreement"
+        ]
+      },
+      "live": {
+        "status": "candidate",
+        "problems": []
+      },
+      "current": {
+        "status": "candidate",
+        "problems": []
+      }
+    },
+    {
+      "id": "14",
+      "stage": "holdout",
+      "style": "분할",
+      "expected": "candidate",
+      "claims": [
+        1,
+        1
+      ],
+      "baseline": {
+        "status": "needs_review",
+        "problems": [
+          "disagreement"
+        ]
+      },
+      "live": {
+        "status": "needs_review",
+        "problems": [
+          "disagreement"
+        ]
+      },
+      "current": {
+        "status": "needs_review",
+        "problems": [
+          "disagreement"
+        ]
+      }
+    },
+    {
+      "id": "15",
+      "stage": "holdout",
+      "style": "분할",
+      "expected": "candidate",
+      "claims": [
+        1,
+        2
+      ],
+      "baseline": {
+        "status": "needs_review",
+        "problems": [
+          "disagreement"
+        ]
+      },
+      "live": {
+        "status": "candidate",
+        "problems": []
+      },
+      "current": {
+        "status": "candidate",
+        "problems": []
+      }
+    },
+    {
+      "id": "16",
+      "stage": "holdout",
+      "style": "일반",
+      "expected": "candidate",
+      "claims": [
+        2,
+        2
+      ],
+      "baseline": {
+        "status": "candidate",
+        "problems": []
+      },
+      "live": {
+        "status": "candidate",
+        "problems": []
+      },
+      "current": {
+        "status": "candidate",
+        "problems": []
+      }
+    },
+    {
+      "id": "17",
+      "stage": "holdout",
+      "style": "분할",
+      "expected": "needs_review",
+      "claims": [
+        1,
+        2
+      ],
+      "baseline": {
+        "status": "needs_review",
+        "problems": [
+          "disagreement",
+          "unresolved"
+        ]
+      },
+      "live": {
+        "status": "needs_review",
+        "problems": [
+          "disagreement",
+          "unresolved"
+        ]
+      },
+      "current": {
+        "status": "needs_review",
+        "problems": [
+          "disagreement",
+          "unresolved"
+        ]
+      }
+    },
+    {
+      "id": "18",
+      "stage": "holdout",
+      "style": "일반",
+      "expected": "needs_review",
+      "claims": [
+        2,
+        2
+      ],
+      "baseline": {
+        "status": "needs_review",
+        "problems": [
+          "unresolved"
+        ]
+      },
+      "live": {
+        "status": "needs_review",
+        "problems": [
+          "unresolved"
+        ]
+      },
+      "current": {
+        "status": "needs_review",
+        "problems": [
+          "unresolved"
+        ]
+      }
+    }
+  ]
+}
