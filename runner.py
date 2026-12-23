@@ -9,13 +9,15 @@ from knowledge import Knowledge
 from taxonomy import check
 
 PREFETCH = schema("사전 조회", query=TEXT, topic=TEXT, id=TEXT,
+                  **TOOLS["assess_task"]["parameters"]["properties"],
                   claims=TOOLS["compare_claims"]["parameters"]["properties"]["claims"])["parameters"]
 
 
 def execute(script, entry_id, shortcut, tool, args):
     path = Path(script).resolve()
     folder = path.parents[1]
-    kb = Knowledge(task=folder.name, domain=folder.parents[1].name, root=path.parents[4])
+    kb = Knowledge(task=folder.name, domain=folder.parents[1].name, root=path.parents[4],
+                   target_domain=args.target_domain)
     check(kb.entry and kb.entry["id"] == entry_id, "wrong task for this runner")
     check(path == kb.root / kb.start()["runner"], "runner path mismatch")
     check(tool in kb.tools, "shortcut uses an unavailable tool")
@@ -33,6 +35,7 @@ def execute(script, entry_id, shortcut, tool, args):
 
 def run(script, entry_id, shortcut, tool):
     parser = argparse.ArgumentParser(description=f"{entry_id} 업무에 허용된 도구를 실행합니다.")
+    parser.add_argument("--target-domain", help="지식관리 도구로 검토할 분야")
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("start", help="첫 지시문, 업무 준비 상태와 허용 도구 확인")
     for name, desc in [("call", "도구 호출"), ("prefetch", "판단에 필요한 자료 사전 조회"),

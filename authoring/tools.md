@@ -2,7 +2,7 @@
 id: GUIDE-TOOLS
 type: guide
 status: reviewed
-version: 0.13.0
+version: 0.14.0
 updated: '2026-12-23'
 ---
 
@@ -27,10 +27,10 @@ python3 "$base/knowledge-registration/scripts/run.py" start
 python3 "$base/knowledge-registration/scripts/run.py" compare '{"claims":[{"subject":"지식 문서","property":"연결 키","scope":"저장소 전체","value":"id"}]}'
 python3 "$base/knowledge-revision/scripts/run.py" impact '{"id":"KM-ID"}'
 python3 "$base/knowledge-review/scripts/run.py" trace '{"id":"KM-MATCH"}'
-python3 "$base/task-design/scripts/run.py" assess '{"decisions":["match-claim","allow-renewal"]}'
+python3 "$base/task-design/scripts/run.py" assess '{"decisions":["match-claim","confirm-archive"]}'
 ```
 
-등록 예시는 `KM-ID`에 있는 주장과 일치한다. 설계 예시에서는 `match-claim`을 `KM-MATCH`로 연결하고 가상의 `allow-renewal`은 `missing_decisions`에 남긴다. 근거가 없는 연장 조건을 정하지 않는다.
+등록 예시는 `KM-ID`에 있는 주장과 일치한다. 설계 예시에서는 `match-claim`을 `KM-MATCH`로 연결하고 가상의 `confirm-archive`은 `missing_decisions`에 남긴다. 근거가 없는 보관 기준을 정하지 않는다.
 
 모든 업무가 `start`, `call 도구명`, `prefetch`를 지원한다. JSON을 인수로 전달하거나 `-`를 써서 표준 입력으로 보낸다. 호스트는 시작 시 `readiness.ready`를 확인한다. 사전 조회에서는 호출 가능한 도구가 비어 있고 근거가 부족하면 `needs_review`가 반환된다. 검토 업무에서 `preview_change`를 요청하면 실패한다. `draft_criterion`은 업무 설계에서만 제공한다.
 
@@ -43,6 +43,37 @@ echo '{"id":"KM-ID","query":"검토이력"}' | python3 "$review" prefetch -
 ```
 
 처음 두 검색은 같은 ID와 현재 경로를 보여 준다. `scope`를 생략하면 지식과 공통 자료에서 찾는다. `sources`는 출처만 검색한다. 원자료의 본문은 `read_source`로 읽는다. 과거 주제명 `records`나 `governance`도 이전 경로가 있는 문서를 찾는 데 쓸 수 있다. 새 업무에서는 현재 `topic`을 사용한다.
+
+## 다른 분야의 지식 검토
+
+지식관리 절차를 그대로 쓰면서 검토할 분야만 선택할 수 있다. 저장소에 원본을 등록하고 색인을 만든 분야에서 사용한다. L1만 있고 해당 분야의 L3나 L4가 없어도 원본을 검토할 수 있다. 공통 절차를 다른 폴더에 복사할 필요가 없다.
+
+- 호스트가 업무를 시작할 때 `--target-domain`에 대상 폴더명을 지정한다. 업무 스크립트에서는 `start`, `call`, `prefetch` 앞에 쓴다. 생략하면 지식관리 분야 자체를 다룬다.
+- `start`의 `task_domain`은 지침이 속한 분야, `target_domain`은 검토할 분야다. `prefetch` 결과의 `route`는 지식관리 근거이고 `target`은 요청한 대상 ID의 근거다.
+- 검색, 주장 비교, 변경 영향과 초안 검사는 선택한 분야에 한정한다. ID로 읽거나 근거를 추적할 때는 공통 관리 지침과 그 근거도 읽을 수 있다. 도구 호출 중에 대상 분야를 바꿀 수 없다.
+- `assess_task`에 인수를 주지 않으면 관리 업무 자체의 준비 상태를 확인한다. `decisions`나 `basis`를 전달하면 대상 분야에서만 찾는다. 같은 키가 지식관리 분야에 있어도 대상 분야의 누락된 판단을 대신하지 않는다.
+- `prefetch`에도 `decisions`나 `basis`를 전달할 수 있다. `readiness`는 관리 업무의 준비 상태이고 `assessment`는 제안한 업무를 대상 분야의 근거로 시작할 수 있는지 보여 준다. `context_found`는 자료를 조회했다는 뜻이다. 새 업무의 기준이 모두 갖춰졌다는 보장은 없다.
+
+아래 코드는 현재 색인에 등록된 분야를 차례로 선택한다. 실제 운영에서는 호스트가 요청받은 분야 하나를 지정한다.
+
+```python
+import json
+from knowledge import Knowledge, ROOT
+
+catalog = json.loads((ROOT / "catalog.json").read_text(encoding="utf-8"))
+for name in sorted({r["domain"] for r in catalog["nodes"].values()}):
+    review = Knowledge("review", target_domain=name)
+    print(review.start()["target_domain"])
+    print(review.call("search_knowledge", {"level": "L1"})["results"])
+```
+
+`Knowledge(task=..., domain=...)`은 해당 분야가 직접 정의한 업무를 연다. `Knowledge("review", target_domain=...)`은 지식관리의 검토 업무로 그 분야의 원본을 읽는다. 등록되지 않은 분야는 오류로 알려 준다.
+
+아래 명령은 지식관리 자체를 대상으로 설계 준비와 제안된 판단의 준비 여부를 따로 확인한다. 현재 등록된 `match-claim`과 아직 등록하지 않은 `confirm-archive`가 구분되어야 한다.
+
+```bash
+python3 knowledge-management/L4/task-design/scripts/run.py --target-domain knowledge-management prefetch '{"decisions":["match-claim","confirm-archive"]}'
+```
 
 ## 에이전트 직접 조회
 
@@ -68,7 +99,7 @@ route = kb.call("trace_basis", {"id": "KM-REGISTER"})
 | `impact` | 바뀐 원본을 사용하는 문서 찾기 | `direct`와 `indirect`는 검토 후보다. 실제로 달라지는 조건은 원문에서 찾는다. |
 | `compare_claims` | 구조화된 주장의 중복과 상충 후보 확인 | 표기가 다른 단위, 기간 중첩과 자연어 의미는 다시 읽어야 한다. |
 | `assess_task` | 결정과 근거의 준비 여부 확인 | 특정 입력의 결론을 내릴 수 있다는 보장은 없다. |
-| `draft_criterion` | 설계 업무에서 기존 결정 키를 확인하고 근거 기반 L3 초안을 구성 | 입력 문장은 모델이나 편집자가 제공한다. 정책을 생성하거나 승인하지 않는다. |
+| `draft_criterion` | 설계 업무에서 기존 결정 키를 확인하고 근거 기반 L3 초안을 구성 | `exception`에는 결론이 바뀌는 전제를, `result`에는 남길 결과를 적는다. 정책을 생성하거나 승인하지 않는다. |
 | `preview_change` | 초안을 실제로 저장하기 전에 파일 차이와 영향을 확인 | `L1`~`L3`와 `shared`만 대상이다. 독립 검토 업무에는 이 도구가 없다. |
 
 [전체 인수 명세](../tools.json)를 참고한다. `tools.json`은 등록 가능한 도구의 목록이다. 실제 허용 범위는 각 L4가 정한다.
@@ -97,7 +128,7 @@ kb = Knowledge("revise")
 row = kb.read("KM-ID")
 before = (ROOT / row["path"]).read_text(encoding="utf-8")
 draft = before.replace("status: reviewed", "status: draft")
-draft = draft.replace("version: " + row["version"], "version: 0.13.1")
+draft = draft.replace("version: " + row["version"], "version: 0.14.1")
 draft = draft.replace("경로는 지금 파일이 있는 위치다.", "경로는 현재 파일의 위치이며 이동하면 바뀐다.")
 change = {"path": row["path"], "markdown": draft, "expected_version": row["version"]}
 print(kb.call("preview_change", {"reason": "위치와 ID 구분", "changes": [change]})["diff"])

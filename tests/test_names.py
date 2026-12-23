@@ -78,7 +78,7 @@ class Names(unittest.TestCase):
     def test_preview_preserves_previous_names(self):
         row = self.kb.read("KM-ID")
         draft = (ROOT / row["path"]).read_text().replace("status: reviewed", "status: draft")
-        draft = draft.replace(row["version"], "0.13.1").replace("문서-id와-파일-경로.md", "이력변조.md")
+        draft = draft.replace(row["version"], "0.14.1").replace("문서-id와-파일-경로.md", "이력변조.md")
         edit = dict(path=row["path"], markdown=draft, expected_version=row["version"])
         with self.assertRaisesRegex(ValueError, "path history"):
             self.kb.call("preview_change", {"changes": [edit], "reason": "경로 이력 변경 거부"})
@@ -87,7 +87,7 @@ class Names(unittest.TestCase):
         row = self.kb.read("KM-ID")
         file = ROOT / row["path"]
         before = file.read_text()
-        draft = before.replace("status: reviewed", "status: draft").replace(row["version"], "0.13.1")
+        draft = before.replace("status: reviewed", "status: draft").replace(row["version"], "0.14.1")
         edit = dict(path=row["path"], markdown=draft + "\n[잘못된 연결](missing.md)\n",
                     expected_version=row["version"])
         with self.assertRaisesRegex(ValueError, "broken link"):

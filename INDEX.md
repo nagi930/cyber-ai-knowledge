@@ -2,7 +2,7 @@
 id: INDEX-ALL
 type: guide
 status: reviewed
-version: 0.13.0
+version: 0.14.0
 updated: '2026-12-23'
 ---
 
@@ -36,8 +36,8 @@ updated: '2026-12-23'
 | 문서 | 도메인 | ID | 상태 |
 | --- | --- | --- | --- |
 | [기존 주장과 새 자료가 겹치는 범위를 판단하는 기준](knowledge-management/L3/duplication/지식%20중복%20판단%20기준.md) | knowledge-management | `KM-MATCH` | 검토 완료 |
-| [두 자료가 다른 값을 제시할 때 적용할 출처를 고르는 기준](knowledge-management/L3/evidence/출처가%20상충할%20때의%20판단%20기준.md) | knowledge-management | `KM-SOURCE` | 검토 완료 |
-| [한 문서를 보완할 때와 여러 문서로 나눌 때의 판단 기준](knowledge-management/L3/lifecycle/지식%20보완과%20구조%20변경%20기준.md) | knowledge-management | `KM-SHAPE` | 검토 완료 |
+| [두 출처의 결론이 다를 때 충돌 여부와 적용 범위를 판단하는 기준](knowledge-management/L3/evidence/출처가%20상충할%20때의%20판단%20기준.md) | knowledge-management | `KM-SOURCE` | 검토 완료 |
+| [기존 지식의 보완, 분리와 통합을 결정하는 기준](knowledge-management/L3/lifecycle/지식%20보완과%20구조%20변경%20기준.md) | knowledge-management | `KM-SHAPE` | 검토 완료 |
 | [지식 변경안을 채택하거나 보류하는 기준](knowledge-management/L3/quality/지식%20변경안의%20채택과%20보류%20기준.md) | knowledge-management | `KM-ACCEPT` | 검토 완료 |
 | [근거가 달라졌을 때 다시 검토할 문서를 고르는 기준](knowledge-management/L3/relationships/변경에%20따른%20재검토%20대상%20선정%20기준.md) | knowledge-management | `KM-RECHECK` | 검토 완료 |
 | [새 업무에 기존 판단 기준을 그대로 쓸 수 있는 조건](knowledge-management/L3/task-design/판단%20기준의%20재사용과%20신설%20조건.md) | knowledge-management | `KM-FIT` | 검토 완료 |

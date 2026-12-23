@@ -15,10 +15,19 @@ TASKS = {"register": "knowledge-registration", "revise": "knowledge-revision",
 
 
 class Knowledge:
-    def __init__(self, task="register", domain=DEFAULT, root=ROOT, catalog=None):
+    def __init__(self, task="register", domain=DEFAULT, root=ROOT, catalog=None, *, target_domain=None):
         self.root = Path(root)
         data = catalog if catalog is not None else json.loads((self.root / "catalog.json").read_text("utf-8"))
         validate(data["nodes"], data["sources"], data["types"], TOOLS)
+        # The host selects the working domain once. Tool arguments cannot change it.
+        self.manager = None
+        if target_domain is not None:
+            check(domain == DEFAULT and slug(target_domain), "select a knowledge-management task")
+            if target_domain != DEFAULT:
+                self.manager = Knowledge(task, DEFAULT, self.root, data)
+                check(self.manager.entry, "no reviewed management task")
+                domain = target_domain
+        self.reserved_ids = set(data["nodes"]) | set(data["sources"]) | {r["id"] for r in data["types"].values()}
         self.domain = domain
         self.nodes = {k: r for k, r in data["nodes"].items() if r["domain"] == domain}
         self.sources = {k: s for k, s in data["sources"].items() if s["domain"] == domain}
@@ -27,6 +36,8 @@ class Knowledge:
         self.tasks = unique_map(self.nodes, "task")
         self.task = TASKS.get(task, task) if domain == DEFAULT else task
         self.entry = self.nodes.get(self.tasks.get((domain, self.task)))
+        if self.manager:
+            self.task, self.entry = self.manager.task, self.manager.entry
         self.tools = self.entry["tools"] if self.entry else [t for t in TOOLS if t not in ("preview_change", "draft_criterion")]
         self.version = data["version"]
 
@@ -35,8 +46,13 @@ class Knowledge:
         state = self.assess_task()
         tools = [{"name": name, **TOOLS[name]} for name in self.tools] if state["ready"] else []
         runner = str(PurePosixPath(self.entry["path"]).parent / self.entry["runner"])
-        return deepcopy({"runner": runner, "task": self.task, "id": self.entry["id"], "version": self.version,
-                         "system": self.entry["title"] + "\n\n" + self.entry["content"] if state["ready"] else "",
+        prompt = self.entry["title"] + "\n\n" + self.entry["content"]
+        if self.manager:
+            prompt += (f"\n\n이번 작업의 대상 분야는 `{self.domain}`이다. 지식관리 기준은 편집 방법을 정한다. "
+                       "분야별 주장과 결정은 대상 분야의 근거로만 판단한다. 근거가 없으면 보류한다.")
+        return deepcopy({"task_domain": self.entry["domain"], "target_domain": self.domain,
+                         "runner": runner, "task": self.task, "id": self.entry["id"], "version": self.version,
+                         "system": prompt if state["ready"] else "",
                          "readiness": state, "tools": tools})
 
     def read(self, id):
@@ -94,6 +110,8 @@ class Knowledge:
 
     def assess_task(self, decisions=None, basis=None):
         current = decisions is None and basis is None
+        if current and self.manager:
+            return self.manager.assess_task()
         check(not current or self.entry, "supply proposed decisions or basis")
         if current:
             decisions, basis = self.entry["decisions"], [self.entry["id"]]
@@ -147,8 +165,13 @@ class Knowledge:
     def call(self, name, arguments):
         check(name in self.tools, "unavailable tool " + name)
         check_args(TOOLS[name]["parameters"], arguments)
-        if name in ("preview_change", "draft_criterion"):
-            check(self.entry and self.assess_task()["ready"], "task not ready")
+        if self.entry:
+            check(self.assess_task()["ready"], "task not ready")
+        if self.manager and name in ("trace_basis", "read_knowledge", "read_source"):
+            # Common guidance stays readable alongside the target, never as its policy.
+            key = arguments["id"]
+            if key in self.manager.nodes or key in self.manager.sources:
+                return self.manager.call(name, arguments)
         if name == "draft_criterion":
             return draft_criterion(self, **arguments)
         if name == "preview_change":
@@ -160,17 +183,21 @@ class Knowledge:
                    "impact": self.impact, "assess_task": self.assess_task}[name]
         return handler(**arguments)
 
-    def prefetch(self, query=None, topic=None, id=None, claims=None):
+    def prefetch(self, query=None, topic=None, id=None, claims=None, decisions=None, basis=None):
         packet = {**self.start(), "tools": []}
         if not packet["readiness"]["ready"]:
             return {**packet, "retrieval": "needs_review"}
         packet["route"] = self.call("trace_basis", {"id": self.entry["id"]})
         if id:
+            check(id in self.nodes, "unknown target knowledge ID " + id)
             packet["target"] = self.call("trace_basis", {"id": id})
             packet["impact"] = self.call("impact", {"id": id})
         if query or topic:
             args = {k: v for k, v in {"query": query, "topic": topic}.items() if v}
             packet["candidates"] = self.call("search_knowledge", args)["results"]
+        checks = {k: v for k, v in {"decisions": decisions, "basis": basis}.items() if v is not None}
+        if checks:
+            packet["assessment"] = self.call("assess_task", checks)
         if claims is not None:
             packet["comparison"] = self.call("compare_claims", {"claims": claims})
         return {**packet, "retrieval": "context_found"}
@@ -182,8 +209,11 @@ def main():
     p.add_argument("args", nargs="*")
     p.add_argument("--task", default="register")
     p.add_argument("--domain", default=DEFAULT)
+    p.add_argument("--target-domain", help="지식관리 도구로 검토할 분야")
     args = p.parse_args()
-    kb = Knowledge(args.task, args.domain)
+    if args.target_domain is not None and args.command == "check":
+        p.error("use check --domain to check a domain's own tasks")
+    kb = Knowledge(args.task, args.domain, target_domain=args.target_domain)
     if args.command == "check":
         statuses = {task: Knowledge(task, kb.domain).assess_task() for _, task in kb.tasks}
         print(json.dumps({"items": len(kb.nodes), "tasks": statuses}, ensure_ascii=False, indent=2))

@@ -142,13 +142,13 @@ CLAIM = {**schema("확인할 주장", ("subject", "property", "scope", "value"),
                   property=TEXT, scope=TEXT, value=TEXT, source_ids=LIST)["parameters"]}
 EDIT = schema("변경안", ("path", "markdown"), path=TEXT, markdown=TEXT, expected_version=TEXT)["parameters"]
 TOOLS = {
-    "search_knowledge": schema("ID, 제목, 별칭, 현재와 이전 파일명 및 경로를 찾는다. 원자료는 scope에 sources를 지정한다.",
+    "search_knowledge": schema("대상 분야에서 ID, 제목, 별칭, 현재와 이전 파일명 및 경로를 찾는다. 원자료는 scope에 sources를 지정한다.",
                                query=TEXT, topic=TEXT, level=TEXT, kind=TEXT, tag=TEXT, scope=TEXT),
     "read_knowledge": schema("문서의 원문, 조건과 상태를 읽는다.", ("id",), id=TEXT),
     "read_source": schema("원출처의 위치와 기록된 근거를 읽는다.", ("id",), id=TEXT),
     "trace_basis": schema("판단에 쓰는 지식과 별도 참고 자료를 따라간다.", ("id",), id=TEXT),
     "impact": schema("원본 또는 출처를 직접 및 간접 인용한 ID를 조회한다.", ("id",), id=TEXT),
-    "assess_task": schema("현재 업무 또는 새 결정 목록에서 부족한 근거를 찾는다.",
+    "assess_task": schema("인수가 없으면 현재 업무의 준비 상태를 확인한다. 입력한 결정과 근거는 대상 분야에서만 찾는다.",
                           decisions=LIST, basis=LIST),
     "compare_claims": schema("대상과 조건을 기준으로 기존 주장과 비교한다.", ("claims",),
                              claims={"type": "array", "minItems": 1, "maxItems": 25, "items": CLAIM}),
@@ -175,7 +175,7 @@ def check_args(spec, value):
         check(isinstance(value, str) and value.strip(), "empty string")
 
 
-def draft_criterion(kb, decision, title, id, topic, basis, inputs, rule, exception, hold):
+def draft_criterion(kb, decision, title, id, topic, basis, inputs, rule, exception, hold, result=None):
     """Materialize a proposed decision supplied by the host. Never invent a missing policy."""
     import yaml
     from datetime import date
@@ -184,7 +184,7 @@ def draft_criterion(kb, decision, title, id, topic, basis, inputs, rule, excepti
     existing = [r["id"] for r in kb.nodes.values() if r.get("decision") == decision]
     if existing:
         return {"action": "inspect_existing", "ids": sorted(existing), "written": False}
-    check(id not in kb.nodes and id not in kb.sources and re.fullmatch("[A-Z][A-Z0-9_-]{1,63}", id),
+    check(id not in kb.reserved_ids and re.fullmatch("[A-Z][A-Z0-9_-]{1,63}", id),
           "choose a new ID")
     check(all(valid(v, "string") for v in (title, rule, exception, hold)), "one paragraph per section")
     state = kb.assess_task(basis=basis)
@@ -196,6 +196,9 @@ def draft_criterion(kb, decision, title, id, topic, basis, inputs, rule, excepti
     header = yaml.safe_dump(meta, allow_unicode=True, sort_keys=False)
     md = (f"---\n{header}---\n\n# {title}\n\n## 판단 기준\n\n{rule}\n\n"
           f"## 반례\n\n{exception}\n\n## 보류와 재검토\n\n{hold}\n")
+    if result is not None:
+        check(valid(result, "string"), "one paragraph for result")
+        md += f"\n## 판단 결과\n\n{result}\n"
     return {"action": "review_draft", "markdown": md, "written": False,
             "candidates": kb.search(query=title, level="L3")["results"],
             "note": "기존 기준과 의미를 비교하고 출처를 대조한 뒤 검토한다. 정책을 정하는 데 쓰지 않는다."}
@@ -205,4 +208,6 @@ TOOLS["draft_criterion"] = schema(
     "기존 결정 키를 먼저 대조하고, 에이전트가 제시한 조건으로 근거 기반 L3 초안을 만든다.",
     ("decision", "title", "id", "topic", "basis", "inputs", "rule", "exception", "hold"),
     decision=TEXT, title=TEXT, id=TEXT, topic=TEXT, basis={**LIST, "minItems": 1},
-    inputs={**LIST, "minItems": 1}, rule=TEXT, exception=TEXT, hold=TEXT)
+    inputs={**LIST, "minItems": 1}, rule=TEXT,
+    exception={**TEXT, "description": "어떤 전제가 달라지면 원래 결론을 적용할 수 없는지 설명한다."},
+    hold=TEXT, result={**TEXT, "description": "판단 후 남길 결론, 근거와 미확인 범위"})

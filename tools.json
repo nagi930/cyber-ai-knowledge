@@ -1,7 +1,7 @@
 [
   {
     "name": "search_knowledge",
-    "description": "ID, 제목, 별칭, 현재와 이전 파일명 및 경로를 찾는다. 원자료는 scope에 sources를 지정한다.",
+    "description": "대상 분야에서 ID, 제목, 별칭, 현재와 이전 파일명 및 경로를 찾는다. 원자료는 scope에 sources를 지정한다.",
     "parameters": {
       "type": "object",
       "properties": {
@@ -104,7 +104,7 @@
   },
   {
     "name": "assess_task",
-    "description": "현재 업무 또는 새 결정 목록에서 부족한 근거를 찾는다.",
+    "description": "인수가 없으면 현재 업무의 준비 상태를 확인한다. 입력한 결정과 근거는 대상 분야에서만 찾는다.",
     "parameters": {
       "type": "object",
       "properties": {
@@ -274,11 +274,17 @@
         },
         "exception": {
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "description": "어떤 전제가 달라지면 원래 결론을 적용할 수 없는지 설명한다."
         },
         "hold": {
           "type": "string",
           "minLength": 1
+        },
+        "result": {
+          "type": "string",
+          "minLength": 1,
+          "description": "판단 후 남길 결론, 근거와 미확인 범위"
         }
       },
       "required": [

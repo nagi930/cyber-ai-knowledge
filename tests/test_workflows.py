@@ -107,7 +107,7 @@ class Workflows(unittest.TestCase):
         r = self.kb.read("KM-ID")
         path = ROOT / r["path"]
         before = path.read_text()
-        draft = before.replace("status: reviewed", "status: draft").replace(r["version"], "0.13.1")
+        draft = before.replace("status: reviewed", "status: draft").replace(r["version"], "0.14.1")
         draft += "\n이름이 바뀌어도 인용한 ID가 같으면 같은 원본을 찾는다.\n"
         item = dict(path=r["path"], markdown=draft, expected_version=r["version"])
         args = dict(changes=[item], reason="인용 설명 보완")

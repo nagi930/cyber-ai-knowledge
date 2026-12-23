@@ -142,6 +142,8 @@ def validate(nodes, sources, types, tools):
         for field in ("aliases", "tags", "source_ids", "basis", "replaced_by", *AUX):
             check(strings(r.get(field, [])), "bad list " + key + " " + field)
         check(set(r.get("source_ids", [])) <= sources.keys(), "missing source " + key)
+        check(all(sources[k]["domain"] == domain for k in r.get("source_ids", [])),
+              "source outside domain " + key)
         check((r["status"] == "retired") == bool(r.get("replaced_by")), "replacement " + key)
         for k in r.get("replaced_by", []):
             check(k in nodes and nodes[k]["domain"] == domain and k != key, "bad replacement " + key)
