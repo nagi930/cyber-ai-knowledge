@@ -4,6 +4,7 @@ import re
 
 from preservation import fingerprint
 from condition_match import group_cases
+from compound_review import active, compare_compound
 
 EVIDENCE = ("mode", "source_ids", "condition", "exception")
 CLOCK = re.compile(r"당일|즉시|이튿날|다음 날|[0-9]+\s*(?:분|시간|일|주|개월|년)\s*(?:안|이내|전|후)")
@@ -107,6 +108,9 @@ def compare_readings(left, right, material=None):
             locations[anchor].append(fact)
         return locations
 
+    # Check source logic even when both readings are byte-for-byte identical.
+    if active(material, left + right):
+        return compare_compound(left, right, material)
     left, right, wording = group_cases(left, right, material)
     a, b = index(left), index(right)
     conflicts = []

@@ -2,6 +2,7 @@
 import re
 
 from taxonomy import check
+from compound_review import active
 
 IMPACTS = frozenset({"scope", "rights", "deadline", "calculation", "automation",
                      "rule_change", "many_users", "hard_to_reverse", "unknown"})
@@ -24,6 +25,8 @@ def options(policy, purpose, impacts):
 
 def reasons(kb, packet, facts, purpose, impacts):
     flags = set(impacts)
+    if active(packet, facts):
+        flags.add('scope')
     if purpose == "operation":
         flags.add("operational_use")
     if len(packet["sources"]) > 1:
