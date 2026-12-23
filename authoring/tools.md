@@ -2,7 +2,7 @@
 id: GUIDE-TOOLS
 type: guide
 status: reviewed
-version: 0.14.0
+version: 0.15.0
 updated: '2026-12-23'
 ---
 
@@ -24,7 +24,7 @@ updated: '2026-12-23'
 ```bash
 base=knowledge-management/L4
 python3 "$base/knowledge-registration/scripts/run.py" start
-python3 "$base/knowledge-registration/scripts/run.py" compare '{"claims":[{"subject":"지식 문서","property":"연결 키","scope":"저장소 전체","value":"id"}]}'
+python3 "$base/knowledge-registration/scripts/run.py" compare '{"claims":[{"subject":"지식 문서","property":"연결 키","scope":"저장소 전체","value":"id","source_ids":["SRC-RECORD"]}]}'
 python3 "$base/knowledge-revision/scripts/run.py" impact '{"id":"KM-ID"}'
 python3 "$base/knowledge-review/scripts/run.py" trace '{"id":"KM-MATCH"}'
 python3 "$base/task-design/scripts/run.py" assess '{"decisions":["match-claim","confirm-archive"]}'
@@ -52,7 +52,7 @@ echo '{"id":"KM-ID","query":"검토이력"}' | python3 "$review" prefetch -
 - `start`의 `task_domain`은 지침이 속한 분야, `target_domain`은 검토할 분야다. `prefetch` 결과의 `route`는 지식관리 근거이고 `target`은 요청한 대상 ID의 근거다.
 - 검색, 주장 비교, 변경 영향과 초안 검사는 선택한 분야에 한정한다. ID로 읽거나 근거를 추적할 때는 공통 관리 지침과 그 근거도 읽을 수 있다. 도구 호출 중에 대상 분야를 바꿀 수 없다.
 - `assess_task`에 인수를 주지 않으면 관리 업무 자체의 준비 상태를 확인한다. `decisions`나 `basis`를 전달하면 대상 분야에서만 찾는다. 같은 키가 지식관리 분야에 있어도 대상 분야의 누락된 판단을 대신하지 않는다.
-- `prefetch`에도 `decisions`나 `basis`를 전달할 수 있다. `readiness`는 관리 업무의 준비 상태이고 `assessment`는 제안한 업무를 대상 분야의 근거로 시작할 수 있는지 보여 준다. `context_found`는 자료를 조회했다는 뜻이다. 새 업무의 기준이 모두 갖춰졌다는 보장은 없다.
+- `prefetch`에도 `decisions`나 `basis`를 전달할 수 있다. `readiness`는 관리 업무의 준비 상태이고 `assessment`는 제안한 업무를 대상 분야의 근거로 연결할 수 있는지 보여 준다. `context_found`는 자료를 조회했다는 뜻이다. 새 업무의 기준이 모두 갖춰졌다는 보장은 없다.
 
 아래 코드는 현재 색인에 등록된 분야를 차례로 선택한다. 실제 운영에서는 호스트가 요청받은 분야 하나를 지정한다.
 
@@ -117,6 +117,19 @@ assert packet["route"] == kb.call("trace_basis", {"id": "KM-REVISE"})
 
 `packet`에는 첫 지침, 업무의 기준과 근거가 들어간다. `id`를 지정하면 대상 원본과 영향 목록을, `query`를 지정하면 검색 후보를, `claims`를 넣으면 비교 결과를 추가한다. `context_found`는 업무 경로를 준비했다는 뜻이다. `needs_review`이면 미확인 결정과 근거를 보고하고 자동 시작을 멈춘다.
 
+## 조회 결과에서 다음 행동 고르기
+
+- 필터 없이 `query`만 주면 기존 `results`와 별도로 `source_hits`를 돌려준다. 원문에서만 표현을 찾았다면 `cited_by`로 인용한 문서를 확인한다. 두 목록이 비면 `next`를 참고한다. 직접 검색과 사전 조회의 후보는 같은 검색기를 쓴다.
+- `compare_claims`에서 값의 표기 차이는 이전 `conflict` 대신 `check_value`로 표시한다. `differences`와 원문을 함께 본다. 검토한 주장과 출처가 정한 범위에서만 `alias_evidence`가 붙는다. 출처가 빠지거나 달라지면 `check_source`로 돌아간다.
+- `missing_decisions`는 검토된 연결이 없는 결정이다. `unbound_candidates`의 초안과 대체 이력을 확인한다. `absent_decisions`는 같은 키로 등록된 후보조차 없다. `ready`가 참이어도 `execution_authority`와 `case_inputs`는 따로 확인한다.
+- 사전 조회에서 `id`는 근거를 읽을 문서, `impact_id`는 영향을 추적할 시작점이다. `impact`와 `related_impact`의 `id`를 확인한다. `source_ids`를 주면 대상 분야의 원자료와 찾지 못한 ID가 `requested_sources`와 `missing_sources`로 나뉜다.
+
+```bash
+python3 knowledge.py --task revise prefetch '{"id":"KM-OVERLAP","impact_id":"KM-CLAIM","source_ids":["SRC-RECORD"]}'
+```
+
+`preview_change`에서 `structure: passed`는 구조 검사 결과다. `meaning: unverified`는 의미 검토가 남았다는 뜻이다. `evidence`에서 본문 수정과 삭제한 주장, 현재 주장별 변경 여부, 인용한 글에서 값을 그대로 찾은 출처와 확인하기 어려운 출처를 살핀다. 문자열이 일치해도 부정문이나 조건이 다를 수 있다. 일치하지 않아도 같은 뜻일 수 있다.
+
 ## 기존 문서의 수정안 비교
 
 아래 예시는 원본을 저장하지 않고 차이만 출력한다. 프로젝트 루트에서 실행한다.
@@ -128,7 +141,7 @@ kb = Knowledge("revise")
 row = kb.read("KM-ID")
 before = (ROOT / row["path"]).read_text(encoding="utf-8")
 draft = before.replace("status: reviewed", "status: draft")
-draft = draft.replace("version: " + row["version"], "version: 0.14.1")
+draft = draft.replace("version: " + row["version"], "version: 0.15.1")
 draft = draft.replace("경로는 지금 파일이 있는 위치다.", "경로는 현재 파일의 위치이며 이동하면 바뀐다.")
 change = {"path": row["path"], "markdown": draft, "expected_version": row["version"]}
 print(kb.call("preview_change", {"reason": "위치와 ID 구분", "changes": [change]})["diff"])

@@ -37,6 +37,9 @@ def rank(row, query):
         return 100
     tags = [*row.get("aliases", []), *row.get("tags", []), row.get("topic", ""),
             row.get("task", ""), row.get("decision", ""), row["type"]]
+    for claim in row.get("claims", []):
+        tags.extend(claim[k] for k in ("subject", "property", "scope", "value"))
+        tags.extend(a["value"] for a in claim.get("value_aliases", []))
     if needle in map(compact, tags):
         return 90
     words = [w for w in re.split(r"[-\s]+", q) if w]
@@ -69,30 +72,37 @@ def compare(kb, claims, domain):
                 candidates.add(key)
                 if not matches[1]:
                     continue
+                alias = next((a for a in old.get("value_aliases", [])
+                              if norm(a["value"]) == norm(claim["value"])), None)
+                supplied = set(claim.get("source_ids", []))
                 if not matches[2]:
                     action = "check_scope"
-                elif not matches[3]:
-                    action = "conflict"
                 elif row["status"] != "reviewed":
                     action = "check_draft"
-                elif set(claim.get("source_ids", [])) - set(old["source_ids"]):
+                elif not supplied or supplied - set(old["source_ids"]) or any(
+                        kb.sources[s]["status"] != "reviewed" or kb.sources[s].get("evidence_kind") == "locator"
+                        for s in old["source_ids"]):
                     action = "check_source"
+                elif not matches[3] and not (alias and alias["source_id"] in supplied):
+                    action = "check_value"
                 else:
                     action = "reuse_candidate"
-                hits.append({"id": key, "candidate": action, "existing": old})
+                hits.append({"id": key, "candidate": action, "existing": old,
+                             "differences": [f for f, ok in zip(fields, matches) if not ok],
+                             "alias_evidence": alias if matches[2] and action == "reuse_candidate" else None})
         labels = {hit["candidate"] for hit in hits}
-        action = next((s for s in ("conflict", "check_scope", "check_draft", "check_source",
+        action = next((s for s in ("check_value", "check_scope", "check_draft", "check_source",
                                    "reuse_candidate") if s in labels), "inspect_candidates" if candidates else "search_more")
         findings.append({"claim": claim, "action": action, "matches": hits, "read_also": sorted(candidates)})
     return {"findings": findings, "review_required": True,
-            "note": "조건과 값은 문자열로 대조했다. 원문, 단위와 독립 출처를 확인하고 문서별 처리를 정한다."}
+            "note": "값이 다르면 원문의 정의, 단위와 범위를 대조한다. check_value만으로 충돌을 확정하지 않는다."}
 
 
 def preview(kb, changes, reason):
     """Validate the entire projected collection in memory. Never write supplied content."""
     from build import collect, parse
     check(reason.strip() and 1 <= len(changes) <= 12, "reason and 1 to 12 edits required")
-    overlay, ids, diffs, impact = {}, set(), [], {}
+    overlay, ids, diffs, impact, evidence = {}, set(), [], {}, {}
     for item in changes:
         check(isinstance(item, dict) and set(item) <= {"path", "markdown", "expected_version"}
               and all(valid(item.get(f), "string") for f in ("path",))
@@ -104,7 +114,15 @@ def preview(kb, changes, reason):
               and path.endswith(".md") and path not in overlay, "change outside editable knowledge")
         after = parse(md, path)
         key = after["id"]
-        check(key not in ids and after["status"] == "draft", "submit a unique draft")
+        check(key not in ids, "duplicate draft ID " + key)
+        check(after["status"] == "draft", "set status: draft for " + key)
+        check(after.get("domain") == kb.domain and
+              (after.get("level"), after.get("topic")) ==
+              ((None, None) if parts[1] == "shared" else parts[1:3]), "check domain, level and topic " + key)
+        refs = after.get("source_ids", [])
+        check(strings(refs), "invalid source_ids " + key)
+        missing = sorted(set(refs) - kb.sources.keys())
+        check(not missing, "unregistered source in target domain: " + ", ".join(missing))
         ids.add(key)
         original = kb.nodes.get(key)
         check(after.get("legacy_paths", []) == (original or {}).get("legacy_paths", []),
@@ -113,8 +131,12 @@ def preview(kb, changes, reason):
         check(source.resolve().is_relative_to(kb.root.resolve()) and not source.is_symlink(),
               "invalid file")
         if original:
-            check(original["path"] == path and original["version"] == item.get("expected_version")
-                  and after["version"] != original["version"], "check ID, path and version")
+            check(original["path"] == path, "path mismatch " + key)
+            check(original["version"] == item.get("expected_version"),
+                  "stale expected_version for " + key + ", reread " + original["version"])
+            def version(s):
+                return tuple(map(int, s.split(".")))
+            check(version(after["version"]) > version(original["version"]), "increase draft version " + key)
             before = source.read_text(encoding="utf-8")
             check(parse(before, path) == original, "original changed, rebuild first")
             impact[key] = kb.impact(key)
@@ -127,7 +149,23 @@ def preview(kb, changes, reason):
     candidate = collect(kb.root, overlay)
     current_ids = {k for k, row in candidate["nodes"].items() if row["domain"] == kb.domain}
     check(current_ids == set(kb.nodes) | ids, "unexpected changes")
+    for key in sorted(ids):
+        after, before = candidate["nodes"][key], kb.nodes.get(key, {})
+        checks = []
+        for claim in after.get("claims", []):
+            refs = [kb.sources[s] for s in claim["source_ids"]]
+            checks.append({
+                "value": claim["value"], "source_ids": claim["source_ids"],
+                "changed": claim not in before.get("claims", []),
+                "literal_hits": [s["id"] for s in refs if s.get("evidence_kind") != "locator"
+                                 and norm(claim["value"]) in norm(s["content"])],
+                "unavailable": [s["id"] for s in refs if s["status"] != "reviewed"
+                                or s.get("evidence_kind") == "locator"]})
+        evidence[key] = {"claims": checks, "body_changed": before.get("content") != after["content"],
+                         "removed_claims": [c for c in before.get("claims", []) if c not in after.get("claims", [])]}
     return {"status": "review_required", "written": False, "reason": reason,
+            "structure": "passed", "meaning": "unverified", "evidence": evidence,
+            "note": "원문에 같은 문자열이 있어도 의미와 권한은 별도 검토한다. 본문 변경과 삭제한 주장도 확인한다.",
             "impact": impact, "ids": sorted(ids), "diff": "\n".join(diffs)}
 
 
@@ -142,17 +180,17 @@ CLAIM = {**schema("확인할 주장", ("subject", "property", "scope", "value"),
                   property=TEXT, scope=TEXT, value=TEXT, source_ids=LIST)["parameters"]}
 EDIT = schema("변경안", ("path", "markdown"), path=TEXT, markdown=TEXT, expected_version=TEXT)["parameters"]
 TOOLS = {
-    "search_knowledge": schema("대상 분야에서 ID, 제목, 별칭, 현재와 이전 파일명 및 경로를 찾는다. 원자료는 scope에 sources를 지정한다.",
+    "search_knowledge": schema("대상 분야에서 ID, 제목, 별칭, 현재와 이전 파일명 및 경로를 찾는다. 기본 검색의 source_hits는 원자료와 인용 ID다. 원자료만 찾을 때 scope=sources.",
                                query=TEXT, topic=TEXT, level=TEXT, kind=TEXT, tag=TEXT, scope=TEXT),
     "read_knowledge": schema("문서의 원문, 조건과 상태를 읽는다.", ("id",), id=TEXT),
-    "read_source": schema("원출처의 위치와 기록된 근거를 읽는다.", ("id",), id=TEXT),
+    "read_source": schema("검색한 원자료 ID로 본문과 evidence_kind를 확인한다. locator에는 본문이 없다.", ("id",), id=TEXT),
     "trace_basis": schema("판단에 쓰는 지식과 별도 참고 자료를 따라간다.", ("id",), id=TEXT),
     "impact": schema("원본 또는 출처를 직접 및 간접 인용한 ID를 조회한다.", ("id",), id=TEXT),
-    "assess_task": schema("인수가 없으면 현재 업무의 준비 상태를 확인한다. 입력한 결정과 근거는 대상 분야에서만 찾는다.",
+    "assess_task": schema("인수가 없으면 현재 업무의 준비 상태를 확인한다. 결정과 근거를 넣으면 대상 분야의 연결, 초안, 부재를 구분한다. 실행 승인과 별개다.",
                           decisions=LIST, basis=LIST),
-    "compare_claims": schema("대상과 조건을 기준으로 기존 주장과 비교한다.", ("claims",),
+    "compare_claims": schema("범위와 출처를 비교한다. check_value는 표현 차이이므로 원문을 대조한다.", ("claims",),
                              claims={"type": "array", "minItems": 1, "maxItems": 25, "items": CLAIM}),
-    "preview_change": schema("초안 전체를 검사하고 원본과의 차이를 반환한다. 저장하지 않는다.",
+    "preview_change": schema("실제 수정 시 현재 expected_version과 버전을 올린 draft 전체를 준다. 구조와 차이만 검사하며 저장하지 않는다.",
                              ("reason", "changes"), reason=TEXT,
                              changes={"type": "array", "minItems": 1, "maxItems": 12, "items": EDIT})
 }

@@ -36,7 +36,7 @@ class Editor(unittest.TestCase):
     def test_demo_stays_out_of_live_search(self):
         packet, gap = run()
         self.assertEqual([f["action"] for f in packet["comparison"]["findings"]],
-                         ["reuse_candidate", "inspect_candidates", "check_scope", "conflict"])
+                         ["reuse_candidate", "inspect_candidates", "check_scope", "check_value"])
         self.assertEqual(gap["missing_decisions"], ["allow-renewal"])
         self.assertNotIn("DEMO-LOAN", Knowledge().nodes)
 

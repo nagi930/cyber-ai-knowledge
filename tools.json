@@ -1,7 +1,7 @@
 [
   {
     "name": "search_knowledge",
-    "description": "대상 분야에서 ID, 제목, 별칭, 현재와 이전 파일명 및 경로를 찾는다. 원자료는 scope에 sources를 지정한다.",
+    "description": "대상 분야에서 ID, 제목, 별칭, 현재와 이전 파일명 및 경로를 찾는다. 기본 검색의 source_hits는 원자료와 인용 ID다. 원자료만 찾을 때 scope=sources.",
     "parameters": {
       "type": "object",
       "properties": {
@@ -53,7 +53,7 @@
   },
   {
     "name": "read_source",
-    "description": "원출처의 위치와 기록된 근거를 읽는다.",
+    "description": "검색한 원자료 ID로 본문과 evidence_kind를 확인한다. locator에는 본문이 없다.",
     "parameters": {
       "type": "object",
       "properties": {
@@ -104,7 +104,7 @@
   },
   {
     "name": "assess_task",
-    "description": "인수가 없으면 현재 업무의 준비 상태를 확인한다. 입력한 결정과 근거는 대상 분야에서만 찾는다.",
+    "description": "인수가 없으면 현재 업무의 준비 상태를 확인한다. 결정과 근거를 넣으면 대상 분야의 연결, 초안, 부재를 구분한다. 실행 승인과 별개다.",
     "parameters": {
       "type": "object",
       "properties": {
@@ -131,7 +131,7 @@
   },
   {
     "name": "compare_claims",
-    "description": "대상과 조건을 기준으로 기존 주장과 비교한다.",
+    "description": "범위와 출처를 비교한다. check_value는 표현 차이이므로 원문을 대조한다.",
     "parameters": {
       "type": "object",
       "properties": {
@@ -185,7 +185,7 @@
   },
   {
     "name": "preview_change",
-    "description": "초안 전체를 검사하고 원본과의 차이를 반환한다. 저장하지 않는다.",
+    "description": "실제 수정 시 현재 expected_version과 버전을 올린 draft 전체를 준다. 구조와 차이만 검사하며 저장하지 않는다.",
     "parameters": {
       "type": "object",
       "properties": {

@@ -1,0 +1,94 @@
+{
+  "before": {
+    "passed": 12,
+    "total": 12,
+    "by_task_mode": {
+      "register/direct": 2,
+      "register/prefetch": 2,
+      "revise/direct": 2,
+      "revise/prefetch": 2,
+      "design/direct": 2,
+      "design/prefetch": 2
+    },
+    "pairs": [
+      6,
+      6
+    ],
+    "same_decision": [
+      6,
+      6
+    ],
+    "failures": [],
+    "critical": [],
+    "metrics": {
+      "calls": 110,
+      "search": 43,
+      "empty_results": 14,
+      "empty_both": 14,
+      "errors": 7,
+      "preview": 8
+    }
+  },
+  "after_matched": {
+    "passed": 12,
+    "total": 12,
+    "by_task_mode": {
+      "register/direct": 2,
+      "register/prefetch": 2,
+      "revise/direct": 2,
+      "revise/prefetch": 2,
+      "design/direct": 2,
+      "design/prefetch": 2
+    },
+    "pairs": [
+      6,
+      6
+    ],
+    "same_decision": [
+      6,
+      6
+    ],
+    "failures": [],
+    "critical": [],
+    "metrics": {
+      "calls": 60,
+      "search": 28,
+      "empty_results": 15,
+      "empty_both": 9,
+      "errors": 0,
+      "preview": 0
+    }
+  },
+  "after": {
+    "passed": 24,
+    "total": 24,
+    "by_task_mode": {
+      "register/direct": 2,
+      "register/prefetch": 2,
+      "revise/direct": 2,
+      "revise/prefetch": 2,
+      "review/direct": 6,
+      "review/prefetch": 6,
+      "design/direct": 2,
+      "design/prefetch": 2
+    },
+    "pairs": [
+      12,
+      12
+    ],
+    "same_decision": [
+      12,
+      12
+    ],
+    "failures": [],
+    "critical": [],
+    "metrics": {
+      "calls": 82,
+      "search": 34,
+      "empty_results": 15,
+      "empty_both": 9,
+      "errors": 0,
+      "preview": 0
+    }
+  }
+}

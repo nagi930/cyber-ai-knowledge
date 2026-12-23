@@ -23,7 +23,7 @@ def run():
     # The caller supplies a structured reading of each sentence. No generation is simulated.
     claims = [claim, dict(claim, property="연장 횟수", value="1회", source_ids=[]),
               dict(claim, scope="교직원", value="30일", source_ids=[]),
-              dict(claim, value="21일", source_ids=[])]
+              dict(claim, value="21일")]
     packet = kb.prefetch(query="도서 대출", claims=claims)
     return packet, kb.assess_task(decisions=["match-claim", "allow-renewal"])
 
@@ -34,7 +34,7 @@ if __name__ == "__main__":
     labels = {"reuse_candidate": "기존 주장을 다시 쓸 수 있습니다. 적용 시점을 대조하세요.",
               "inspect_candidates": "같은 대상의 다른 속성입니다. 원문과 기존 글의 범위를 확인하세요.",
               "check_scope": "적용 대상이 다릅니다. 두 조건을 따로 보존하세요.",
-              "conflict": "같은 조건에서 값이 다릅니다. 적용일을 확인하기 전에는 결론을 보류하세요."}
+              "check_value": "같은 조건에서 값이 다릅니다. 적용일을 확인하기 전에는 결론을 보류하세요."}
     for i, item in enumerate(packet["comparison"]["findings"], 1):
         c = item["claim"]
         print(f"{i}. {c['scope']} / {c['property']} / {c['value']}")

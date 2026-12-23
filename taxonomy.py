@@ -126,6 +126,12 @@ def validate(nodes, sources, types, tools):
     titles, keys = set(), set()
     check(not nodes.keys() & sources.keys(), "source ID collision")
     validate_paths({**nodes, **sources})
+    for key, source in sources.items():
+        evidence = source.get("evidence_kind", "unspecified")
+        check(evidence in ("original", "excerpt", "summary", "locator", "unspecified"),
+              "invalid evidence_kind " + key)
+        if evidence in ("locator", "excerpt"):
+            check(valid(source.get("locator"), "string"), "missing locator " + key)
     for key, r in nodes.items():
         domain, kind, level = r["domain"], r["type"], r.get("level")
         check(slug(domain) and r["status"] in STATES and r["id"] == key, "bad metadata " + key)
@@ -196,6 +202,20 @@ def validate(nodes, sources, types, tools):
                   for f in ("subject", "property", "scope", "value"))
                   and strings(claim.get("source_ids"), True)
                   and set(claim["source_ids"]) <= set(r.get("source_ids", [])), "invalid claim " + key)
+            # Aliases for an exact claim require a local, reviewable definition.
+            aliases = claim.get("value_aliases", [])
+            check(isinstance(aliases, list), "bad value_aliases " + key)
+            seen_aliases = {claim["value"].strip().casefold()}
+            for alias in aliases:
+                check(isinstance(alias, dict) and set(alias) == {"value", "source_id", "quote"}
+                      and all(valid(v, "string") for v in alias.values()), "bad alias " + key)
+                sid, quote = alias["source_id"], alias["quote"]
+                label = alias["value"].strip().casefold()
+                check(label not in seen_aliases and sid in claim["source_ids"]
+                      and sources[sid].get("evidence_kind") in ("original", "excerpt")
+                      and quote in sources[sid]["content"] and alias["value"] in quote
+                      and claim["value"] in quote, "check alias source " + key)
+                seen_aliases.add(label)
         for field, data_type in spec["fields"].items():
             check(valid(r.get(field), data_type), "missing field " + key + " " + field)
         if spec["unique_by"] and r["status"] != "retired":

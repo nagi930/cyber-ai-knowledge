@@ -99,7 +99,7 @@ class Workflows(unittest.TestCase):
                   dict(same, source_ids=["SRC-WORK"]), dict(same, scope="다른 조직")]
         result = self.kb.call("compare_claims", {"claims": claims})
         self.assertEqual([f["action"] for f in result["findings"]],
-                         ["reuse_candidate", "inspect_candidates", "conflict", "check_source", "check_scope"])
+                         ["reuse_candidate", "inspect_candidates", "check_value", "check_source", "check_scope"])
         self.assertEqual(result, self.kb.prefetch(claims=claims)["comparison"])
         self.assertTrue(result["review_required"])
 

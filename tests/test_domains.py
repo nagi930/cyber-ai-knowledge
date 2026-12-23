@@ -76,7 +76,7 @@ class DomainManagement(unittest.TestCase):
                 self.assertEqual((hit["action"], hit["matches"][0]["id"]), ("reuse_candidate", code))
                 changed = dict(claim, value="다른 결론")
                 result = kb.call("compare_claims", {"claims": [changed]})["findings"][0]
-                self.assertEqual(result["action"], "conflict")
+                self.assertEqual(result["action"], "check_value")
                 self.assertEqual([h["id"] for h in result["matches"]], [code])
 
     def test_domain_policy_never_falls_back_to_management(self):

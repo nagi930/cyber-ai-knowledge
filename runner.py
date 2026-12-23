@@ -4,11 +4,11 @@ import json
 from pathlib import Path
 import sys
 
-from agent import check_args, schema, TEXT, TOOLS
+from agent import LIST, check_args, schema, TEXT, TOOLS
 from knowledge import Knowledge
 from taxonomy import check
 
-PREFETCH = schema("사전 조회", query=TEXT, topic=TEXT, id=TEXT,
+PREFETCH = schema("사전 조회", query=TEXT, topic=TEXT, id=TEXT, impact_id=TEXT, source_ids=LIST,
                   **TOOLS["assess_task"]["parameters"]["properties"],
                   claims=TOOLS["compare_claims"]["parameters"]["properties"]["claims"])["parameters"]
 

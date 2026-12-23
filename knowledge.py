@@ -80,7 +80,17 @@ class Knowledge:
             if score:
                 results.append({**{k: r[k] for k in ("id", "title", "path", "status", "topic", "level",
                                 "type", "decision", "task") if k in r}, "scope": group, "score": score})
-        return {"results": sorted(results, key=lambda r: (-r["score"], r["id"]))}
+        response = {"results": sorted(results, key=lambda r: (-r["score"], r["id"]))}
+        if query and not any((scope, topic, level, kind, tag)):
+            hits = self.search(query=query, scope="sources")["results"]
+            response["source_hits"] = [
+                {**r, "evidence_kind": self.sources[r["id"]].get("evidence_kind", "unspecified"),
+                 "cited_by": sorted(k for k, row in self.nodes.items() if r["id"] in row.get("source_ids", []))}
+                for r in hits]
+        if not results:
+            response["next"] = ("원자료와 이를 인용한 문서를 확인한다." if response.get("source_hits") else
+                                "조회 범위를 확인하고 핵심어 또는 다른 명칭으로 찾는다. 같은 빈 검색은 반복하지 않는다.")
+        return response
 
     def trace(self, id):
         seen, refs, sources, missing = {}, {}, {}, []
@@ -131,11 +141,20 @@ class Knowledge:
             route = self.trace(key)
             missing.extend(route["missing_decisions"])
             for row in [*route["nodes"], *route["shared"], *route["sources"]]:
-                if row["status"] != "reviewed":
+                if row["status"] != "reviewed" or row.get("evidence_kind") == "locator":
                     blocked.append(row["id"])
         if not basis and not decisions:
             blocked.append("no_input")
+        candidates = {}
+        for decision in sorted(set(missing)):
+            candidates[decision] = sorted(
+                ({"id": r["id"], "status": r["status"]} for r in self.nodes.values()
+                 if r.get("decision") == decision), key=lambda r: r["id"])
         return {"ready": not (missing or blocked), "criteria": bound,
+                "domain": self.domain, "assessment_of": "active_task" if current else "proposed_task",
+                "execution_authority": "not_checked", "case_inputs": "not_checked",
+                "unbound_candidates": candidates,
+                "absent_decisions": [d for d, rows in candidates.items() if not rows],
                 "missing_decisions": sorted(set(missing)), "blocked": sorted(set(blocked)),
                 "note": "연결과 검토 상태를 확인했다. 개별 입력의 충분성과 정책 권한은 따로 확인한다."}
 
@@ -183,7 +202,8 @@ class Knowledge:
                    "impact": self.impact, "assess_task": self.assess_task}[name]
         return handler(**arguments)
 
-    def prefetch(self, query=None, topic=None, id=None, claims=None, decisions=None, basis=None):
+    def prefetch(self, query=None, topic=None, id=None, claims=None, decisions=None, basis=None,
+                 impact_id=None, source_ids=None):
         packet = {**self.start(), "tools": []}
         if not packet["readiness"]["ready"]:
             return {**packet, "retrieval": "needs_review"}
@@ -192,9 +212,20 @@ class Knowledge:
             check(id in self.nodes, "unknown target knowledge ID " + id)
             packet["target"] = self.call("trace_basis", {"id": id})
             packet["impact"] = self.call("impact", {"id": id})
+        if impact_id is not None:
+            packet["related_impact"] = self.call("impact", {"id": impact_id})
+        if source_ids is not None:
+            check(strings(source_ids), "invalid source_ids")
+            packet["requested_sources"] = [self.call("read_source", {"id": k}) for k in source_ids
+                                           if k in self.sources]
+            packet["missing_sources"] = [k for k in source_ids if k not in self.sources]
         if query or topic:
             args = {k: v for k, v in {"query": query, "topic": topic}.items() if v}
-            packet["candidates"] = self.call("search_knowledge", args)["results"]
+            found = self.call("search_knowledge", args)
+            packet["candidates"] = found["results"]
+            packet["source_hits"] = found.get("source_hits", [])
+            if "next" in found:
+                packet["search_hint"] = found["next"]
         checks = {k: v for k, v in {"decisions": decisions, "basis": basis}.items() if v is not None}
         if checks:
             packet["assessment"] = self.call("assess_task", checks)
