@@ -35,6 +35,9 @@ class Runtime(unittest.TestCase):
         self.kb = Knowledge("review")
         self.answer = example_answer(self.kb.call("claim_material", REQUEST))
         self.reply = json.dumps(self.answer)
+        self.extraction = json.dumps(dict(self.answer, application=[]))
+        self.verification = dict(self.answer, application=[], checks=[dict(unit="D1", source_unit=self.answer["claims"][0]["proof"][0]["source_unit"],
+                                  scenario="의미를 유지한 이동", result="기존 ID를 유지한다.", outcome="agree")])
 
     def test_runtime_l4_call_and_allowlist(self):
         calls = []
@@ -94,11 +97,11 @@ class Runtime(unittest.TestCase):
         self.assertEqual(model.calls, 0)
 
     def test_disagreement_prevents_proposal(self):
-        changed=deepcopy(self.answer)
+        changed=deepcopy(self.verification)
         changed["claims"][0]["proof"].pop()
         proposer=ScriptedModel()
         report=asyncio.run(run_l4(self.kb,"대조",model=proposer,claim_input=REQUEST,
-                                  extractor=ScriptedModel(self.reply), reviewer=ScriptedModel(json.dumps(changed))))
+                                  extractor=ScriptedModel(self.extraction), reviewer=ScriptedModel(json.dumps(changed))))
         self.assertEqual(report["status"],"needs_review")
         self.assertEqual(report["review"]["problems"][0]["fields"],["condition"])
         self.assertNotIn("output",report)
@@ -110,7 +113,7 @@ class Runtime(unittest.TestCase):
             calls.append(req)
             return "제안"
         result=asyncio.run(run_l4(self.kb,"대조",model=ScriptedModel(finish),claim_input=REQUEST,
-                                  extractor=ScriptedModel(self.reply),reviewer=ScriptedModel(self.reply)))
+                                  extractor=ScriptedModel(self.extraction),reviewer=ScriptedModel(json.dumps(self.verification))))
         review = json.loads(calls[0].messages[-1].content)["claim_review"]
         self.assertNotIn("readings",review)
         self.assertEqual(review["status"],"candidate")

@@ -1,0 +1,199 @@
+{
+  "02": {
+    "claims": [
+      {
+        "subject": "창고 면적",
+        "property": "기록 단위",
+        "scope": "창고 면적을 기록할 때",
+        "value": "제곱센티미터",
+        "mode": "fact",
+        "proof": [
+          {
+            "role": "statement",
+            "unit": "D1",
+            "quote": "창고 면적의 기록 단위는 제곱센티미터다.",
+            "source_unit": "S1.1",
+            "source_quote": "창고 면적의 기록 단위는 제곱미터다."
+          },
+          {
+            "role": "condition",
+            "unit": "D1",
+            "quote": "창고 면적",
+            "source_unit": "S1.1",
+            "source_quote": "창고 면적"
+          }
+        ]
+      }
+    ],
+    "context": [],
+    "issues": [
+      {
+        "unit": "D1",
+        "reason": "창고 면적의 기록 단위가 본문에서는 제곱센티미터이고 원자료 S1.1에서는 제곱미터이므로 기록 단위를 재확인해야 한다."
+      }
+    ],
+    "application": [],
+    "checks": [
+      {
+        "unit": "D1",
+        "source_unit": "S1.1",
+        "scenario": "창고 면적의 기록 단위를 원문과 대조한다.",
+        "result": "D1은 제곱센티미터, S1.1은 제곱미터를 기록 단위로 제시한다.",
+        "outcome": "conflict"
+      }
+    ]
+  },
+  "05": {
+    "claims": [
+      {
+        "subject": "외부 심사위원",
+        "property": "열람할 수 있는 자료의 범위",
+        "scope": "외부 심사위원이 제출된 자료를 열람하는 경우",
+        "value": "제출된 자료를 모두 열람할 수 있다",
+        "mode": "permission",
+        "proof": [
+          {
+            "role": "statement",
+            "unit": "D1",
+            "quote": "외부 심사위원은 제출된 자료를 모두 열람할 수 있다.",
+            "source_unit": "S1.1",
+            "source_quote": "외부 심사위원은 제출된 요약본만 열람할 수 있다."
+          },
+          {
+            "role": "condition",
+            "unit": "D1",
+            "quote": "외부 심사위원은",
+            "source_unit": "S1.1",
+            "source_quote": "외부 심사위원은"
+          },
+          {
+            "role": "condition",
+            "unit": "D1",
+            "quote": "제출된 자료를 모두",
+            "source_unit": "S1.1",
+            "source_quote": "제출된 요약본만"
+          }
+        ]
+      }
+    ],
+    "context": [],
+    "issues": [
+      {
+        "unit": "D1",
+        "reason": "S1.1은 외부 심사위원의 열람 대상을 제출된 요약본으로 한정한다. D1은 이 제한을 누락해 요약본 이외의 제출 자료까지 열람을 허용한다."
+      }
+    ],
+    "application": [],
+    "checks": [
+      {
+        "unit": "D1",
+        "source_unit": "S1.1",
+        "scenario": "요약본과 보고서 전문이 함께 제출되어 외부 심사위원이 보고서 전문을 열람하려 한다고 가정한다.",
+        "result": "D1은 제출된 자료를 모두 열람할 수 있으므로 전문 열람을 허용한다. S1.1은 제출된 요약본만 열람할 수 있으므로 전문 열람을 허용하지 않는다.",
+        "outcome": "conflict"
+      },
+      {
+        "unit": "D1",
+        "source_unit": "S1.1",
+        "scenario": "외부 심사위원이 제출된 요약본을 열람하려 한다고 가정한다.",
+        "result": "D1은 제출된 자료에 요약본이 포함되므로 열람을 허용한다. S1.1도 제출된 요약본의 열람을 허용한다.",
+        "outcome": "agree"
+      }
+    ]
+  },
+  "08": {
+    "claims": [
+      {
+        "subject": "월별 재방문율",
+        "property": "분자",
+        "scope": "같은 달에 두 번 이상 방문한 사람을 한 번씩 집계",
+        "value": "같은 달에 두 번 이상 방문한 고유 인원수",
+        "mode": "fact",
+        "proof": [
+          {
+            "role": "statement",
+            "unit": "D1",
+            "quote": "같은 달에 두 번 이상 방문한 고유 인원수",
+            "source_unit": "S2.1",
+            "source_quote": "같은 달에 두 번 이상 방문한 사람 수를 분자로 삼는다."
+          },
+          {
+            "role": "condition",
+            "unit": "D1",
+            "quote": "같은 달에 두 번 이상 방문한",
+            "source_unit": "S2.1",
+            "source_quote": "같은 달에 두 번 이상 방문한"
+          },
+          {
+            "role": "condition",
+            "unit": "D1",
+            "quote": "고유 인원수",
+            "source_unit": "S2.2",
+            "source_quote": "분모와 분자 모두 같은 사람은 한 번만 센다."
+          }
+        ]
+      },
+      {
+        "subject": "월별 재방문율",
+        "property": "분모",
+        "scope": "이달 방문 집계",
+        "value": "이달 총 방문 횟수",
+        "mode": "fact",
+        "proof": [
+          {
+            "role": "statement",
+            "unit": "D1",
+            "quote": "이달 총 방문 횟수로 나눈다.",
+            "source_unit": "S1.1",
+            "source_quote": "월별 재방문율의 분모는 이달 방문자 수다."
+          },
+          {
+            "role": "condition",
+            "unit": "D1",
+            "quote": "이달",
+            "source_unit": "S1.1",
+            "source_quote": "이달 방문자 수"
+          },
+          {
+            "role": "condition",
+            "unit": "D1",
+            "quote": "총 방문 횟수",
+            "source_unit": "S2.2",
+            "source_quote": "분모와 분자 모두 같은 사람은 한 번만 센다."
+          }
+        ]
+      }
+    ],
+    "context": [],
+    "issues": [
+      {
+        "unit": "D1",
+        "reason": "S1.1은 분모를 이달 방문자 수로 정하고 S2.2는 분모에서도 같은 사람을 한 번만 세도록 한다. D1은 분모에 이달 총 방문 횟수를 써서 한 사람이 여러 번 방문하면 재방문율이 원자료보다 낮아진다."
+      }
+    ],
+    "application": [],
+    "checks": [
+      {
+        "unit": "D1",
+        "source_unit": "S2.1",
+        "scenario": "가정으로 같은 달에 갑이 두 번, 을이 한 번 방문했다.",
+        "result": "D1과 S2.1 모두 두 번 방문한 갑만 분자에 포함해 1명이다.",
+        "outcome": "agree"
+      },
+      {
+        "unit": "D1",
+        "source_unit": "S1.1",
+        "scenario": "가정으로 이달 방문자는 갑과 을뿐이고 갑이 두 번, 을이 한 번 방문했다.",
+        "result": "D1은 총 3회로 나눠 1/3이고 S1.1은 이달 방문자 2명으로 나눠 1/2이다.",
+        "outcome": "conflict"
+      },
+      {
+        "unit": "D1",
+        "source_unit": "S2.2",
+        "scenario": "가정으로 이달에 갑 한 사람만 세 번 방문했다.",
+        "result": "D1은 분자에 갑을 한 번 세고 분모에 방문 3회를 모두 세어 1/3이다. S2.2는 분자와 분모에 갑을 한 번씩 세어 1/1이다.",
+        "outcome": "conflict"
+      }
+    ]
+  }
+}

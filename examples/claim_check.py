@@ -39,15 +39,19 @@ async def main():
     kb = Knowledge("review")
     if args.live:
         async with VLLMClient.from_env() as a, VLLMClient.from_env() as b:
-            result = await read_claims(kb, REQUEST, extractor=a, reviewer=b)
+            result = await read_claims(kb, REQUEST, extractor=a, reviewer=b, policy="selective")
     else:
         first = example_answer(kb.call("claim_material", REQUEST))
+        first["application"] = []
         second = deepcopy(first)
+        second["checks"] = [dict(unit="D1", source_unit=first["claims"][0]["proof"][0]["source_unit"],
+                                 scenario="파일 이동 후에도 의미가 같은 경우",
+                                 result="두 문장에서 모두 기존 ID를 유지한다.", outcome="agree")]
         if args.omit_condition:
             second["claims"][0]["proof"].pop()
             second["claims"][0]["scope"] = "모든 파일 이동"
         result = await read_claims(kb, REQUEST, extractor=ScriptedModel(json.dumps(first)),
-                                   reviewer=ScriptedModel(json.dumps(second)))
+                                   reviewer=ScriptedModel(json.dumps(second)), policy="selective")
     print(json.dumps(dict(mode="vllm" if args.live else "offline", **result), ensure_ascii=False, indent=2))
 
 

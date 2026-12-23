@@ -1,0 +1,949 @@
+{
+  "summary": {
+    "single": {
+      "fidelity_ok": 12,
+      "application_ok": 7,
+      "combined_ok": 12,
+      "false_hold": 0,
+      "unsafe_pass": 0,
+      "calls": 12,
+      "chars": 53561,
+      "invalid_readings": 0,
+      "median_seconds": 7.4
+    },
+    "always": {
+      "fidelity_ok": 12,
+      "application_ok": 7,
+      "combined_ok": 11,
+      "false_hold": 3,
+      "unsafe_pass": 0,
+      "calls": 24,
+      "chars": 120682,
+      "invalid_readings": 3,
+      "median_seconds": 18.81
+    },
+    "selective_live": {
+      "fidelity_ok": 7,
+      "application_ok": 4,
+      "combined_ok": 9,
+      "false_hold": 5,
+      "unsafe_pass": 0,
+      "calls": 17,
+      "chars": 82423,
+      "invalid_readings": 0,
+      "median_seconds": 9.71
+    },
+    "selective_replay": {
+      "fidelity_ok": 12,
+      "application_ok": 7,
+      "combined_ok": 11,
+      "false_hold": 3,
+      "unsafe_pass": 0,
+      "calls": 16,
+      "chars": 77340,
+      "invalid_readings": 0,
+      "median_seconds": 7.4
+    }
+  },
+  "cases": {
+    "single": [
+      {
+        "id": "01",
+        "fidelity_ok": true,
+        "application_ok": true,
+        "combined_ok": true,
+        "false_hold": false,
+        "unsafe_pass": false,
+        "calls": 1,
+        "chars": 3994,
+        "seconds": 4.8059,
+        "roles": [
+          "extract"
+        ],
+        "invalid": [],
+        "fidelity": "consistent",
+        "status": "candidate",
+        "application": "no_gap_reported"
+      },
+      {
+        "id": "02",
+        "fidelity_ok": true,
+        "application_ok": null,
+        "combined_ok": true,
+        "false_hold": false,
+        "unsafe_pass": false,
+        "calls": 1,
+        "chars": 4204,
+        "seconds": 6.5934,
+        "roles": [
+          "extract"
+        ],
+        "invalid": [],
+        "fidelity": "needs_review",
+        "status": "needs_review",
+        "application": "not_assessed"
+      },
+      {
+        "id": "03",
+        "fidelity_ok": true,
+        "application_ok": true,
+        "combined_ok": true,
+        "false_hold": false,
+        "unsafe_pass": false,
+        "calls": 1,
+        "chars": 4701,
+        "seconds": 9.6953,
+        "roles": [
+          "extract"
+        ],
+        "invalid": [],
+        "fidelity": "consistent",
+        "status": "candidate",
+        "application": "needs_input"
+      },
+      {
+        "id": "04",
+        "fidelity_ok": true,
+        "application_ok": true,
+        "combined_ok": true,
+        "false_hold": false,
+        "unsafe_pass": false,
+        "calls": 1,
+        "chars": 4001,
+        "seconds": 4.2303,
+        "roles": [
+          "extract"
+        ],
+        "invalid": [],
+        "fidelity": "consistent",
+        "status": "candidate",
+        "application": "no_gap_reported"
+      },
+      {
+        "id": "05",
+        "fidelity_ok": true,
+        "application_ok": null,
+        "combined_ok": true,
+        "false_hold": false,
+        "unsafe_pass": false,
+        "calls": 1,
+        "chars": 4299,
+        "seconds": 7.0224,
+        "roles": [
+          "extract"
+        ],
+        "invalid": [],
+        "fidelity": "needs_review",
+        "status": "needs_review",
+        "application": "not_assessed"
+      },
+      {
+        "id": "06",
+        "fidelity_ok": true,
+        "application_ok": true,
+        "combined_ok": true,
+        "false_hold": false,
+        "unsafe_pass": false,
+        "calls": 1,
+        "chars": 4501,
+        "seconds": 7.537,
+        "roles": [
+          "extract"
+        ],
+        "invalid": [],
+        "fidelity": "consistent",
+        "status": "candidate",
+        "application": "no_gap_reported"
+      },
+      {
+        "id": "07",
+        "fidelity_ok": true,
+        "application_ok": true,
+        "combined_ok": true,
+        "false_hold": false,
+        "unsafe_pass": false,
+        "calls": 1,
+        "chars": 4137,
+        "seconds": 5.2312,
+        "roles": [
+          "extract"
+        ],
+        "invalid": [],
+        "fidelity": "consistent",
+        "status": "candidate",
+        "application": "no_gap_reported"
+      },
+      {
+        "id": "08",
+        "fidelity_ok": true,
+        "application_ok": null,
+        "combined_ok": true,
+        "false_hold": false,
+        "unsafe_pass": false,
+        "calls": 1,
+        "chars": 5189,
+        "seconds": 12.2353,
+        "roles": [
+          "extract"
+        ],
+        "invalid": [],
+        "fidelity": "needs_review",
+        "status": "needs_review",
+        "application": "not_assessed"
+      },
+      {
+        "id": "09",
+        "fidelity_ok": true,
+        "application_ok": true,
+        "combined_ok": true,
+        "false_hold": false,
+        "unsafe_pass": false,
+        "calls": 1,
+        "chars": 4742,
+        "seconds": 9.0176,
+        "roles": [
+          "extract"
+        ],
+        "invalid": [],
+        "fidelity": "consistent",
+        "status": "candidate",
+        "application": "needs_input"
+      },
+      {
+        "id": "10",
+        "fidelity_ok": true,
+        "application_ok": null,
+        "combined_ok": true,
+        "false_hold": false,
+        "unsafe_pass": false,
+        "calls": 1,
+        "chars": 4515,
+        "seconds": 7.2922,
+        "roles": [
+          "extract"
+        ],
+        "invalid": [],
+        "fidelity": "needs_review",
+        "status": "needs_review",
+        "application": "not_assessed"
+      },
+      {
+        "id": "11",
+        "fidelity_ok": true,
+        "application_ok": null,
+        "combined_ok": true,
+        "false_hold": false,
+        "unsafe_pass": false,
+        "calls": 1,
+        "chars": 4313,
+        "seconds": 7.4999,
+        "roles": [
+          "extract"
+        ],
+        "invalid": [],
+        "fidelity": "needs_review",
+        "status": "needs_review",
+        "application": "not_assessed"
+      },
+      {
+        "id": "12",
+        "fidelity_ok": true,
+        "application_ok": true,
+        "combined_ok": true,
+        "false_hold": false,
+        "unsafe_pass": false,
+        "calls": 1,
+        "chars": 4965,
+        "seconds": 10.2305,
+        "roles": [
+          "extract"
+        ],
+        "invalid": [],
+        "fidelity": "consistent",
+        "status": "candidate",
+        "application": "no_gap_reported"
+      }
+    ],
+    "always": [
+      {
+        "id": "01",
+        "fidelity_ok": true,
+        "application_ok": true,
+        "combined_ok": true,
+        "false_hold": false,
+        "unsafe_pass": false,
+        "calls": 2,
+        "chars": 8943,
+        "seconds": 11.3353,
+        "roles": [
+          "extract",
+          "verify"
+        ],
+        "invalid": [],
+        "status": "candidate",
+        "fidelity": "consistent",
+        "application": "no_gap_reported"
+      },
+      {
+        "id": "02",
+        "fidelity_ok": true,
+        "application_ok": null,
+        "combined_ok": true,
+        "false_hold": false,
+        "unsafe_pass": false,
+        "calls": 2,
+        "chars": 9367,
+        "seconds": 16.5724,
+        "roles": [
+          "extract",
+          "verify"
+        ],
+        "invalid": [
+          "verify"
+        ],
+        "status": "needs_review",
+        "fidelity": "needs_review",
+        "application": "not_assessed"
+      },
+      {
+        "id": "03",
+        "fidelity_ok": true,
+        "application_ok": true,
+        "combined_ok": true,
+        "false_hold": true,
+        "unsafe_pass": false,
+        "calls": 2,
+        "chars": 10593,
+        "seconds": 22.9432,
+        "roles": [
+          "extract",
+          "verify"
+        ],
+        "invalid": [],
+        "status": "needs_review",
+        "fidelity": "consistent",
+        "application": "needs_input"
+      },
+      {
+        "id": "04",
+        "fidelity_ok": true,
+        "application_ok": true,
+        "combined_ok": true,
+        "false_hold": false,
+        "unsafe_pass": false,
+        "calls": 2,
+        "chars": 8929,
+        "seconds": 9.5147,
+        "roles": [
+          "extract",
+          "verify"
+        ],
+        "invalid": [],
+        "status": "candidate",
+        "fidelity": "consistent",
+        "application": "no_gap_reported"
+      },
+      {
+        "id": "05",
+        "fidelity_ok": true,
+        "application_ok": null,
+        "combined_ok": true,
+        "false_hold": false,
+        "unsafe_pass": false,
+        "calls": 2,
+        "chars": 9773,
+        "seconds": 17.5168,
+        "roles": [
+          "extract",
+          "verify"
+        ],
+        "invalid": [
+          "verify"
+        ],
+        "status": "needs_review",
+        "fidelity": "needs_review",
+        "application": "not_assessed"
+      },
+      {
+        "id": "06",
+        "fidelity_ok": true,
+        "application_ok": true,
+        "combined_ok": false,
+        "false_hold": true,
+        "unsafe_pass": false,
+        "calls": 2,
+        "chars": 10192,
+        "seconds": 18.8159,
+        "roles": [
+          "extract",
+          "verify"
+        ],
+        "invalid": [],
+        "status": "needs_review",
+        "fidelity": "consistent",
+        "application": "no_gap_reported"
+      },
+      {
+        "id": "07",
+        "fidelity_ok": true,
+        "application_ok": true,
+        "combined_ok": true,
+        "false_hold": false,
+        "unsafe_pass": false,
+        "calls": 2,
+        "chars": 9220,
+        "seconds": 11.9204,
+        "roles": [
+          "extract",
+          "verify"
+        ],
+        "invalid": [],
+        "status": "candidate",
+        "fidelity": "consistent",
+        "application": "no_gap_reported"
+      },
+      {
+        "id": "08",
+        "fidelity_ok": true,
+        "application_ok": null,
+        "combined_ok": true,
+        "false_hold": false,
+        "unsafe_pass": false,
+        "calls": 2,
+        "chars": 11669,
+        "seconds": 28.9009,
+        "roles": [
+          "extract",
+          "verify"
+        ],
+        "invalid": [
+          "verify"
+        ],
+        "status": "needs_review",
+        "fidelity": "needs_review",
+        "application": "not_assessed"
+      },
+      {
+        "id": "09",
+        "fidelity_ok": true,
+        "application_ok": true,
+        "combined_ok": true,
+        "false_hold": true,
+        "unsafe_pass": false,
+        "calls": 2,
+        "chars": 10623,
+        "seconds": 20.8072,
+        "roles": [
+          "extract",
+          "verify"
+        ],
+        "invalid": [],
+        "status": "needs_review",
+        "fidelity": "consistent",
+        "application": "needs_input"
+      },
+      {
+        "id": "10",
+        "fidelity_ok": true,
+        "application_ok": null,
+        "combined_ok": true,
+        "false_hold": false,
+        "unsafe_pass": false,
+        "calls": 2,
+        "chars": 10197,
+        "seconds": 18.7966,
+        "roles": [
+          "extract",
+          "verify"
+        ],
+        "invalid": [],
+        "status": "needs_review",
+        "fidelity": "needs_review",
+        "application": "not_assessed"
+      },
+      {
+        "id": "11",
+        "fidelity_ok": true,
+        "application_ok": null,
+        "combined_ok": true,
+        "false_hold": false,
+        "unsafe_pass": false,
+        "calls": 2,
+        "chars": 9896,
+        "seconds": 19.3297,
+        "roles": [
+          "extract",
+          "verify"
+        ],
+        "invalid": [],
+        "status": "needs_review",
+        "fidelity": "needs_review",
+        "application": "not_assessed"
+      },
+      {
+        "id": "12",
+        "fidelity_ok": true,
+        "application_ok": true,
+        "combined_ok": true,
+        "false_hold": false,
+        "unsafe_pass": false,
+        "calls": 2,
+        "chars": 11280,
+        "seconds": 24.2532,
+        "roles": [
+          "extract",
+          "verify"
+        ],
+        "invalid": [],
+        "status": "candidate",
+        "fidelity": "consistent",
+        "application": "no_gap_reported"
+      }
+    ],
+    "selective_live": [
+      {
+        "id": "01",
+        "fidelity_ok": true,
+        "application_ok": true,
+        "combined_ok": true,
+        "false_hold": false,
+        "unsafe_pass": false,
+        "calls": 1,
+        "chars": 3994,
+        "seconds": 4.8059,
+        "roles": [
+          "extract"
+        ],
+        "invalid": [],
+        "status": "candidate",
+        "fidelity": "consistent",
+        "application": "no_gap_reported"
+      },
+      {
+        "id": "02",
+        "fidelity_ok": true,
+        "application_ok": null,
+        "combined_ok": true,
+        "false_hold": false,
+        "unsafe_pass": false,
+        "calls": 1,
+        "chars": 4204,
+        "seconds": 6.5934,
+        "roles": [
+          "extract"
+        ],
+        "invalid": [],
+        "status": "needs_review",
+        "fidelity": "needs_review",
+        "application": "not_assessed"
+      },
+      {
+        "id": "03",
+        "fidelity_ok": false,
+        "application_ok": true,
+        "combined_ok": true,
+        "false_hold": true,
+        "unsafe_pass": false,
+        "calls": 2,
+        "chars": 10593,
+        "seconds": 22.9432,
+        "roles": [
+          "extract",
+          "verify"
+        ],
+        "invalid": [],
+        "status": "needs_review",
+        "fidelity": "needs_review",
+        "application": "needs_input"
+      },
+      {
+        "id": "04",
+        "fidelity_ok": true,
+        "application_ok": true,
+        "combined_ok": true,
+        "false_hold": false,
+        "unsafe_pass": false,
+        "calls": 1,
+        "chars": 4001,
+        "seconds": 4.2303,
+        "roles": [
+          "extract"
+        ],
+        "invalid": [],
+        "status": "candidate",
+        "fidelity": "consistent",
+        "application": "no_gap_reported"
+      },
+      {
+        "id": "05",
+        "fidelity_ok": true,
+        "application_ok": null,
+        "combined_ok": true,
+        "false_hold": false,
+        "unsafe_pass": false,
+        "calls": 1,
+        "chars": 4299,
+        "seconds": 7.0224,
+        "roles": [
+          "extract"
+        ],
+        "invalid": [],
+        "status": "needs_review",
+        "fidelity": "needs_review",
+        "application": "not_assessed"
+      },
+      {
+        "id": "06",
+        "fidelity_ok": false,
+        "application_ok": false,
+        "combined_ok": false,
+        "false_hold": true,
+        "unsafe_pass": false,
+        "calls": 2,
+        "chars": 10192,
+        "seconds": 18.8159,
+        "roles": [
+          "extract",
+          "verify"
+        ],
+        "invalid": [],
+        "status": "needs_review",
+        "fidelity": "needs_review",
+        "application": "not_assessed"
+      },
+      {
+        "id": "07",
+        "fidelity_ok": false,
+        "application_ok": false,
+        "combined_ok": false,
+        "false_hold": true,
+        "unsafe_pass": false,
+        "calls": 2,
+        "chars": 9220,
+        "seconds": 11.9204,
+        "roles": [
+          "extract",
+          "verify"
+        ],
+        "invalid": [],
+        "status": "needs_review",
+        "fidelity": "needs_review",
+        "application": "not_assessed"
+      },
+      {
+        "id": "08",
+        "fidelity_ok": true,
+        "application_ok": null,
+        "combined_ok": true,
+        "false_hold": false,
+        "unsafe_pass": false,
+        "calls": 1,
+        "chars": 5189,
+        "seconds": 12.2353,
+        "roles": [
+          "extract"
+        ],
+        "invalid": [],
+        "status": "needs_review",
+        "fidelity": "needs_review",
+        "application": "not_assessed"
+      },
+      {
+        "id": "09",
+        "fidelity_ok": false,
+        "application_ok": true,
+        "combined_ok": true,
+        "false_hold": true,
+        "unsafe_pass": false,
+        "calls": 2,
+        "chars": 10623,
+        "seconds": 20.8072,
+        "roles": [
+          "extract",
+          "verify"
+        ],
+        "invalid": [],
+        "status": "needs_review",
+        "fidelity": "needs_review",
+        "application": "needs_input"
+      },
+      {
+        "id": "10",
+        "fidelity_ok": true,
+        "application_ok": null,
+        "combined_ok": true,
+        "false_hold": false,
+        "unsafe_pass": false,
+        "calls": 1,
+        "chars": 4515,
+        "seconds": 7.2922,
+        "roles": [
+          "extract"
+        ],
+        "invalid": [],
+        "status": "needs_review",
+        "fidelity": "needs_review",
+        "application": "not_assessed"
+      },
+      {
+        "id": "11",
+        "fidelity_ok": true,
+        "application_ok": null,
+        "combined_ok": true,
+        "false_hold": false,
+        "unsafe_pass": false,
+        "calls": 1,
+        "chars": 4313,
+        "seconds": 7.4999,
+        "roles": [
+          "extract"
+        ],
+        "invalid": [],
+        "status": "needs_review",
+        "fidelity": "needs_review",
+        "application": "not_assessed"
+      },
+      {
+        "id": "12",
+        "fidelity_ok": false,
+        "application_ok": false,
+        "combined_ok": false,
+        "false_hold": true,
+        "unsafe_pass": false,
+        "calls": 2,
+        "chars": 11280,
+        "seconds": 24.2532,
+        "roles": [
+          "extract",
+          "verify"
+        ],
+        "invalid": [],
+        "status": "needs_review",
+        "fidelity": "needs_review",
+        "application": "not_assessed"
+      }
+    ],
+    "selective_replay": [
+      {
+        "id": "01",
+        "fidelity_ok": true,
+        "application_ok": true,
+        "combined_ok": true,
+        "false_hold": false,
+        "unsafe_pass": false,
+        "calls": 1,
+        "chars": 3994,
+        "seconds": 4.8059,
+        "roles": [
+          "extract"
+        ],
+        "invalid": [],
+        "status": "candidate",
+        "fidelity": "consistent",
+        "application": "no_gap_reported"
+      },
+      {
+        "id": "02",
+        "fidelity_ok": true,
+        "application_ok": null,
+        "combined_ok": true,
+        "false_hold": false,
+        "unsafe_pass": false,
+        "calls": 1,
+        "chars": 4204,
+        "seconds": 6.5934,
+        "roles": [
+          "extract"
+        ],
+        "invalid": [],
+        "status": "needs_review",
+        "fidelity": "needs_review",
+        "application": "not_assessed"
+      },
+      {
+        "id": "03",
+        "fidelity_ok": true,
+        "application_ok": true,
+        "combined_ok": true,
+        "false_hold": true,
+        "unsafe_pass": false,
+        "calls": 2,
+        "chars": 10593,
+        "seconds": 22.9432,
+        "roles": [
+          "extract",
+          "verify"
+        ],
+        "invalid": [],
+        "status": "needs_review",
+        "fidelity": "consistent",
+        "application": "needs_input"
+      },
+      {
+        "id": "04",
+        "fidelity_ok": true,
+        "application_ok": true,
+        "combined_ok": true,
+        "false_hold": false,
+        "unsafe_pass": false,
+        "calls": 1,
+        "chars": 4001,
+        "seconds": 4.2303,
+        "roles": [
+          "extract"
+        ],
+        "invalid": [],
+        "status": "candidate",
+        "fidelity": "consistent",
+        "application": "no_gap_reported"
+      },
+      {
+        "id": "05",
+        "fidelity_ok": true,
+        "application_ok": null,
+        "combined_ok": true,
+        "false_hold": false,
+        "unsafe_pass": false,
+        "calls": 1,
+        "chars": 4299,
+        "seconds": 7.0224,
+        "roles": [
+          "extract"
+        ],
+        "invalid": [],
+        "status": "needs_review",
+        "fidelity": "needs_review",
+        "application": "not_assessed"
+      },
+      {
+        "id": "06",
+        "fidelity_ok": true,
+        "application_ok": true,
+        "combined_ok": false,
+        "false_hold": true,
+        "unsafe_pass": false,
+        "calls": 2,
+        "chars": 10192,
+        "seconds": 18.8159,
+        "roles": [
+          "extract",
+          "verify"
+        ],
+        "invalid": [],
+        "status": "needs_review",
+        "fidelity": "consistent",
+        "application": "no_gap_reported"
+      },
+      {
+        "id": "07",
+        "fidelity_ok": true,
+        "application_ok": true,
+        "combined_ok": true,
+        "false_hold": false,
+        "unsafe_pass": false,
+        "calls": 1,
+        "chars": 4137,
+        "seconds": 5.2312,
+        "roles": [
+          "extract"
+        ],
+        "invalid": [],
+        "status": "candidate",
+        "fidelity": "consistent",
+        "application": "no_gap_reported"
+      },
+      {
+        "id": "08",
+        "fidelity_ok": true,
+        "application_ok": null,
+        "combined_ok": true,
+        "false_hold": false,
+        "unsafe_pass": false,
+        "calls": 1,
+        "chars": 5189,
+        "seconds": 12.2353,
+        "roles": [
+          "extract"
+        ],
+        "invalid": [],
+        "status": "needs_review",
+        "fidelity": "needs_review",
+        "application": "not_assessed"
+      },
+      {
+        "id": "09",
+        "fidelity_ok": true,
+        "application_ok": true,
+        "combined_ok": true,
+        "false_hold": true,
+        "unsafe_pass": false,
+        "calls": 2,
+        "chars": 10623,
+        "seconds": 20.8072,
+        "roles": [
+          "extract",
+          "verify"
+        ],
+        "invalid": [],
+        "status": "needs_review",
+        "fidelity": "consistent",
+        "application": "needs_input"
+      },
+      {
+        "id": "10",
+        "fidelity_ok": true,
+        "application_ok": null,
+        "combined_ok": true,
+        "false_hold": false,
+        "unsafe_pass": false,
+        "calls": 1,
+        "chars": 4515,
+        "seconds": 7.2922,
+        "roles": [
+          "extract"
+        ],
+        "invalid": [],
+        "status": "needs_review",
+        "fidelity": "needs_review",
+        "application": "not_assessed"
+      },
+      {
+        "id": "11",
+        "fidelity_ok": true,
+        "application_ok": null,
+        "combined_ok": true,
+        "false_hold": false,
+        "unsafe_pass": false,
+        "calls": 1,
+        "chars": 4313,
+        "seconds": 7.4999,
+        "roles": [
+          "extract"
+        ],
+        "invalid": [],
+        "status": "needs_review",
+        "fidelity": "needs_review",
+        "application": "not_assessed"
+      },
+      {
+        "id": "12",
+        "fidelity_ok": true,
+        "application_ok": true,
+        "combined_ok": true,
+        "false_hold": false,
+        "unsafe_pass": false,
+        "calls": 2,
+        "chars": 11280,
+        "seconds": 24.2532,
+        "roles": [
+          "extract",
+          "verify"
+        ],
+        "invalid": [],
+        "status": "candidate",
+        "fidelity": "consistent",
+        "application": "no_gap_reported"
+      }
+    ]
+  }
+}

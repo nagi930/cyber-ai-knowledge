@@ -61,19 +61,27 @@ async def _run(model, role, instructions, payload, tools=(), output=None):
     return result.unwrap()
 
 
-async def read_claims(kb, request, *, extractor, reviewer):
-    """Run two tool-free sessions. A separate client need not mean a different model."""
+async def read_claims(kb, request, *, extractor, reviewer=None, policy="paired",
+                      purpose="reference", impacts=()):
+    """'paired' preserves the earlier two-reader API. 'selective' chooses after extraction."""
+    check(extractor is not None, "extractor required")
     check(extractor is not reviewer, "use separate model clients")
 
     def reader(client, role):
         async def read(prompt, material, spec):
             return await _run(client, role, prompt, material, output=ReadingCodec(spec))
         return read
-    return await analyze(kb, request, reader(extractor, "extract"), reader(reviewer, "verify"))
+    second = reader(reviewer, "verify") if reviewer is not None else None
+    return await analyze(kb, request, reader(extractor, "extract"), second,
+                         policy=policy, purpose=purpose, impacts=impacts)
 
 
-async def run_l4(kb, question, *, model, prefetch=None, claim_input=None, extractor=None, reviewer=None):
+async def run_l4(kb, question, *, model, prefetch=None, claim_input=None, extractor=None, reviewer=None,
+                 policy="selective", purpose="reference", impacts=()):
     """Run one selected L4. A blocked reading cannot be overruled by model prose."""
+    check(policy in ("selective", "always"), "unknown L4 review policy")
+    if claim_input is None:
+        check(purpose == "reference" and not impacts, "supply claim_input for a risk assessment")
     if claim_input is not None and prefetch is not None and "claim_input" in prefetch:
         check(prefetch["claim_input"] == claim_input, "conflicting claim inputs")
         prefetch = {k: v for k, v in prefetch.items() if k != "claim_input"}
@@ -84,8 +92,8 @@ async def run_l4(kb, question, *, model, prefetch=None, claim_input=None, extrac
         payload["context"] = {k: v for k, v in packet.items() if k not in ("system", "tools")}
     result = {"task": packet["id"], "review_required": True}
     if claim_input is not None:
-        check(extractor is not None and reviewer is not None, "two model clients required")
-        review = await read_claims(kb, claim_input, extractor=extractor, reviewer=reviewer)
+        review = await read_claims(kb, claim_input, extractor=extractor, reviewer=reviewer,
+                                   policy=policy, purpose=purpose, impacts=impacts)
         result["review"] = review
         if review["status"] != "candidate":
             return {**result, "status": "needs_review"}

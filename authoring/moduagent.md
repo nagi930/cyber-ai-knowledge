@@ -2,7 +2,7 @@
 id: GUIDE-MODUAGENT
 type: guide
 status: reviewed
-version: 0.18.0
+version: 0.19.0
 updated: '2026-12-23'
 ---
 
@@ -53,7 +53,7 @@ python3 examples/claim_check.py --live
 
 이 예제는 같은 모델을 서로 다른 세션에서 사용한다. 서로의 답을 보지 않아도 같은 모델이 같은 조건을 놓칠 수 있다. 중요한 결정에는 다른 모델이나 사람이 원문을 따로 확인하는 절차를 둔다.
 
-아래 코드는 독립 검토를 통과한 자료만 L4에 전달한다. `editor`, `extractor`, `reviewer`는 호출자가 준비한 모델 클라이언트다. `prefetch` 인수를 빼면 L4가 직접 도구를 호출한다. `prefetch={}`를 주면 워커가 공통 근거를 미리 조회한다.
+아래 코드는 등록, 개정, 검토 중 선택한 업무에서 비교 가능한 후보만 L4에 전달한다. `editor`, `extractor`, `reviewer`는 호출자가 준비한 모델 클라이언트다. `prefetch` 인수를 빼면 L4가 직접 도구를 호출한다. `prefetch={}`를 주면 워커가 공통 근거를 미리 조회한다.
 
 ```python
 from knowledge import Knowledge
@@ -69,10 +69,26 @@ async def review(editor, extractor, reviewer):
             "source_ids": ["SRC-RECORD"],
         },
         prefetch={"id": "KM-ID"},
+        purpose="reference", policy="selective", impacts=["scope"],
     )
 ```
 
-이미 등록한 지식은 `claim_input={"id": "KM-CLAIM"}`처럼 넘긴다. `run_l4`의 `claim_input`은 두 모델을 실행한다. `Knowledge.prefetch`의 `claim_input`은 [번호를 붙인 자료](tools.md#본문에서-주장을-찾는-절차)만 만든다. 직접 조회할 도구와 검토할 입력을 구별한다.
+이미 등록한 지식은 `claim_input={"id": "KM-CLAIM"}`처럼 넘긴다. `run_l4`의 `claim_input`은 추출과 필요시 별도 검토를 실행한다. 이 인수를 생략하면 기존 L4 실행만 한다. `Knowledge.prefetch`의 `claim_input`은 [번호를 붙인 자료](tools.md#본문에서-주장을-찾는-절차)만 만든다. 직접 조회할 도구와 검토할 입력을 구별한다.
+
+## 검토 방식 선택
+
+먼저 호스트가 [검토 목적과 위험도](../knowledge-management/L3/quality/독립%20검토가%20필요한%20변경.md)를 지정한다. 모델은 이 설정을 변경할 수 없다.
+
+- `run_l4`의 기본값인 `policy="selective"`에서는 출처가 부족하면 호출하지 않는다. 첫 추출에서 문제가 확인되면 추가 검토를 멈춘다. 정상적인 단순 기록은 그 결과로 비교한다. 확인할 위험이 남으면 검토자가 같은 원문으로 반례를 찾는다. `policy="always"`는 자료가 준비됐을 때 두 역할을 모두 실행한다.
+- `purpose="reference"`는 문구와 근거를 검토한다. `purpose="operation"`은 업무 적용 준비까지 요청한다. 이때 독립 검토와 필수 정보 확인을 거쳐야 제안으로 진행한다. 실제 업무 도구는 실행하지 않는다.
+- 자료만으로 알 수 없는 위험은 `impacts`에 넣는다. 적용 범위 `scope`, 권한 `rights`, 기한 `deadline`, 계산 `calculation`, 자동 처리 `automation`, 기준 변경 `rule_change`, 다수의 사용처 `many_users`, 복구가 어려운 조치 `hard_to_reverse`, 영향 미확인 `unknown` 중 하나 이상을 사용한다. 이 값은 검토를 추가하는 방향으로만 작동한다.
+- `read_claims`만 호출하면 기존 두 응답 형식인 `paired`를 기본으로 사용한다. 새 역할과 평가 결과를 사용하려면 `policy="selective"` 또는 `policy="always"`를 지정한다. `paired`는 업무 적용 가능성을 평가하지 않는다.
+
+[선택 코드](../review_policy.py)는 대상 분야의 출처 수와 발췌 여부, 지식의 계층 및 유형, 여러 업무에서의 사용 여부, 본문과 출처의 제한 표현, 추출한 조건과 예외를 확인한다. 같은 대상 이름을 유일한 조건으로 중복 기록한 단순 사실에는 추가 검토가 생략될 수 있다. 문구 검색으로 모든 위험을 찾을 수는 없다. 업무 영향이 불명확하면 `unknown`을 명시한다.
+
+실행 후 `route.decision`이 `single`이면 한 번 대조했고 `independent`이면 독립 검토가 필요했던 건이다. `hold`는 자료 보완이 먼저라는 뜻이다. `route.roles_run`은 요청한 역할이며 `readings`에는 인용 검사까지 통과한 답변이 들어 있다. `reviewer_required`이면 별도 검토자 연결이 필요하다. 검토자가 없어도 단일 결과만으로 제안하는 예외는 없다.
+
+[두 역할의 지시문](../review_prompts.py)에서 추출자는 주장과 근거를 정리한다. 검토자는 첫 답을 보지 않고 원자료부터 읽는다. `checks`에 시험한 입력과 결과를 남기고 `application.gaps`에는 실제 적용에 필요한 추가 자료를 남긴다. 이 기록은 검토자의 설명이다. 계산이나 데이터베이스 질의를 실제 수행했다는 증거로 사용하지 않는다.
 
 ## 도입 판단과 검증 범위
 

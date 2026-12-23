@@ -7,6 +7,7 @@ import re
 from yaml import YAMLError
 
 from agent import TEXT, check_args, schema
+from claim_match import compare_readings
 from preservation import bind, fingerprint
 from taxonomy import check, valid
 
@@ -164,62 +165,120 @@ def missing_limits(packet, facts):
                     break
 
 
-def differences(left, right):
-    """Match by statement location, preserving multiple claims on the same passage."""
-    def index(facts):
-        locations = defaultdict(list)
-        for fact in facts:
-            anchor = tuple(sorted({p["unit"] for p in fact["statement"]}))
-            locations[anchor].append(fact)
-        return locations
-    a, b = index(left), index(right)
-    for anchor in sorted(a.keys() | b.keys()):
-        if a[anchor] != b[anchor]:
-            fields = ["claims"]
-            if len(a[anchor]) == len(b[anchor]) == 1:
-                fields = [k for k, v in a[anchor][0].items() if v != b[anchor][0][k]]
-            yield dict(code="disagreement", units=list(anchor), fields=fields,
-                       extract=a[anchor], verify=b[anchor])
+def validate_pass(packet, role, raw, spec):
+    check(role in ("extract", "verify"), "unknown role")
+    check_args(spec, raw)
+    src = {k for entry in packet["sources"] for k in entry["units"]}
+    for gap in raw.get("application", []):
+        check(gap["unit"] in src, "unknown application source")
+    for test in raw.get("checks", []):
+        check(test["unit"] in packet["document"]["units"] and test["source_unit"] in src,
+              "unknown test location")
+        verdict = test["outcome"]
+        check(verdict in ("agree","conflict","unknown","application_gap"), "invalid outcome")
+        if verdict in ("conflict","unknown"):
+            check(any(q["unit"] in (test["unit"],test["source_unit"]) for q in raw["issues"]),
+                  "counterexample without issue")
+        if verdict == "application_gap":
+            check(any(gap["unit"] == test["source_unit"] for gap in raw["application"]),
+                  "missing application gap")
+    basic = {k:raw[k] for k in READING["properties"]}
+    return inspect_reading(packet, basic)
 
 
-async def analyze(kb, request, extract, verify):
-    """The host owns the two callbacks, input snapshot, comparison and publication boundary."""
-    args = deepcopy(request)
+def literal_copy(kb, args, packet):
+    """This only attests to identical full text, never to the model's interpretation."""
+    if "text" not in args or not packet["sources"] or packet["unavailable"]:
+        return False
+    if any(s["kind"] != "original" for s in packet["sources"]):
+        return False
+    text = " ".join(kb.source(s["id"])["content"] for s in packet["sources"])
+    return args["text"] == text
+
+
+async def analyze(kb, request, extract, verify=None, *, policy="paired", purpose="reference", impacts=()):
+    """Compare blind readings. The host controls routing, validation and the final gate."""
+    from review_policy import options, reasons
+    from review_prompts import EDITOR, REVIEWER, EXTRACT, VERIFY
+
+    options(policy, purpose, impacts)
+    args, impacts = deepcopy(request), tuple(impacts)
     packet = kb.call("claim_material", args)
+    route = dict(policy=policy, decision="hold", reasons=[], roles_run=[])
+    application = dict(status="not_assessed", gaps=[])
     report = dict(status="needs_review", review_required=True, material=packet, problems=[],
-                  candidates=[], readings={})
+                  candidates=[], readings={}, route=route, fidelity="not_checked",
+                  purpose=purpose, application=application, checks=[], wording=[],
+                  interpretation="not_checked", literal_copy=False)
     problems = report["problems"]
     if not packet["sources"] or packet["unavailable"]:
         problems.append(dict(code="insufficient_source"))
+        route["reasons"] = ["insufficient_source"]
         return report
+
     results = {}
     for role, reader in (("extract", extract), ("verify", verify)):
+        if role == "verify":
+            if policy == "selective" and problems:
+                route["reasons"] = sorted({p["code"] for p in problems})
+                break
+            flags = reasons(kb, packet, results.get("extract", []), purpose, impacts)
+            if policy == "selective" and not flags:
+                route.update(decision="single", reasons=["simple_reference"])
+                break
+            route.update(decision="independent", reasons=flags or ["explicit_review"])
+            if reader is None or reader is extract:
+                problems.append(dict(code="reviewer_required"))
+                break
+        prompt, spec = (EDITOR, EXTRACT) if role == "extract" else (REVIEWER, VERIFY)
+        if policy == "paired":
+            prompt, spec = INSTRUCTIONS[role] + CONTRACT, READING
+        route["roles_run"].append(role)
         try:
-            raw = await reader(INSTRUCTIONS[role] + CONTRACT, deepcopy(packet), deepcopy(READING))
+            raw = deepcopy(await reader(prompt, deepcopy(packet), deepcopy(spec)))
         except Exception as exc:
             problems.append(dict(code="reader_failed", role=role, error=type(exc).__name__))
             continue
         try:
-            results[role] = inspect_reading(packet, deepcopy(raw))
+            results[role] = validate_pass(packet, role, raw, spec)
         except ValueError as exc:
             problems.append(dict(code="invalid_reading", role=role, reason=str(exc)))
             continue
-        report["readings"][role] = deepcopy(raw)
+        report["readings"][role] = raw
+        application["gaps"].extend(dict(role=role, **gap) for gap in raw.get("application", []))
+        report["checks"].extend(raw.get("checks", []))
         if not results[role]:
             problems.append(dict(code="no_claim", role=role))
         problems.extend(dict(code="unresolved", role=role, **q) for q in raw["issues"])
+        if role == "extract" and not problems:
+            problems.extend(missing_limits(packet, results[role]))
+
     if len(results) == 2:
-        problems.extend(differences(results["extract"], results["verify"]))
+        conflicts, report["wording"] = compare_readings(results["extract"], results["verify"])
+        problems.extend(conflicts)
         if not problems:
-            problems.extend(missing_limits(packet, results["extract"]))
+            problems.extend(missing_limits(packet, results["verify"]))
     try:
         current = kb.call("claim_material", args)
         check(current == packet, "material changed")
     except (ValueError, OSError, KeyError, YAMLError):
         problems.append(dict(code="stale_material"))
+    # Never turn differences into permission to use the disputed structured facts.
+    if not any(p["code"] == "stale_material" for p in problems):
+        report["literal_copy"] = literal_copy(kb, args, packet)
+    exact_but_disputed = (report["literal_copy"] and len(results) == 2 and bool(problems)
+                          and all(p["code"] == "disagreement" for p in problems))
+    report["interpretation"] = "needs_review" if problems else "consistent"
+    if application["gaps"]:
+        application["status"] = "needs_input"
+    elif (not problems or exact_but_disputed) and policy != "paired":
+        application["status"] = "no_gap_reported"
+    report["fidelity"] = "needs_review" if problems and not exact_but_disputed else "consistent"
+    if purpose == "operation" and application["gaps"]:
+        problems.append(dict(code="application_not_ready"))
     if not problems:
         report.update(status="candidate", candidates=results["extract"])
-        # This projection cannot represent modality and exceptions. It is only a search hint.
+        # The comparison is for retrieval only. It cannot encode all exceptions and modalities.
         claims = [{k: c[k] for k in (*FIELDS, "source_ids")} for c in report["candidates"]]
         report["comparison"] = kb.call("compare_claims", {"claims": claims})
     return report
