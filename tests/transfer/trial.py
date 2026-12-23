@@ -171,7 +171,11 @@ def replay(r, cli=False):
                 final_preview = request["arguments"]["changes"]
             stream.append(item)
             events.append(dict(request=request,**item))
-        check(digest(stream)==r["fingerprint"],"input or tool result changed "+key)
+        observed = deepcopy(stream)
+        if kb.version=="0.16.1":
+            # The recorded session ran on 0.16.0. Compare every other field exactly.
+            observed[0]["context"]["version"] = "0.16.0"
+        check(digest(observed)==r["fingerprint"],"input or tool result changed "+key)
         check(snapshot(root)==before,"unexpected model write")
         if mode=="direct" and r["changes"]:
             check(final_preview==r["changes"],"unchecked final draft")

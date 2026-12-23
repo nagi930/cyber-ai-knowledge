@@ -245,7 +245,9 @@ class Knowledge:
         if id:
             check(id in self.nodes, "unknown target knowledge ID " + id)
             packet["target"] = self.call("trace_basis", {"id": id})
-            packet["impact"] = self.call("impact", {"id": id})
+            # A target lookup does not require permission to enumerate its dependents.
+            if "impact" in self.tools:
+                packet["impact"] = self.call("impact", {"id": id})
         if impact_id is not None:
             packet["related_impact"] = self.call("impact", {"id": impact_id})
         if source_ids is not None:

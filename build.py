@@ -12,7 +12,7 @@ from agent import TOOLS
 from knowledge import Knowledge, ROOT
 from taxonomy import CORE, LEVELS, STATES, check, slug, strings, validate
 
-VERSION = "0.16.0"
+VERSION = "0.16.1"
 
 
 class UniqueLoader(yaml.SafeLoader):

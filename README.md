@@ -2,7 +2,7 @@
 id: README
 type: guide
 status: reviewed
-version: 0.16.0
+version: 0.16.1
 updated: '2026-12-23'
 ---
 
@@ -27,6 +27,18 @@ updated: '2026-12-23'
 [144회 본검증](tests/main_eval/README.md)에서는 교육, 제조, 분석 분야의 24개 요청을 두 방식으로 각각 세 번 실행했습니다. [문항별 실제 응답](tests/main_eval/answers.md)에서 어떤 조건이 결론을 바꿨는지 살펴보세요. [복합 개정 사례](tests/main_eval/answers.md#06-부분-중복-충돌과-문서-재구성)는 같은 문서 안에서도 통합할 내용과 따로 남길 내용을 어떻게 나누는지 보여 줍니다.
 
 이전 [24회 재검증 결과와 이전 버전 비교](tests/evaluation/README.md)에서 도구 사용량을 비교하고 [문항별 답변](tests/evaluation/answers.md)에서 직접 조회와 사전 조회의 판단 근거를 읽을 수 있습니다. 합성 검증 자료는 지식 색인에 들어가지 않습니다.
+
+## 변경 후에도 같은 근거를 찾는지 확인하기
+
+[공연장 물품 보관소 검증](tests/transfer/README.md)에서 반환증 확인과 재발급 접수처 안내를 분리했습니다. [이전 안내문](tests/transfer/sample/before.md)과 [AI가 작성한 초안](tests/transfer/sample/draft/cloakroom/L1/receipt/보관소%20이용%20안내.md)의 두 절을 비교할 수 있습니다. 자료는 모두 합성이며 지식관리 검색에는 포함되지 않습니다.
+
+문서가 열려도 다른 규칙을 가리킬 수 있습니다. [참조 검사기](verify_references.py)는 미리 지정한 링크 목적지와 업무별 근거 경로, 유지할 주장을 확인합니다. 아래 명령은 이 저장소의 개정 업무가 구조 변경 기준을 거쳐 문서 ID 규칙까지 이어지는지 검사합니다.
+
+```bash
+python3 verify_references.py tests/transfer/management.json
+```
+
+0.16.1에서는 영향 분석 권한이 없는 업무도 `id`를 지정해 사전 조회할 수 있습니다. [권한별 동작](authoring/tools.md#사전-조회에서-영향-분석-권한)을 확인하세요.
 
 ## 여러 분야에 적용하는 방법
 

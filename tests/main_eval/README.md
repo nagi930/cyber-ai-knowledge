@@ -91,7 +91,7 @@ updated: '2026-12-23'
 
 ## 결과 확인
 
-저장소 루트에서 실행한다. 아래 명령은 모델을 새로 호출하지 않는다. [정답표](rubric.jsonl)와 [채점 기록](results.jsonl)을 집계하고 [도구 호출](calls.jsonl)의 결과를 재현한다. 개별 실행은 번호로 확인할 수 있다. 024는 복합 변경 요청을 직접 탐색한 첫 사례다.
+[검증 당시 0.16.0](https://github.com/nagi930/cyber-ai-knowledge/tree/e22d80ccc5a524152ad1b243a5615ee2afe7e39b)을 별도 체크아웃하고 그 저장소 루트에서 실행한다. 아래 명령은 모델을 새로 호출하지 않는다. [정답표](rubric.jsonl)와 [채점 기록](results.jsonl)을 집계하고 [도구 호출](calls.jsonl)의 결과를 재현한다. 개별 실행은 번호로 확인할 수 있다. 024는 복합 변경 요청을 직접 탐색한 첫 사례다.
 
 ```bash
 sha256sum -c tests/main_eval/manifest.sha256

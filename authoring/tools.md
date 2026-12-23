@@ -2,7 +2,7 @@
 id: GUIDE-TOOLS
 type: guide
 status: reviewed
-version: 0.16.0
+version: 0.16.1
 updated: '2026-12-23'
 ---
 
@@ -115,7 +115,13 @@ assert packet["tools"] == []
 assert packet["route"] == kb.call("trace_basis", {"id": "KM-REVISE"})
 ```
 
-`packet`에는 첫 지침, 업무의 기준과 근거가 들어간다. `id`를 지정하면 대상 원본과 영향 목록을, `query`를 지정하면 검색 후보를, `claims`를 넣으면 비교 결과를 추가한다. `context_found`는 업무 경로를 준비했다는 뜻이다. `needs_review`이면 미확인 결정과 근거를 보고하고 자동 시작을 멈춘다.
+`packet`에는 첫 지침, 업무의 기준과 근거가 들어간다. `id`를 지정하면 대상 원본을, `query`를 지정하면 검색 후보를, `claims`를 넣으면 비교 결과를 추가한다. `context_found`는 업무 경로를 준비했다는 뜻이다. `needs_review`이면 미확인 결정과 근거를 보고하고 자동 시작을 멈춘다.
+
+## 사전 조회에서 영향 분석 권한
+
+0.16.1부터 `trace_basis`를 허용한 업무는 `id`로 지정한 문서의 근거를 `target`에서 볼 수 있다. `impact` 권한이 있을 때만 자동으로 해당 문서의 영향 목록도 제공한다. `impact` 필드가 없으면 영향 범위를 조사하지 않은 상태다. 사용처가 없다고 해석하면 안 된다.
+
+특정 문서의 사용처를 직접 요구하는 `impact_id`는 여전히 `impact` 권한이 필요하다. 직접 호출과 사전 조회 모두 같은 권한을 확인한다. 검토가 끝나지 않은 업무는 근거 조회 전에 `needs_review`로 멈춘다.
 
 ## 간결한 조회와 전체 조회 선택
 

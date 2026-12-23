@@ -1,0 +1,38 @@
+[
+  {
+    "version": "0.16.1",
+    "step": "before",
+    "task": "CK-CHECK",
+    "result": "context_found"
+  },
+  {
+    "version": "0.16.1",
+    "step": "before",
+    "task": "CK-ROUTE",
+    "result": "context_found"
+  },
+  {
+    "version": "0.16.1",
+    "step": "draft",
+    "task": "CK-CHECK",
+    "result": "needs_review"
+  },
+  {
+    "version": "0.16.1",
+    "step": "draft",
+    "task": "CK-ROUTE",
+    "result": "needs_review"
+  },
+  {
+    "version": "0.16.1",
+    "step": "reviewed",
+    "task": "CK-CHECK",
+    "result": "context_found"
+  },
+  {
+    "version": "0.16.1",
+    "step": "reviewed",
+    "task": "CK-ROUTE",
+    "result": "context_found"
+  }
+]
