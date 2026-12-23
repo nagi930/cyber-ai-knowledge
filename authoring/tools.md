@@ -2,7 +2,7 @@
 id: GUIDE-TOOLS
 type: guide
 status: reviewed
-version: 0.15.0
+version: 0.16.0
 updated: '2026-12-23'
 ---
 
@@ -116,6 +116,34 @@ assert packet["route"] == kb.call("trace_basis", {"id": "KM-REVISE"})
 ```
 
 `packet`에는 첫 지침, 업무의 기준과 근거가 들어간다. `id`를 지정하면 대상 원본과 영향 목록을, `query`를 지정하면 검색 후보를, `claims`를 넣으면 비교 결과를 추가한다. `context_found`는 업무 경로를 준비했다는 뜻이다. `needs_review`이면 미확인 결정과 근거를 보고하고 자동 시작을 멈춘다.
+
+## 간결한 조회와 전체 조회 선택
+
+운영 중인 호출자는 기본값 `full`을 그대로 사용할 수 있다. 많은 자료를 함께 전달하는 작업에서는 호스트가 `compact`를 선택할 수 있다. 다음 명령은 같은 판단 기준을 조회한다. 첫 명령은 현재 업무의 첫 지시문까지 포함하고 두 번째는 업무를 시작한 뒤 근거를 추가로 읽을 때 사용한다.
+
+```bash
+python3 knowledge.py --task revise --view compact prefetch '{"id":"KM-CLAIM","query":"중복"}'
+python3 knowledge-management/L4/knowledge-revision/scripts/run.py --view compact call trace_basis '{"id":"KM-REVISE"}'
+```
+
+```python
+from knowledge import Knowledge
+
+kb = Knowledge("revise", view="compact")
+context = kb.start()
+route = kb.call("trace_basis", {"id": context["id"]})
+first = kb.call("read_knowledge", {"id": "KM-CLAIM"})
+```
+
+| 자료 | 간결한 조회에서 받는 내용 |
+| --- | --- |
+| 업무의 첫 지시문 | `start`에서 전문을 받는다. 공통 경로에는 `content_in: system`으로 위치를 표시한다. |
+| 공통 판단 기준 | 판단과 예외, 반례와 보류 조건을 읽을 수 있다. 끝의 참고 링크 목록은 생략한다. |
+| 공통 L1, L2와 용어 | 첫 문단만 보낼 때 `partial`과 `excerpt`로 구분한다. 세부 조건이 필요하면 `read_knowledge`로 원본을 읽는다. |
+| 대상 분야 지식과 원자료 | 다른 분야의 원본과 출처는 줄이지 않는다. 연결과 검토 상태도 전체 자료로 계산한다. |
+| 검색 목록 | 전체 조회와 같은 순서로 ID, 제목, 상태와 역참조를 돌려준다. 경로와 점수는 생략한다. |
+
+사전 조회에서는 모델이 누락된 본문을 직접 요청할 수 없다. 공통 자료 본문의 세부 조건까지 판단에 필요하면 호스트가 해당 ID의 전문을 준비하거나 `full`을 선택한다. 파일명과 경로를 확인하는 업무도 전체 조회가 적합하다. 전달되는 글자 수는 모델 토큰 수나 처리 시간과 다르다.
 
 ## 조회 결과에서 다음 행동 고르기
 

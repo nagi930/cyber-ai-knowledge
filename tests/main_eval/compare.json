@@ -1,0 +1,30 @@
+[
+  {
+    "mode": "direct",
+    "version": "0.15.0",
+    "n": 8,
+    "chars_mean": 34919.5,
+    "calls_mean": 8.38
+  },
+  {
+    "mode": "direct",
+    "version": "0.16.0",
+    "n": 24,
+    "chars_mean": 23624.3,
+    "calls_mean": 6.38
+  },
+  {
+    "mode": "prefetch",
+    "version": "0.15.0",
+    "n": 8,
+    "chars_mean": 30813.5,
+    "calls_mean": 0
+  },
+  {
+    "mode": "prefetch",
+    "version": "0.16.0",
+    "n": 24,
+    "chars_mean": 20409.8,
+    "calls_mean": 0
+  }
+]

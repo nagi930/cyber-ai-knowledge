@@ -1,0 +1,200 @@
+{
+  "01": {
+    "task": "register",
+    "runs": 6,
+    "total": 34,
+    "minimum": 5,
+    "maximum": 6,
+    "median": 6.0,
+    "errors": 0,
+    "repeated": {},
+    "tools": {
+      "search_knowledge": 10,
+      "trace_basis": 6,
+      "read_knowledge": 6,
+      "read_source": 6,
+      "compare_claims": 6
+    }
+  },
+  "02": {
+    "task": "register",
+    "runs": 6,
+    "total": 74,
+    "minimum": 12,
+    "maximum": 13,
+    "median": 12.0,
+    "errors": 0,
+    "repeated": {},
+    "tools": {
+      "search_knowledge": 26,
+      "read_knowledge": 24,
+      "trace_basis": 6,
+      "read_source": 6,
+      "impact": 6,
+      "compare_claims": 6
+    }
+  },
+  "03": {
+    "task": "register",
+    "runs": 6,
+    "total": 55,
+    "minimum": 6,
+    "maximum": 13,
+    "median": 9.0,
+    "errors": 0,
+    "repeated": {},
+    "tools": {
+      "search_knowledge": 23,
+      "read_knowledge": 14,
+      "trace_basis": 6,
+      "read_source": 6,
+      "compare_claims": 6
+    }
+  },
+  "04": {
+    "task": "revise",
+    "runs": 6,
+    "total": 60,
+    "minimum": 9,
+    "maximum": 11,
+    "median": 10.0,
+    "errors": 0,
+    "repeated": {},
+    "tools": {
+      "search_knowledge": 23,
+      "trace_basis": 12,
+      "read_knowledge": 12,
+      "impact": 6,
+      "compare_claims": 6,
+      "assess_task": 1
+    }
+  },
+  "05": {
+    "task": "revise",
+    "runs": 6,
+    "total": 17,
+    "minimum": 2,
+    "maximum": 3,
+    "median": 3.0,
+    "errors": 0,
+    "repeated": {},
+    "tools": {
+      "trace_basis": 10,
+      "read_knowledge": 6,
+      "assess_task": 1
+    }
+  },
+  "06": {
+    "task": "revise",
+    "runs": 6,
+    "total": 71,
+    "minimum": 11,
+    "maximum": 13,
+    "median": 12.0,
+    "errors": 0,
+    "repeated": {},
+    "tools": {
+      "search_knowledge": 23,
+      "trace_basis": 18,
+      "impact": 12,
+      "read_knowledge": 12,
+      "compare_claims": 6
+    }
+  },
+  "07": {
+    "task": "review",
+    "runs": 6,
+    "total": 21,
+    "minimum": 3,
+    "maximum": 4,
+    "median": 3.5,
+    "errors": 0,
+    "repeated": {},
+    "tools": {
+      "trace_basis": 6,
+      "search_knowledge": 6,
+      "read_source": 6,
+      "assess_task": 3
+    }
+  },
+  "08": {
+    "task": "review",
+    "runs": 6,
+    "total": 73,
+    "minimum": 12,
+    "maximum": 13,
+    "median": 12.0,
+    "errors": 0,
+    "repeated": {},
+    "tools": {
+      "read_knowledge": 24,
+      "search_knowledge": 19,
+      "trace_basis": 12,
+      "assess_task": 6,
+      "impact": 6,
+      "read_source": 6
+    }
+  },
+  "09": {
+    "task": "review",
+    "runs": 6,
+    "total": 45,
+    "minimum": 7,
+    "maximum": 8,
+    "median": 7.5,
+    "errors": 0,
+    "repeated": {},
+    "tools": {
+      "trace_basis": 12,
+      "search_knowledge": 12,
+      "read_source": 12,
+      "read_knowledge": 6,
+      "assess_task": 3
+    }
+  },
+  "10": {
+    "task": "design",
+    "runs": 6,
+    "total": 38,
+    "minimum": 4,
+    "maximum": 9,
+    "median": 6.5,
+    "errors": 0,
+    "repeated": {},
+    "tools": {
+      "search_knowledge": 20,
+      "trace_basis": 12,
+      "assess_task": 6
+    }
+  },
+  "11": {
+    "task": "design",
+    "runs": 6,
+    "total": 38,
+    "minimum": 5,
+    "maximum": 8,
+    "median": 6.5,
+    "errors": 0,
+    "repeated": {},
+    "tools": {
+      "search_knowledge": 15,
+      "trace_basis": 12,
+      "assess_task": 11
+    }
+  },
+  "12": {
+    "task": "design",
+    "runs": 6,
+    "total": 59,
+    "minimum": 8,
+    "maximum": 11,
+    "median": 10.0,
+    "errors": 0,
+    "repeated": {},
+    "tools": {
+      "search_knowledge": 37,
+      "trace_basis": 12,
+      "assess_task": 10
+    }
+  }
+}

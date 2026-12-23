@@ -2,7 +2,7 @@
 id: README
 type: guide
 status: reviewed
-version: 0.15.0
+version: 0.16.0
 updated: '2026-12-23'
 ---
 
@@ -18,12 +18,15 @@ updated: '2026-12-23'
 
 | 확인할 내용 | 보완한 동작 |
 | --- | --- |
+| 한 문서에 여러 변경이 겹친 경우 | 같은 조건은 한 곳으로 모읍니다. 담당자가 다른 규칙은 별도로 남기고, 충돌하는 범위만 보류합니다. 이전 인용이 어느 문장으로 이어지는지도 확인합니다. |
 | 두 표현의 의미 | 검색 별칭과 원문이 정의한 동의어를 구분합니다. `compare_claims`는 값의 표기 차이를 `check_value`로 돌려줍니다. 기존 `conflict`에 의존하는 호출자는 이 분기를 변경해야 합니다. |
 | 실제 수정 필요성 | 원본과 뜻이 같고 수정할 문구가 없다면 초안을 만들지 않습니다. 근거가 바뀌면 직접 인용과 간접 인용을 나눠 확인합니다. |
 | 지식의 준비 상태 | 같은 결정의 초안이 있으면 검토를 이어갑니다. 업무에 필요한 근거가 연결돼도 실행 권한과 실제 입력은 별도로 확인합니다. |
 | 변경안 검사 | 구조, 본문과 주장 변경, 원문의 문자열 일치를 나눠 보여 줍니다. 근거가 주장을 뒷받침하는지는 원문과 대조합니다. |
 
-[24회 재검증 결과와 이전 버전 비교](tests/evaluation/README.md)에서 도구 사용량을 비교하고 [문항별 답변](tests/evaluation/answers.md)에서 직접 조회와 사전 조회의 판단 근거를 읽을 수 있습니다. 합성 검증 자료는 지식 색인에 들어가지 않습니다.
+[144회 본검증](tests/main_eval/README.md)에서는 교육, 제조, 분석 분야의 24개 요청을 두 방식으로 각각 세 번 실행했습니다. [문항별 실제 응답](tests/main_eval/answers.md)에서 어떤 조건이 결론을 바꿨는지 살펴보세요. [복합 개정 사례](tests/main_eval/answers.md#06-부분-중복-충돌과-문서-재구성)는 같은 문서 안에서도 통합할 내용과 따로 남길 내용을 어떻게 나누는지 보여 줍니다.
+
+이전 [24회 재검증 결과와 이전 버전 비교](tests/evaluation/README.md)에서 도구 사용량을 비교하고 [문항별 답변](tests/evaluation/answers.md)에서 직접 조회와 사전 조회의 판단 근거를 읽을 수 있습니다. 합성 검증 자료는 지식 색인에 들어가지 않습니다.
 
 ## 여러 분야에 적용하는 방법
 
@@ -99,7 +102,13 @@ python3 knowledge.py call impact '{"id":"KM-CLAIM"}'
 python3 knowledge.py call assess_task '{"decisions":["match-claim","confirm-archive"]}'
 ```
 
-마지막 예에서 `match-claim`은 기존 기준을 찾고, 가상의 `confirm-archive`는 비어 있는 결정으로 표시됩니다. [도구 연동 안내](authoring/tools.md)에서 직접 탐색과 사전 조회 예시를 확인할 수 있습니다.
+[간결한 조회](authoring/tools.md#간결한-조회와-전체-조회-선택)를 쓰려면 `--view compact`를 지정합니다. 업무의 첫 지시문을 다시 보내지 않고 공통 참고 자료의 일부를 발췌합니다. 다른 분야에서 검토하는 원본과 원자료는 그대로 제공합니다. 기본값은 전체 조회인 `full`입니다.
+
+```bash
+python3 knowledge.py --task revise --view compact prefetch '{"id":"KM-CLAIM","query":"중복"}'
+```
+
+위의 `assess_task` 예에서 `match-claim`은 기존 기준을 찾고, 가상의 `confirm-archive`는 비어 있는 결정으로 표시됩니다. [도구 연동 안내](authoring/tools.md)에서 직접 탐색과 사전 조회 예시를 확인할 수 있습니다.
 
 이 저장소는 첫 프롬프트, 조회와 비교 도구, 초안 검사 코드를 제공합니다. 자연어 해석과 본문 작성에는 사용하는 AI 에이전트의 모델을 연결합니다. 실습은 네트워크나 모델 호출 없이 재현됩니다. 도구는 원본 수정이나 GitHub 발행을 수행하지 않습니다.
 

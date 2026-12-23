@@ -1,0 +1,31 @@
+{
+  "total": 144,
+  "passed": 144,
+  "by_task_mode": {
+    "design/direct": 18,
+    "design/prefetch": 18,
+    "register/direct": 18,
+    "register/prefetch": 18,
+    "review/direct": 18,
+    "review/prefetch": 18,
+    "revise/direct": 18,
+    "revise/prefetch": 18
+  },
+  "both_passed": [
+    72,
+    72
+  ],
+  "stable": [
+    48,
+    48
+  ],
+  "same_decision": [
+    72,
+    72
+  ],
+  "weak": [],
+  "failures": [],
+  "critical": [],
+  "adjudicated": [],
+  "eligible": true
+}

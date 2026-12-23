@@ -15,7 +15,9 @@ TASKS = {"register": "knowledge-registration", "revise": "knowledge-revision",
 
 
 class Knowledge:
-    def __init__(self, task="register", domain=DEFAULT, root=ROOT, catalog=None, *, target_domain=None):
+    def __init__(self, task="register", domain=DEFAULT, root=ROOT, catalog=None, *, target_domain=None, view="full"):
+        check(view in ("compact", "full"), "invalid view")
+        self.view = view
         self.root = Path(root)
         data = catalog if catalog is not None else json.loads((self.root / "catalog.json").read_text("utf-8"))
         validate(data["nodes"], data["sources"], data["types"], TOOLS)
@@ -24,7 +26,7 @@ class Knowledge:
         if target_domain is not None:
             check(domain == DEFAULT and slug(target_domain), "select a knowledge-management task")
             if target_domain != DEFAULT:
-                self.manager = Knowledge(task, DEFAULT, self.root, data)
+                self.manager = Knowledge(task, DEFAULT, self.root, data, view=view)
                 check(self.manager.entry, "no reviewed management task")
                 domain = target_domain
         self.reserved_ids = set(data["nodes"]) | set(data["sources"]) | {r["id"] for r in data["types"].values()}
@@ -50,6 +52,9 @@ class Knowledge:
         if self.manager:
             prompt += (f"\n\n이번 작업의 대상 분야는 `{self.domain}`이다. 지식관리 기준은 편집 방법을 정한다. "
                        "분야별 주장과 결정은 대상 분야의 근거로만 판단한다. 근거가 없으면 보류한다.")
+        if self.view == "compact" and state["ready"]:
+            prompt += ("\n\n간결한 조회를 사용한다. 공통 기준의 참고 문서는 일부만 표시될 수 있다. "
+                       "직접 조회에서는 read_knowledge로 원문을 열 수 있다. 사전 조회 자료가 부족하면 필요한 ID와 조건을 명시한다.")
         return deepcopy({"task_domain": self.entry["domain"], "target_domain": self.domain,
                          "runner": runner, "task": self.task, "id": self.entry["id"], "version": self.version,
                          "system": prompt if state["ready"] else "",
@@ -90,6 +95,10 @@ class Knowledge:
         if not results:
             response["next"] = ("원자료와 이를 인용한 문서를 확인한다." if response.get("source_hits") else
                                 "조회 범위를 확인하고 핵심어 또는 다른 명칭으로 찾는다. 같은 빈 검색은 반복하지 않는다.")
+        if self.view == "compact":
+            for row in response["results"] + response.get("source_hits", []):
+                row.pop("path", None)
+                row.pop("score", None)
         return response
 
     def trace(self, id):
@@ -117,6 +126,31 @@ class Knowledge:
         visit(id)
         return {"root": id, "nodes": list(seen.values()), "shared": list(refs.values()),
                 "sources": list(sources.values()), "missing_decisions": missing}
+
+    def _trace_view(self, id):
+        route = self.trace(id)
+        # Never compress a target, its sources, or the internal readiness check.
+        if self.view != "compact" or not self.entry or id != self.entry["id"] or self.domain != DEFAULT:
+            return route
+        route["view"] = "compact"
+        for row in route["nodes"] + route["shared"]:
+            for field in ("aliases", "tags", "legacy_paths", "runner", "tools", "path"):
+                row.pop(field, None)
+            if row["id"] == id:
+                row.pop("content")
+                row["content_in"] = "system"
+            elif row.get("level") == "L3":
+                text, marker, _ = row["content"].partition("\n## 함께 읽을 원본\n")
+                if marker:
+                    row["content"] = text.rstrip()
+                    row["links_omitted"] = True
+            else:
+                text, rest, _ = row["content"].partition("\n\n")
+                if rest:
+                    row["excerpt"] = text
+                    row.pop("content")
+                    row["partial"] = True
+        return route
 
     def assess_task(self, decisions=None, basis=None):
         current = decisions is None and basis is None
@@ -198,7 +232,7 @@ class Knowledge:
         if name == "compare_claims":
             return compare(self, arguments["claims"], self.domain)
         handler = {"search_knowledge": self.search, "read_knowledge": self.read,
-                   "read_source": self.source, "trace_basis": self.trace,
+                   "read_source": self.source, "trace_basis": self._trace_view,
                    "impact": self.impact, "assess_task": self.assess_task}[name]
         return handler(**arguments)
 
@@ -239,12 +273,13 @@ def main():
     p.add_argument("command", choices=["start", "check", "call", "prefetch"])
     p.add_argument("args", nargs="*")
     p.add_argument("--task", default="register")
+    p.add_argument("--view", choices=["full", "compact"], default="full")
     p.add_argument("--domain", default=DEFAULT)
     p.add_argument("--target-domain", help="지식관리 도구로 검토할 분야")
     args = p.parse_args()
     if args.target_domain is not None and args.command == "check":
         p.error("use check --domain to check a domain's own tasks")
-    kb = Knowledge(args.task, args.domain, target_domain=args.target_domain)
+    kb = Knowledge(args.task, args.domain, target_domain=args.target_domain, view=args.view)
     if args.command == "check":
         statuses = {task: Knowledge(task, kb.domain).assess_task() for _, task in kb.tasks}
         print(json.dumps({"items": len(kb.nodes), "tasks": statuses}, ensure_ascii=False, indent=2))

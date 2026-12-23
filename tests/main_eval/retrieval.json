@@ -1,0 +1,64 @@
+{
+  "direct": {
+    "compact": {
+      "runs": 72,
+      "initial_chars": 462267,
+      "result_chars": 1292734,
+      "errors": 0,
+      "search": 214,
+      "empty": 62,
+      "empty_incoming": 27,
+      "preview": 0,
+      "calls": 585,
+      "unavailable": 0,
+      "explicit_reads": 146,
+      "chars": 1755001,
+      "reread": 9,
+      "reread_chars": 3471
+    },
+    "full": {
+      "runs": 72,
+      "initial_chars": 453987,
+      "result_chars": 2072508,
+      "errors": 0,
+      "search": 214,
+      "empty": 62,
+      "empty_incoming": 27,
+      "preview": 0,
+      "calls": 585,
+      "unavailable": 0,
+      "explicit_reads": 146,
+      "chars": 2526495,
+      "reread": 9,
+      "reread_chars": 3471
+    }
+  },
+  "prefetch": {
+    "compact": {
+      "runs": 72,
+      "initial_chars": 1461033,
+      "result_chars": 0,
+      "errors": 0,
+      "search": 0,
+      "empty": 0,
+      "empty_incoming": 0,
+      "preview": 0,
+      "calls": 0,
+      "unavailable": 0,
+      "chars": 1461033
+    },
+    "full": {
+      "runs": 72,
+      "initial_chars": 2229231,
+      "result_chars": 0,
+      "errors": 0,
+      "search": 0,
+      "empty": 0,
+      "empty_incoming": 0,
+      "preview": 0,
+      "calls": 0,
+      "unavailable": 0,
+      "chars": 2229231
+    }
+  }
+}
