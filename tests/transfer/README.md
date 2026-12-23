@@ -67,7 +67,7 @@ updated: '2026-12-23'
 
 [수정 전 검증 커밋](https://github.com/nagi930/cyber-ai-knowledge/tree/2c96607487b7df73b5e4931c23df8227ccdd277b)에서 `sha256sum -c tests/transfer/manifest.sha256`으로 당시 지문과 대조할 수 있다. 모델 16회는 이때 사용한 0.16.0의 결과다. 0.16.1에서 같은 기록을 재생할 때는 첫 입력의 프로그램 버전만 당시 값으로 맞추고 나머지 입력과 모든 도구 결과가 일치하는지 확인한다. 권한 수정은 별도 `worker.py`로 현재 버전 그대로 검사한다.
 
-저장소 루트에서 실행한다. 새 모델 호출 없이 기록된 도구 요청을 다시 실행하고 입력과 반환값을 대조한다. 개별 실행은 `--inspect 03`처럼 번호를 선택한다.
+아래 명령은 [0.16.1 검증 커밋](https://github.com/nagi930/cyber-ai-knowledge/tree/ee6e0421a0688e85c384395f92afe7a176e37c32)을 별도 체크아웃하고 그 저장소 루트에서 실행한다. 0.17.0부터는 지침과 도구가 달라졌으므로 [자동 보존 검사](../preservation/README.md)에서 당시 제안을 다시 확인한다. 아래 명령은 새 모델 호출 없이 기록된 도구 요청을 다시 실행하고 입력과 반환값을 대조한다. 개별 실행은 `--inspect 03`처럼 번호를 선택한다.
 
 ```bash
 python3 -B tests/transfer/trial.py

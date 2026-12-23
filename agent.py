@@ -98,9 +98,14 @@ def compare(kb, claims, domain):
             "note": "값이 다르면 원문의 정의, 단위와 범위를 대조한다. check_value만으로 충돌을 확정하지 않는다."}
 
 
-def preview(kb, changes, reason):
+def preview(kb, changes, reason, baseline_id=None):
     """Validate the entire projected collection in memory. Never write supplied content."""
     from build import collect, parse
+    from knowledge import Knowledge
+    from preservation import audit, bind
+    original_state = bind(kb)
+    if baseline_id is not None:
+        check(original_state["fingerprint"] == baseline_id, "stale baseline, capture again")
     check(reason.strip() and 1 <= len(changes) <= 12, "reason and 1 to 12 edits required")
     overlay, ids, diffs, impact, evidence = {}, set(), [], {}, {}
     for item in changes:
@@ -163,7 +168,11 @@ def preview(kb, changes, reason):
                                 or s.get("evidence_kind") == "locator"]})
         evidence[key] = {"claims": checks, "body_changed": before.get("content") != after["content"],
                          "removed_claims": [c for c in before.get("claims", []) if c not in after.get("claims", [])]}
-    return {"status": "review_required", "written": False, "reason": reason,
+    projected = Knowledge(domain=kb.domain, root=kb.root, catalog=candidate)
+    preservation = audit(original_state, projected)
+    return {"status": "blocked" if preservation["status"]=="blocked" else "review_required",
+            "written": False, "reason": reason,
+            "preservation": preservation,
             "structure": "passed", "meaning": "unverified", "evidence": evidence,
             "note": "원문에 같은 문자열이 있어도 의미와 권한은 별도 검토한다. 본문 변경과 삭제한 주장도 확인한다.",
             "impact": impact, "ids": sorted(ids), "diff": "\n".join(diffs)}
@@ -190,8 +199,10 @@ TOOLS = {
                           decisions=LIST, basis=LIST),
     "compare_claims": schema("범위와 출처를 비교한다. check_value는 표현 차이이므로 원문을 대조한다.", ("claims",),
                              claims={"type": "array", "minItems": 1, "maxItems": 25, "items": CLAIM}),
-    "preview_change": schema("실제 수정 시 현재 expected_version과 버전을 올린 draft 전체를 준다. 구조와 차이만 검사하며 저장하지 않는다.",
-                             ("reason", "changes"), reason=TEXT,
+    "preservation_plan": schema("수정 전에 사실, 인용 위치와 사용처를 확인한다. 대상 분야의 문서 ID만 받는다.",
+                                ("ids",), ids={**LIST, "minItems": 1, "maxItems": 12}),
+    "preview_change": schema("기존 파일은 expected_version과 버전을 올린 draft 전체를 준다. 앞서 받은 fingerprint는 baseline_id에 쓴다. preservation과 구조를 검사하며 저장하지 않는다.",
+                             ("reason", "changes"), reason=TEXT, baseline_id=TEXT,
                              changes={"type": "array", "minItems": 1, "maxItems": 12, "items": EDIT})
 }
 

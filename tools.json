@@ -184,12 +184,39 @@
     }
   },
   {
+    "name": "preservation_plan",
+    "description": "수정 전에 사실, 인용 위치와 사용처를 확인한다. 대상 분야의 문서 ID만 받는다.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true,
+          "minItems": 1,
+          "maxItems": 12
+        }
+      },
+      "required": [
+        "ids"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
     "name": "preview_change",
-    "description": "실제 수정 시 현재 expected_version과 버전을 올린 draft 전체를 준다. 구조와 차이만 검사하며 저장하지 않는다.",
+    "description": "기존 파일은 expected_version과 버전을 올린 draft 전체를 준다. 앞서 받은 fingerprint는 baseline_id에 쓴다. preservation과 구조를 검사하며 저장하지 않는다.",
     "parameters": {
       "type": "object",
       "properties": {
         "reason": {
+          "type": "string",
+          "minLength": 1
+        },
+        "baseline_id": {
           "type": "string",
           "minLength": 1
         },

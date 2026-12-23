@@ -40,7 +40,7 @@ class Knowledge:
         self.entry = self.nodes.get(self.tasks.get((domain, self.task)))
         if self.manager:
             self.task, self.entry = self.manager.task, self.manager.entry
-        self.tools = self.entry["tools"] if self.entry else [t for t in TOOLS if t not in ("preview_change", "draft_criterion")]
+        self.tools = self.entry["tools"] if self.entry else [t for t in TOOLS if t not in ("preview_change", "draft_criterion", "preservation_plan")]
         self.version = data["version"]
 
     def start(self):
@@ -225,6 +225,9 @@ class Knowledge:
             key = arguments["id"]
             if key in self.manager.nodes or key in self.manager.sources:
                 return self.manager.call(name, arguments)
+        if name == "preservation_plan":
+            from preservation import outline
+            return outline(self, **arguments)
         if name == "draft_criterion":
             return draft_criterion(self, **arguments)
         if name == "preview_change":
@@ -248,6 +251,9 @@ class Knowledge:
             # A target lookup does not require permission to enumerate its dependents.
             if "impact" in self.tools:
                 packet["impact"] = self.call("impact", {"id": id})
+        if "preservation_plan" in self.tools and (id or impact_id):
+            ids = list(dict.fromkeys(k for k in (id,impact_id) if k))
+            packet["preservation_plan"] = self.call("preservation_plan", {"ids":ids})
         if impact_id is not None:
             packet["related_impact"] = self.call("impact", {"id": impact_id})
         if source_ids is not None:

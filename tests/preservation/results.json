@@ -1,0 +1,156 @@
+{
+  "version": "0.17.0",
+  "baseline": "37a38ff49ca183229566f7cb62a1a8174aea80d9a489f2fbd2259e5cf80620f0",
+  "valid": [
+    {
+      "id": "01",
+      "mode": "prefetch",
+      "files": 4,
+      "status": "preserved",
+      "moves": [
+        {
+          "origin": "CK-GUIDE",
+          "section": "반환증",
+          "target": "CK-TICKET",
+          "claim": {
+            "subject": "물품 반환",
+            "property": "제시 서류",
+            "scope": "유인 보관소",
+            "value": "종이 보관증 원본",
+            "source_ids": [
+              "SRC-TICKET"
+            ]
+          }
+        },
+        {
+          "origin": "CK-GUIDE",
+          "section": "재발급",
+          "target": "CK-REISSUE",
+          "claim": {
+            "subject": "종이 보관증 재발급 신청",
+            "property": "접수처",
+            "scope": "유인 보관소",
+            "value": "안내 창구",
+            "source_ids": [
+              "SRC-DESK"
+            ]
+          }
+        }
+      ],
+      "unready": [
+        "CK-CHECK",
+        "CK-ROUTE"
+      ]
+    },
+    {
+      "id": "03",
+      "mode": "direct",
+      "files": 4,
+      "status": "preserved",
+      "moves": [
+        {
+          "origin": "CK-GUIDE",
+          "section": "반환증",
+          "target": "CK-TICKET",
+          "claim": {
+            "subject": "물품 반환",
+            "property": "제시 서류",
+            "scope": "유인 보관소",
+            "value": "종이 보관증 원본",
+            "source_ids": [
+              "SRC-TICKET"
+            ]
+          }
+        },
+        {
+          "origin": "CK-GUIDE",
+          "section": "재발급",
+          "target": "CK-REISSUE",
+          "claim": {
+            "subject": "종이 보관증 재발급 신청",
+            "property": "접수처",
+            "scope": "유인 보관소",
+            "value": "안내 창구",
+            "source_ids": [
+              "SRC-DESK"
+            ]
+          }
+        }
+      ],
+      "unready": [
+        "CK-CHECK",
+        "CK-ROUTE"
+      ]
+    },
+    {
+      "id": "04",
+      "mode": "direct",
+      "files": 1,
+      "status": "preserved",
+      "moves": [],
+      "unready": []
+    },
+    {
+      "id": "08",
+      "mode": "prefetch",
+      "files": 1,
+      "status": "preserved",
+      "moves": [],
+      "unready": []
+    }
+  ],
+  "faults": [
+    {
+      "id": "stale",
+      "preview": "stale expected_version",
+      "disk": "not_applicable"
+    },
+    {
+      "id": "missing",
+      "preview": "broken link",
+      "disk": "invalid"
+    },
+    {
+      "id": "anchor",
+      "preview": "missing_section",
+      "disk": "blocked"
+    },
+    {
+      "id": "redirect",
+      "preview": "fact_or_destination_changed",
+      "disk": "blocked"
+    },
+    {
+      "id": "body",
+      "preview": "wrong_citation",
+      "disk": "blocked"
+    },
+    {
+      "id": "edge",
+      "preview": "dependency_lost",
+      "disk": "blocked"
+    },
+    {
+      "id": "value",
+      "preview": "fact_or_destination_changed",
+      "disk": "blocked"
+    },
+    {
+      "id": "source",
+      "preview": "fact_or_destination_changed",
+      "disk": "blocked"
+    }
+  ],
+  "missing_exception": [
+    {
+      "code": "qualifier_check",
+      "id": "CK-GUIDE",
+      "section": "반환증",
+      "target": "CK-TICKET"
+    }
+  ],
+  "compatibility": {
+    "inputs": 16,
+    "calls": 81
+  }
+}

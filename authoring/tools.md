@@ -2,7 +2,7 @@
 id: GUIDE-TOOLS
 type: guide
 status: reviewed
-version: 0.16.1
+version: 0.17.0
 updated: '2026-12-23'
 ---
 
@@ -100,6 +100,7 @@ route = kb.call("trace_basis", {"id": "KM-REGISTER"})
 | `compare_claims` | 구조화된 주장의 중복과 상충 후보 확인 | 표기가 다른 단위, 기간 중첩과 자연어 의미는 다시 읽어야 한다. |
 | `assess_task` | 결정과 근거의 준비 여부 확인 | 특정 입력의 결론을 내릴 수 있다는 보장은 없다. |
 | `draft_criterion` | 설계 업무에서 기존 결정 키를 확인하고 근거 기반 L3 초안을 구성 | `exception`에는 결론이 바뀌는 전제를, `result`에는 남길 결과를 적는다. 정책을 생성하거나 승인하지 않는다. |
+| `preservation_plan` | 등록, 개정, 검토 업무에서 기존 사실, 출처, 본문의 위치와 직접 및 간접 사용처 확인 | 현재 분야의 ID 1~12개를 받는다. 위치는 원문의 절을 다시 확인할 단서다. |
 | `preview_change` | 초안을 실제로 저장하기 전에 파일 차이와 영향을 확인 | `L1`~`L3`와 `shared`만 대상이다. 독립 검토 업무에는 이 도구가 없다. |
 
 [전체 인수 명세](../tools.json)를 참고한다. `tools.json`은 등록 가능한 도구의 목록이다. 실제 허용 범위는 각 L4가 정한다.
@@ -178,7 +179,52 @@ draft = before.replace("status: reviewed", "status: draft")
 draft = draft.replace("version: " + row["version"], "version: 0.15.1")
 draft = draft.replace("경로는 지금 파일이 있는 위치다.", "경로는 현재 파일의 위치이며 이동하면 바뀐다.")
 change = {"path": row["path"], "markdown": draft, "expected_version": row["version"]}
-print(kb.call("preview_change", {"reason": "위치와 ID 구분", "changes": [change]})["diff"])
+plan = kb.call("preservation_plan", {"ids": [row["id"]]})
+result = kb.call("preview_change", {"reason": "위치와 ID 구분", "changes": [change],
+                                    "baseline_id": plan["fingerprint"]})
+print(result["diff"])
+print(result["preservation"])
 ```
 
 기존 ID를 수정하면 `expected_version`을 제공한다. 신규 파일은 해당 필드를 생략한다. 이동, 삭제, 이전 경로 변경, 이력 전환, 업무 프롬프트 변경은 검토자가 직접 확인할 항목으로 남긴다. 한 번에 최대 12개의 변경안을 검사한다. 서버가 모델을 호출하거나 외부 시스템에 쓰는 기능은 포함하지 않는다.
+
+## 변경 전 기록과 독립 검사
+
+한 문서를 두 곳에서 인용한다고 가정하자. 첫 번째 업무는 그 문서에서 필요한 서류를 확인하고, 두 번째 업무는 신청 접수처만 확인한다. 두 사실을 각각 다른 문서로 옮기면 이전 문서의 링크와 각 업무의 근거 연결을 모두 확인해야 한다. 한쪽이라도 다른 사실로 이어지면 수정 대상이다.
+
+### 편집 전에 남기는 기록
+
+호스트가 신뢰할 수 있는 변경 전 원본을 지정한다. 다음 명령은 저장소 안의 지식관리 분야를 대상으로 한다. 첫 명령의 출력은 해당 분야의 본문을 포함하므로 검토자가 관리하는 별도 위치에 보관한다. 작업마다 새 파일명을 사용한다. 편집자가 제출한 변경안으로 이전 기록을 다시 만들지 않는다.
+
+```bash
+python3 preservation.py capture knowledge-management > ../km-before.json
+python3 knowledge.py --task revise call preservation_plan '{"ids":["KM-ID"]}'
+```
+
+첫 명령은 전체 분야를 기록한다. 두 번째는 에이전트가 특정 문서를 편집하기 위해 읽는 요약이다. 사전 조회에서는 등록, 개정, 검토의 `id`나 `impact_id`에 이 요약이 따라온다. `text_samples`는 본문 중 최대 세 구간을 각각 150자까지 보여 준다. 값이 반복되거나 위치가 없으면 `section`이 `null`이다. 빈 문자열은 첫 소제목 앞을 뜻한다. 필요한 본문과 출처를 추가로 확인한다.
+
+지문 `fingerprint`는 같은 시점의 원본을 사용했는지 확인하는 데 쓴다. 개별 문서의 `expected_version`은 계속 필요하다. 호스트가 앞서 받은 지문을 `baseline_id`로 주면 대상 분야가 바뀐 경우 미리보기를 중단한다. 기존 호출과의 호환을 위해 이 인수는 생략할 수 있다. 생략하면 호출 당시 원본과 비교하므로 그보다 앞선 변경까지 확인하지 못한다.
+
+### 파일을 바꾼 뒤의 확인
+
+검토자는 신뢰할 수 있는 검사 코드를 쓰고 변경된 폴더를 `--root`로 지정한다. 아래 예시의 `.`은 현재 저장소다. 첫 명령은 저장된 색인을 사용하지 않고 Markdown을 다시 읽는다. 두 번째 명령으로 색인을 갱신한 다음 검토 업무에 같은 기록을 전달한다. 실제 운영 원본을 갱신하기 전에 별도 작업 복사본에서 확인하는 것을 권장한다.
+
+```bash
+python3 preservation.py --root . check ../km-before.json
+python3 build.py
+python3 knowledge-management/L4/knowledge-review/scripts/run.py --baseline ../km-before.json start
+python3 knowledge-management/L4/knowledge-review/scripts/run.py --baseline ../km-before.json prefetch '{"id":"KM-ID"}'
+```
+
+다른 분야를 검토하려면 기록을 만들 때 해당 분야 이름을 쓰고 검토 스크립트의 `start` 또는 `prefetch` 앞에 `--target-domain 분야명`을 지정한다. Python에서는 `preservation.review_packet(kb, kb.start(), baseline)`을 사용할 수 있다. 검토자가 지정한 파일은 모델 도구의 인수로 받지 않는다.
+
+| 상태 | 해석과 후속 조치 | 검사 명령 종료 코드 |
+| --- | --- | ---: |
+| `preserved` | 확인 대상인 기존 사실과 연결이 유지됐다. 새로 만든 사실과 업무 준비 상태는 따로 확인한다. | 0 |
+| `needs_review` | 본문, 예외, 출처 또는 적용 조건이 달라졌거나 인용 목적지를 하나로 좁히기 어렵다. `review`의 원문을 대조한다. | 1 |
+| `blocked` | 문서, 인용 위치, 사실의 목적지 또는 의존 관계를 잃었다. `issues`에서 해당 ID와 절을 찾아 바로잡는다. | 1 |
+| `invalid` | 파일 구조, 연결 또는 이전 기록 자체를 검사할 수 없다. 입력 오류를 먼저 해결한다. | 2 |
+
+미리보기의 `preservation`과 독립 검토의 `preservation_check`는 같은 형식을 사용한다. `transfers`는 이전 절에서 같은 범위와 출처의 사실이 있는 문서로 이어진 경우다. `affected_tasks`는 영향받는 업무, `unready_tasks`는 아직 근거를 사용할 수 없는 업무다. 초안이 올바르게 연결돼도 업무의 자동 실행은 보류할 수 있다. `meaning`은 항상 `unverified`다. 원문의 의무, 부정과 예외가 새 문장에서도 유지되는지는 검토자가 판단한다.
+
+자연어에서 새로운 사실을 임의로 만들어 비교하지 않는다. `claims`에 있는 대상, 속성, 범위, 값, 출처를 대조하고 본문에서 해당 값이 유일하게 보이는 절을 찾는다. 원래 절의 직접 링크와 업무가 인용한 위치, `basis`와 결정 연결, 공통 자료 참조를 함께 검사한다. 절 단위의 인라인 Markdown 링크를 대상으로 하며 저장소 밖에서 들어오는 링크나 의미가 같은 다른 표현을 모두 판별할 수는 없다. 지문은 기록의 변화를 찾는 수단이다. 누가 원본을 보관했는지까지 증명하지는 않는다.
