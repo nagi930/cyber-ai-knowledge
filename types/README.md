@@ -2,7 +2,7 @@
 id: GUIDE-TYPES
 type: guide
 status: reviewed
-version: 0.12.0
+version: 0.13.0
 updated: '2026-12-23'
 ---
 
@@ -12,11 +12,11 @@ updated: '2026-12-23'
 
 | 유형 | 관리할 내용 | 원본 예시 |
 | --- | --- | --- |
-| [knowledge](core/knowledge.md) | L1~L4의 사실, 원리, 기준과 절차 | [중복 판단](../knowledge-management/L3/records/같은-주장과-새로운-조건의-구분.md) |
-| [term](core/term.md) | 정의와 동의어 | [주장과 근거](../knowledge-management/shared/term/주장과-근거의-차이.md) |
-| [dataset](core/dataset.md) | 데이터 마트의 한 행과 키, 열 | [검토 이력](../knowledge-management/shared/dataset/지식-변경안별-검토-기록.md) |
-| [metric](core/metric.md) | 한 건을 세는 단위와 포함 조건 | [채택 제안 건수](../knowledge-management/shared/metric/채택을-제안한-변경안-수.md) |
-| [query](core/query.md) | 계산을 재현하는 조회문 | [합성 자료용 SQL](../knowledge-management/shared/query/채택-제안-변경안-집계.md) |
+| [knowledge](core/knowledge.md) | L1~L4의 사실, 원리, 기준과 절차 | [중복 판단](../knowledge-management/L3/duplication/지식%20중복%20판단%20기준.md) |
+| [term](core/term.md) | 정의와 동의어 | [주장과 근거](../knowledge-management/shared/term/주장과%20근거의%20차이.md) |
+| [dataset](core/dataset.md) | 데이터 마트의 한 행과 키, 열 | [검토 이력](../knowledge-management/shared/dataset/지식%20변경안%20검토%20이력.md) |
+| [metric](core/metric.md) | 한 건을 세는 단위와 포함 조건 | [채택 제안 건수](../knowledge-management/shared/metric/채택%20제안을%20받은%20변경안%20수.md) |
+| [query](core/query.md) | 계산을 재현하는 조회문 | [합성 자료용 SQL](../knowledge-management/shared/query/채택%20제안%20변경안%20수%20집계.md) |
 
 용어와 지표가 같은 계산을 같은 의미로 읽게 해 주는 시맨틱 레이어 역할을 한다. 사용한 입력은 `uses`, 관련 정의는 `references`, 구현한 지표는 `implements`, 가공 전 원천은 `derived_from`으로 연결한다. 이 자료는 해당 도메인의 `shared/`에서 찾는다.
 

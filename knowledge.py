@@ -3,7 +3,7 @@ import argparse
 from collections import defaultdict, deque
 from copy import deepcopy
 import json
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 
 from agent import TOOLS, check_args, compare, draft_criterion, norm, preview, rank
 from taxonomy import AUX, check, edges, slug, strings, unique_map, validate
@@ -34,7 +34,8 @@ class Knowledge:
         check(self.entry, "no reviewed task in this domain")
         state = self.assess_task()
         tools = [{"name": name, **TOOLS[name]} for name in self.tools] if state["ready"] else []
-        return deepcopy({"task": self.task, "id": self.entry["id"], "version": self.version,
+        runner = str(PurePosixPath(self.entry["path"]).parent / self.entry["runner"])
+        return deepcopy({"runner": runner, "task": self.task, "id": self.entry["id"], "version": self.version,
                          "system": self.entry["title"] + "\n\n" + self.entry["content"] if state["ready"] else "",
                          "readiness": state, "tools": tools})
 
@@ -47,13 +48,17 @@ class Knowledge:
         return deepcopy(self.sources[id])
 
     def search(self, query=None, topic=None, level=None, kind=None, tag=None, scope=None):
-        check(scope in (None, "shared", "hierarchy"), "invalid scope")
+        check(scope in (None, "shared", "hierarchy", "sources"), "invalid scope")
         results = []
-        for r in self.nodes.values():
-            group = "hierarchy" if "level" in r else "shared"
+        pool = self.sources if scope == "sources" else self.nodes
+        for r in pool.values():
+            group = "sources" if scope == "sources" else ("hierarchy" if "level" in r else "shared")
+            topics = {r.get("topic")}
+            if group == "hierarchy":
+                topics.update(PurePosixPath(p).parent.name for p in r.get("legacy_paths", []))
             if ((scope and scope != group) or (level and r.get("level") != level.upper())
                     or (kind and r["type"] != kind) or (tag and tag not in r.get("tags", []))
-                    or (topic and r.get("topic") != norm(topic))):
+                    or (topic and norm(topic) not in topics)):
                 continue
             score = rank(r, query) if query else 1
             if score:

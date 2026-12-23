@@ -107,7 +107,7 @@ class Workflows(unittest.TestCase):
         r = self.kb.read("KM-ID")
         path = ROOT / r["path"]
         before = path.read_text()
-        draft = before.replace("status: reviewed", "status: draft").replace(r["version"], "0.12.1")
+        draft = before.replace("status: reviewed", "status: draft").replace(r["version"], "0.13.1")
         draft += "\n이름이 바뀌어도 인용한 ID가 같으면 같은 원본을 찾는다.\n"
         item = dict(path=r["path"], markdown=draft, expected_version=r["version"])
         args = dict(changes=[item], reason="인용 설명 보완")
@@ -127,14 +127,15 @@ class Workflows(unittest.TestCase):
     def test_new_draft_does_not_overwrite(self):
         md = (ROOT / self.kb.read("KM-ID")["path"]).read_text()
         new = md.replace("KM-ID", "NEW-ONE").replace("status: reviewed", "status: draft")
+        new = re.sub(r"legacy_paths:\n  - .+\n", "", new)
         new = new.replace("# 문서 ID와 파일 경로가 가리키는 대상", "# 문서 제목과 표시 이름")
-        path = DEFAULT + "/L1/records/문서-표시-이름.md"
+        path = DEFAULT + "/L1/identification/문서 표시 이름.md"
         r = self.kb.call("preview_change", {"reason": "표시 이름", "changes": [{"markdown": new, "path": path}]})
         self.assertEqual(r["ids"], ["NEW-ONE"])
         self.assertFalse((ROOT / path).exists())
 
     def test_invalid_structure(self):
-        for key, field, value in [("KM-ID", "path", DEFAULT + "/L1/records/km-id.md"),
+        for key, field, value in [("KM-ID", "path", DEFAULT + "/L1/identification/km-id.md"),
                                   ("KM-ID", "title", "KM-ID"),
                                   ("KM-ID", "basis", ["KM-MATCH"]),
                                   ("KM-CLAIM", "basis", ["KM-CLAIM"]),

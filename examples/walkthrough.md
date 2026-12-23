@@ -3,7 +3,7 @@ id: EXAMPLE-LOAN
 type: example
 synthetic: true
 status: reviewed
-version: 0.12.0
+version: 0.13.0
 updated: '2026-12-23'
 ---
 
@@ -19,7 +19,7 @@ updated: '2026-12-23'
 
 대출 기간은 기존 안내와 같다. 같은 시행 조건인지 확인한 뒤 기간을 재사용한다. 새로 확인할 부분은 연장 횟수다. 같은 내용의 두 문서를 만들면 다음에 대출 기간이 바뀔 때 어느 문서부터 고쳐야 할지 알기 어렵다.
 
-[중복 범위 판단](../knowledge-management/L3/records/같은-주장과-새로운-조건의-구분.md)과 [문서 분리 기준](../knowledge-management/L3/records/보완-분리-통합의-선택.md)을 함께 읽는다. 하나의 안내에서 항상 함께 관리한다는 가정이라면 다음과 같이 보완할 수 있다.
+[중복 범위 판단](../knowledge-management/L3/duplication/지식%20중복%20판단%20기준.md)과 [문서 분리 기준](../knowledge-management/L3/lifecycle/지식%20보완과%20구조%20변경%20기준.md)을 함께 읽는다. 하나의 안내에서 항상 함께 관리한다는 가정이라면 다음과 같이 보완할 수 있다.
 
 > 일반 회원의 대출 기간은 14일이다. 연장은 한 번 가능하다.
 

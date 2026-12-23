@@ -2,6 +2,7 @@
 import difflib
 import re
 import unicodedata
+from urllib.parse import unquote
 from pathlib import Path, PurePosixPath
 
 from taxonomy import check, strings, valid
@@ -11,23 +12,40 @@ def norm(s):
     return " ".join(unicodedata.normalize("NFC", s).casefold().split())
 
 
+def compact(s):
+    return re.sub(r"[\s-]+", "", norm(s))
+
+
 def rank(row, query):
-    """Exact identifiers and filenames precede token and partial Korean text matches."""
-    q = norm(query)
-    p = PurePosixPath(row["path"])
-    exact = [row["id"], p.name, p.stem, row["title"], row["path"]]
-    if q in map(norm, exact):
+    """Return the current path even when the caller still has the old one."""
+    q = norm(unquote(query))
+    needle = compact(q)
+    if not re.search(r"\w", needle):
+        return 0
+    names, paths = [], [row["path"], *row.get("legacy_paths", [])]
+    for path in paths:
+        p = PurePosixPath(path)
+        names.extend((p.name, p.stem))
+    if q == norm(row["id"]):
+        return 120
+    if q in map(norm, paths):
+        return 115
+    if q in map(norm, names):
+        return 110
+    exact = [row["id"], row["title"], *names, *paths]
+    if needle in map(compact, exact):
         return 100
     tags = [*row.get("aliases", []), *row.get("tags", []), row.get("topic", ""),
             row.get("task", ""), row.get("decision", ""), row["type"]]
-    if q in map(norm, tags):
+    if needle in map(compact, tags):
         return 90
-    words = re.split(r"[-\s]+", q)
-    heading = norm(" ".join(exact + tags)).replace("-", " ")
-    if all(w in heading for w in words):
+    words = [w for w in re.split(r"[-\s]+", q) if w]
+    heading = [compact(text) for text in exact + tags]
+    if all(any(w in s for s in heading) for w in words):
         return 80
-    haystack = heading + " " + norm(row["content"]).replace("-", " ")
-    return 55 if all(w in haystack for w in words) else 0
+    # Do not turn Markdown link destinations into spurious body matches.
+    body = compact(re.sub(r"\]\([^)]+\)", "]", row["content"]))
+    return 55 if all(w in body or any(w in s for s in heading) for w in words) else 0
 
 
 def compare(kb, claims, domain):
@@ -89,6 +107,8 @@ def preview(kb, changes, reason):
         check(key not in ids and after["status"] == "draft", "submit a unique draft")
         ids.add(key)
         original = kb.nodes.get(key)
+        check(after.get("legacy_paths", []) == (original or {}).get("legacy_paths", []),
+              "path history changes require review")
         source = kb.root / path
         check(source.resolve().is_relative_to(kb.root.resolve()) and not source.is_symlink(),
               "invalid file")
@@ -105,7 +125,8 @@ def preview(kb, changes, reason):
         diffs.extend(difflib.unified_diff(before.splitlines(), md.splitlines(),
                                           "a/" + path if before else "/dev/null", "b/" + path, lineterm=""))
     candidate = collect(kb.root, overlay)
-    check(set(candidate["nodes"]) == set(kb.nodes) | ids, "unexpected changes")
+    current_ids = {k for k, row in candidate["nodes"].items() if row["domain"] == kb.domain}
+    check(current_ids == set(kb.nodes) | ids, "unexpected changes")
     return {"status": "review_required", "written": False, "reason": reason,
             "impact": impact, "ids": sorted(ids), "diff": "\n".join(diffs)}
 
@@ -121,7 +142,7 @@ CLAIM = {**schema("확인할 주장", ("subject", "property", "scope", "value"),
                   property=TEXT, scope=TEXT, value=TEXT, source_ids=LIST)["parameters"]}
 EDIT = schema("변경안", ("path", "markdown"), path=TEXT, markdown=TEXT, expected_version=TEXT)["parameters"]
 TOOLS = {
-    "search_knowledge": schema("현재 도메인에서 ID, 제목, 파일명과 용어를 찾는다.",
+    "search_knowledge": schema("ID, 제목, 별칭, 현재와 이전 파일명 및 경로를 찾는다. 원자료는 scope에 sources를 지정한다.",
                                query=TEXT, topic=TEXT, level=TEXT, kind=TEXT, tag=TEXT, scope=TEXT),
     "read_knowledge": schema("문서의 원문, 조건과 상태를 읽는다.", ("id",), id=TEXT),
     "read_source": schema("원출처의 위치와 기록된 근거를 읽는다.", ("id",), id=TEXT),

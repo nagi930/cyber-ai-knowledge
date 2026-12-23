@@ -2,7 +2,7 @@
 id: README
 type: guide
 status: reviewed
-version: 0.12.0
+version: 0.13.0
 updated: '2026-12-23'
 ---
 
@@ -28,10 +28,12 @@ updated: '2026-12-23'
 
 | 업무 | 먼저 읽을 L4 지침 | 결과 |
 | --- | --- | --- |
-| 자료 추가 | [기존 지식과 대조한 뒤 등록하기](knowledge-management/L4/knowledge-registration/기존-지식과-대조한-뒤-등록하기.md) | 재사용할 부분과 새로 추가할 주장 |
-| 기존 문서 개정 | [변경된 조건과 기존 인용 검토하기](knowledge-management/L4/knowledge-revision/변경된-조건과-기존-인용-검토하기.md) | 수정 전후 문장, 영향받는 업무, 분리 또는 통합안 |
-| 독립적인 검토 | [변경안의 근거와 반례 검토하기](knowledge-management/L4/knowledge-review/변경안의-근거와-반례-검토하기.md) | 채택 제안, 수정 요청, 보류 또는 중복 종료 |
-| 새 업무 설계 | [판단 기준과 근거 설계하기](knowledge-management/L4/task-design/업무에-필요한-판단과-근거-설계하기.md) | 재사용할 기준, 부족한 근거와 새 기준 초안 |
+| 자료 추가 | [기존 지식과 대조한 뒤 등록하기](knowledge-management/L4/knowledge-registration/신규%20지식%20등록.md) | 재사용할 부분과 새로 추가할 주장 |
+| 기존 문서 개정 | [변경된 조건과 기존 인용 검토하기](knowledge-management/L4/knowledge-revision/기존%20지식%20개정.md) | 수정 전후 문장, 영향받는 업무, 분리 또는 통합안 |
+| 독립적인 검토 | [변경안의 근거와 반례 검토하기](knowledge-management/L4/knowledge-review/지식%20변경안%20검토.md) | 채택 제안, 수정 요청, 보류 또는 중복 종료 |
+| 새 업무 설계 | [판단 기준과 근거 설계하기](knowledge-management/L4/task-design/신규%20업무%20설계.md) | 재사용할 기준, 부족한 근거와 새 기준 초안 |
+
+각 업무 폴더에는 **첫 지시문을 담은 Markdown 파일과 `scripts/run.py`**가 있습니다. [등록](knowledge-management/L4/knowledge-registration/scripts/run.py), [개정](knowledge-management/L4/knowledge-revision/scripts/run.py), [검토](knowledge-management/L4/knowledge-review/scripts/run.py), [설계](knowledge-management/L4/task-design/scripts/run.py) 스크립트는 각 지침이 허용한 도구만 호출합니다. [업무별 실행 예시](authoring/tools.md)에서 같은 입력을 직접 조회하거나 미리 받아 보는 방법을 설명합니다.
 
 ## 폴더를 찾는 순서
 
@@ -39,14 +41,16 @@ updated: '2026-12-23'
 
 | 위치 | 무엇을 담는지 | 예시 |
 | --- | --- | --- |
-| [L1](knowledge-management/L1) | 직접 확인할 수 있는 사실과 명세 | [두 주장을 비교할 때 기록할 항목](knowledge-management/L1/records/주장의-대상과-적용-범위.md) |
-| [L2](knowledge-management/L2) | 조건에 따라 결과가 달라지는 원리 | [문장이 비슷해도 수정 범위가 달라지는 이유](knowledge-management/L2/records/같은-주장과-부분-중복의-구분.md) |
-| [L3](knowledge-management/L3) | 결론을 내릴 조건, 반례와 보류 조건 | [중복 판단 기준](knowledge-management/L3/records/같은-주장과-새로운-조건의-구분.md) |
+| [L1](knowledge-management/L1) | 직접 확인할 수 있는 사실과 명세 | [두 주장을 비교할 때 기록할 항목](knowledge-management/L1/duplication/지식%20비교를%20위한%20주장%20구성%20요소.md) |
+| [L2](knowledge-management/L2) | 조건에 따라 결과가 달라지는 원리 | [문장이 비슷해도 수정 범위가 달라지는 이유](knowledge-management/L2/duplication/지식의%20부분%20중복이%20발생하는%20원리.md) |
+| [L3](knowledge-management/L3) | 결론을 내릴 조건, 반례와 보류 조건 | [중복 판단 기준](knowledge-management/L3/duplication/지식%20중복%20판단%20기준.md) |
 | [L4](knowledge-management/L4) | 업무별 첫 지시문과 사용할 도구 | [등록 절차](knowledge-management/L4/knowledge-registration) |
-| [shared](knowledge-management/shared) | 같은 의미로 쓰는 용어와 계산 | [채택 제안을 받은 변경안 수](knowledge-management/shared/metric/채택을-제안한-변경안-수.md) |
-| [sources](knowledge-management/sources) | 원자료와 그 자료가 설명하는 범위 | [문서와 연결 규약](knowledge-management/sources/문서와-연결-규약.md) |
+| [shared](knowledge-management/shared) | 같은 의미로 쓰는 용어와 계산 | [채택 제안을 받은 변경안 수](knowledge-management/shared/metric/채택%20제안을%20받은%20변경안%20수.md) |
+| [sources](knowledge-management/sources) | 원자료와 그 자료가 설명하는 범위 | [문서와 연결 규약](knowledge-management/sources/문서와%20연결%20규약.md) |
 
 **계층은 지식의 역할을, 유형은 문서에 필요한 필드를 정합니다.** [유형 사전](types/README.md)에는 일반 지식, 용어, 데이터셋, 지표, 조회문이 있습니다. 원본 한 건을 YAML 프론트매터가 있는 Markdown 한 파일에 두고, 인용은 바뀌지 않는 ID로 연결합니다.
+
+[이름과 폴더를 정하는 방법](authoring/naming.md)에 따라 영문 폴더명은 `task-design`처럼 쓰고 한글 파일명은 [문서 ID와 파일 경로.md](knowledge-management/L1/identification/문서%20ID와%20파일%20경로.md)처럼 띄어 씁니다. `문서ID`와 옛 파일명 `문서-id와-파일-경로.md`로 검색해도 `KM-ID`가 나옵니다.
 
 ## 업무에 필요한 만큼 연결하기
 
@@ -74,6 +78,7 @@ Python 3.10 이상을 사용합니다. 이미 생성된 색인의 검색에는 �
 ```bash
 python3 -m pip install -r requirements-dev.txt
 python3 practice.py
+python3 knowledge-management/L4/knowledge-review/scripts/run.py call search_knowledge '{"query":"문서ID"}'
 python3 knowledge.py call search_knowledge '{"query":"부분 중복"}'
 python3 knowledge.py call impact '{"id":"KM-CLAIM"}'
 python3 knowledge.py call assess_task '{"decisions":["match-claim","approve-fee"]}'
@@ -94,4 +99,4 @@ python3 knowledge.py check
 python3 -m unittest discover -s tests
 ```
 
-`build.py`는 원본 형식과 연결을 검사합니다. `knowledge.py check`는 해당 분야의 검토된 업무가 시작 가능한지 확인합니다. 문장의 의미와 정책 권한은 [검토 지침](authoring/review.md)에 따라 사람이 대조합니다.
+`build.py`는 파일명, 이전 경로 중복, 문서 연결, 내부 링크와 업무별 스크립트를 검사합니다. `knowledge.py check`는 해당 분야의 검토된 업무가 시작 가능한지 확인합니다. 문장의 의미와 정책 권한은 [검토 지침](authoring/review.md)에 따라 사람이 대조합니다.

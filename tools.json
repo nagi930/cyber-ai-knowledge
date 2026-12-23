@@ -1,7 +1,7 @@
 [
   {
     "name": "search_knowledge",
-    "description": "현재 도메인에서 ID, 제목, 파일명과 용어를 찾는다.",
+    "description": "ID, 제목, 별칭, 현재와 이전 파일명 및 경로를 찾는다. 원자료는 scope에 sources를 지정한다.",
     "parameters": {
       "type": "object",
       "properties": {

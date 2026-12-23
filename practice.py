@@ -9,13 +9,14 @@ def run():
     data = collect(ROOT)
     data["sources"]["DEMO-NOTICE"] = {
         "id": "DEMO-NOTICE", "domain": DEFAULT, "origin": "synthetic", "status": "reviewed",
+        "type": "source", "path": DEFAULT + "/sources/가상 도서관 안내.md",
         "title": "가상 도서관 안내", "content": "일반 회원의 대출 기간은 14일이다."}
     claim = {"subject": "도서 대출", "property": "대출 기간", "scope": "일반 회원",
              "value": "14일", "source_ids": ["DEMO-NOTICE"]}
     data["nodes"]["DEMO-LOAN"] = {
         "id": "DEMO-LOAN", "domain": DEFAULT, "level": "L1", "topic": "practice",
         "origin": "synthetic", "type": "knowledge", "status": "reviewed", "version": "0.1.0",
-        "path": DEFAULT + "/L1/practice/일반-회원의-대출-기간.md", "source_ids": ["DEMO-NOTICE"],
+        "path": DEFAULT + "/L1/practice/일반 회원의 대출 기간.md", "source_ids": ["DEMO-NOTICE"],
         "title": "일반 회원의 도서 대출 기간", "content": "일반 회원은 책을 14일 동안 빌릴 수 있다.",
         "claims": [deepcopy(claim)]}
     kb = Knowledge(catalog=data)

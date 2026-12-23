@@ -2,13 +2,47 @@
 id: GUIDE-TOOLS
 type: guide
 status: reviewed
-version: 0.12.0
+version: 0.13.0
 updated: '2026-12-23'
 ---
 
 # 에이전트가 근거를 직접 찾거나 미리 받는 방법
 
 [업무별 L4](../knowledge-management/L4)의 제목과 본문을 첫 시스템 메시지로 읽는다. 프론트매터는 호스트가 업무와 도구를 선택할 때 사용한다. 호스트는 모델 호출과 실행 권한을 관리하고 원문과 조회 결과를 참조 자료로 전달한다.
+
+## 업무 폴더에서 직접 실행
+
+저장소 루트에서 아래 예시를 실행한다. 각 업무의 `scripts/run.py`가 해당 L4의 ID와 폴더를 확인한다. 같은 폴더의 지침에 있는 `tools`가 허용 목록이다. 네 업무가 [공통 실행 코드](../runner.py)와 [도구 구현](../agent.py)을 함께 쓰므로 검색과 검증 결과를 같은 기준으로 비교할 수 있다. 저장소 전체가 필요하다.
+
+| 업무 | 바로 실행하는 명령 | 실제 호출 | 확인할 결과 |
+| --- | --- | --- | --- |
+| [등록](../knowledge-management/L4/knowledge-registration/scripts/run.py) | `compare` | `compare_claims` | 어떤 주장이 겹치는지, 원문에서 더 확인할 조건 |
+| [개정](../knowledge-management/L4/knowledge-revision/scripts/run.py) | `impact` | `impact` | 직접 인용, 간접 인용과 영향받는 업무 |
+| [검토](../knowledge-management/L4/knowledge-review/scripts/run.py) | `trace` | `trace_basis` | 기준을 뒷받침하는 원자료와 참고 자료 |
+| [업무 설계](../knowledge-management/L4/task-design/scripts/run.py) | `assess` | `assess_task` | 재사용할 판단 기준과 비어 있는 결정 |
+
+```bash
+base=knowledge-management/L4
+python3 "$base/knowledge-registration/scripts/run.py" start
+python3 "$base/knowledge-registration/scripts/run.py" compare '{"claims":[{"subject":"지식 문서","property":"연결 키","scope":"저장소 전체","value":"id"}]}'
+python3 "$base/knowledge-revision/scripts/run.py" impact '{"id":"KM-ID"}'
+python3 "$base/knowledge-review/scripts/run.py" trace '{"id":"KM-MATCH"}'
+python3 "$base/task-design/scripts/run.py" assess '{"decisions":["match-claim","allow-renewal"]}'
+```
+
+등록 예시는 `KM-ID`에 있는 주장과 일치한다. 설계 예시에서는 `match-claim`을 `KM-MATCH`로 연결하고 가상의 `allow-renewal`은 `missing_decisions`에 남긴다. 근거가 없는 연장 조건을 정하지 않는다.
+
+모든 업무가 `start`, `call 도구명`, `prefetch`를 지원한다. JSON을 인수로 전달하거나 `-`를 써서 표준 입력으로 보낸다. 호스트는 시작 시 `readiness.ready`를 확인한다. 사전 조회에서는 호출 가능한 도구가 비어 있고 근거가 부족하면 `needs_review`가 반환된다. 검토 업무에서 `preview_change`를 요청하면 실패한다. `draft_criterion`은 업무 설계에서만 제공한다.
+
+```bash
+review=knowledge-management/L4/knowledge-review/scripts/run.py
+python3 "$review" call search_knowledge '{"query":"문서ID"}'
+python3 "$review" call search_knowledge '{"query":"문서-id와-파일-경로.md"}'
+python3 "$review" call search_knowledge '{"scope":"sources","query":"문서와 연결 규약"}'
+echo '{"id":"KM-ID","query":"검토이력"}' | python3 "$review" prefetch -
+```
+
+처음 두 검색은 같은 ID와 현재 경로를 보여 준다. `scope`를 생략하면 지식과 공통 자료에서 찾는다. `sources`는 출처만 검색한다. 원자료의 본문은 `read_source`로 읽는다. 과거 주제명 `records`나 `governance`도 이전 경로가 있는 문서를 찾는 데 쓸 수 있다. 새 업무에서는 현재 `topic`을 사용한다.
 
 ## 에이전트 직접 조회
 
@@ -63,10 +97,10 @@ kb = Knowledge("revise")
 row = kb.read("KM-ID")
 before = (ROOT / row["path"]).read_text(encoding="utf-8")
 draft = before.replace("status: reviewed", "status: draft")
-draft = draft.replace("version: " + row["version"], "version: 0.12.1")
+draft = draft.replace("version: " + row["version"], "version: 0.13.1")
 draft = draft.replace("경로는 지금 파일이 있는 위치다.", "경로는 현재 파일의 위치이며 이동하면 바뀐다.")
 change = {"path": row["path"], "markdown": draft, "expected_version": row["version"]}
 print(kb.call("preview_change", {"reason": "위치와 ID 구분", "changes": [change]})["diff"])
 ```
 
-기존 ID를 수정하면 `expected_version`을 제공한다. 신규 파일은 해당 필드를 생략한다. 이동, 삭제, 이력 전환, 업무 프롬프트 변경은 검토자가 직접 확인할 항목으로 남긴다. 한 번에 최대 12개의 변경안을 검사한다. 서버가 모델을 호출하거나 외부 시스템에 쓰는 기능은 포함하지 않는다.
+기존 ID를 수정하면 `expected_version`을 제공한다. 신규 파일은 해당 필드를 생략한다. 이동, 삭제, 이전 경로 변경, 이력 전환, 업무 프롬프트 변경은 검토자가 직접 확인할 항목으로 남긴다. 한 번에 최대 12개의 변경안을 검사한다. 서버가 모델을 호출하거나 외부 시스템에 쓰는 기능은 포함하지 않는다.

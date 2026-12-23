@@ -48,13 +48,40 @@ def validate_registry(types):
 
 
 def asset_name(path, key):
+    """Use spaces in reading names. Retain codes such as ISO 8601-1."""
     file = PurePosixPath(path)
+    stem = file.stem
+    words = stem.split(" ")
     check(file.name == unicodedata.normalize("NFC", file.name)
-          and re.fullmatch(r"[a-z0-9가-힣]+(?:-[a-z0-9가-힣]+)+\.md", file.name)
-          and file.stem != key.casefold() and not file.stem.replace("-", "").isdecimal()
-          and not re.search(r"(?:^|-)([^-]+)-\1(?:-|$)", file.stem)
-          and not re.search(r"(?:^|-)(?:draft|final|latest|최종|초안|v[0-9]+)$", file.stem),
-          "use a descriptive filename for " + key)
+          and file.suffix == ".md" and re.search(r"[가-힣A-Za-z]", stem)
+          and all(re.fullmatch(r"[가-힣A-Za-z0-9]+|[A-Za-z0-9]+(?:-[A-Za-z0-9]+)+[가-힣]*", w)
+                  and ("-" not in w or re.search(r"\d", w)) for w in words)
+          and key.casefold() not in (w.casefold() for w in words)
+          and not any(a.casefold() == b.casefold() for a, b in zip(words, words[1:]))
+          and not re.search(r"(?:^| )(?:draft|final|latest|최종본?|초안|v[0-9]+|"
+                            r"\d{4}(?:-?\d{2}){2})(?: |$)", stem, re.I)
+          and stem.casefold() not in {"readme", "index", "문서", "기타", "정리", "가이드"},
+          "use a descriptive filename for " + key + ": " + file.name)
+
+
+def validate_paths(rows):
+    owners = {}
+    for key, row in rows.items():
+        asset_name(row["path"], key)
+        old = row.get("legacy_paths", [])
+        check(strings(old), "bad legacy_paths " + key)
+        for path in [row["path"], *old]:
+            p = PurePosixPath(path)
+            parts = p.parts
+            check(str(p) == path and path.isprintable() and "\\" not in path
+                  and ".." not in parts and p.suffix == ".md" and len(parts) in (3, 4)
+                  and parts[0] == row["domain"]
+                  and ((len(parts) == 3 and parts[1] == "sources")
+                       or (len(parts) == 4 and parts[1] in (*LEVELS, "shared") and slug(parts[2]))),
+                  "invalid document path " + path)
+            identity = unicodedata.normalize("NFC", path).casefold()
+            check(owners.setdefault(identity, key) == key, "path collision " + path)
+        check(row["path"] not in old, "current path in legacy_paths " + key)
 
 
 def unique_map(rows, field):
@@ -98,6 +125,7 @@ def validate(nodes, sources, types, tools):
     validate_registry(types)
     titles, keys = set(), set()
     check(not nodes.keys() & sources.keys(), "source ID collision")
+    validate_paths({**nodes, **sources})
     for key, r in nodes.items():
         domain, kind, level = r["domain"], r["type"], r.get("level")
         check(slug(domain) and r["status"] in STATES and r["id"] == key, "bad metadata " + key)
@@ -111,7 +139,6 @@ def validate(nodes, sources, types, tools):
         if r["status"] != "retired":
             check((domain, name) not in titles, "duplicate title " + name)
             titles.add((domain, name))
-        asset_name(r["path"], key)
         for field in ("aliases", "tags", "source_ids", "basis", "replaced_by", *AUX):
             check(strings(r.get(field, [])), "bad list " + key + " " + field)
         check(set(r.get("source_ids", [])) <= sources.keys(), "missing source " + key)
@@ -150,6 +177,7 @@ def validate(nodes, sources, types, tools):
                       "policy needs an explicit authority " + key)
         check((level == "L4") == ("task" in r), "task role " + key)
         if level == "L4":
+            check(r.get("runner") == "scripts/run.py", "invalid task runner " + key)
             check(r["task"] == r["topic"] and strings(r.get("decisions"))
                   and all(slug(d) for d in r["decisions"]), "decision list " + key)
             check(strings(r.get("tools"), True) and set(r["tools"]) <= tools.keys()
@@ -159,7 +187,7 @@ def validate(nodes, sources, types, tools):
             check(all(nodes[k]["level"] != "L3" for k in r.get("basis", [])),
                   "bind L3 by decision " + key)
         else:
-            check(not {"decisions", "tools"} & r.keys(), "unexpected task fields " + key)
+            check(not {"decisions", "tools", "runner"} & r.keys(), "unexpected task fields " + key)
         check(isinstance(r.get("claims", []), list), "claims " + key)
         for claim in r.get("claims", []):
             check(isinstance(claim, dict) and all(valid(claim.get(f), "string")
