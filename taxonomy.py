@@ -1,186 +1,197 @@
-"""Validate the Markdown-defined registry at build time and in the offline reader."""
+"""Structural validation. Semantic review belongs to the workflow."""
 import re
 import unicodedata
 from pathlib import PurePosixPath
 
+CORE = {"knowledge", "term", "dataset", "metric", "query"}
+LEVELS = {"L1": "사실과 명세", "L2": "원리와 관계", "L3": "판단 기준", "L4": "업무 지침"}
+AUX = ("references", "uses", "implements", "derived_from")
+STATES = {"draft", "reviewed", "retired"}
 
-LINKS = ("references", "uses", "implements", "derived_from")
-CORE = {"knowledge", "term", "metric", "dataset", "query"}
-TASK_FOLDERS = {"triage": "alert-triage", "evaluate": "analysis-review", "select": "case-selection"}
-FIELDS = {"string", "strings", "list", "integer", "boolean"}
 
-
-def check(condition, message):
-    if not condition:
+def check(ok, message):
+    if not ok:
         raise ValueError(message)
 
 
-def strings(items):
-    return (isinstance(items, list) and all(isinstance(v, str) and v.strip() for v in items)
-            and len(set(items)) == len(items))
+def strings(value, required=False):
+    return (isinstance(value, list) and (value or not required)
+            and all(isinstance(v, str) and v.strip() for v in value)
+            and len(set(value)) == len(value))
 
 
-def validate_registry(types, levels):
+def slug(value):
+    return isinstance(value, str) and re.fullmatch(r"[a-z][a-z0-9]*(?:-[a-z0-9]+)*", value)
+
+
+def valid(value, kind):
+    if kind in ("list", "strings"):
+        return strings(value, kind == "strings")
+    if kind == "string":
+        return isinstance(value, str) and value.strip() and value.isprintable()
+    return type(value) is {"integer": int, "boolean": bool}.get(kind)
+
+
+def validate_registry(types):
     check(CORE <= types.keys(), "missing core type")
-    check(set(levels) == {"L1", "L2", "L3", "L4"}, "invalid hierarchy")
-    for level, spec in levels.items():
-        source = level in ("L1", "L2")
-        check(spec["origin"] == ("public_summary" if source else "proposed") and
-              spec["required_links"] == ("source_ids" if source else "basis"), "level policy " + level)
     for key, spec in types.items():
-        check(re.fullmatch("[a-z][a-z0-9-]{0,35}", key), "bad type key " + key)
-        check(strings(spec["scopes"]) and spec["scopes"] and
-              set(spec["scopes"]) <= {"shared", "hierarchy"}, "bad scopes " + key)
-        check(strings(spec.get("levels", [])) and set(spec.get("levels", [])) <= levels.keys(),
-              "invalid levels " + key)
+        check(slug(key) and strings(spec["scopes"], True)
+              and set(spec["scopes"]) <= {"shared", "hierarchy"}, "bad scope " + key)
         fields = spec["fields"]
-        check(isinstance(fields, dict) and all(isinstance(k, str) and k.isidentifier() and
-              v in FIELDS for k, v in fields.items()), "bad field schema " + key)
+        check(isinstance(fields, dict) and all(isinstance(k, str) and k.isidentifier()
+              and v in {"string", "strings", "list", "integer", "boolean"}
+              for k, v in fields.items()), "bad fields " + key)
+        check(strings(spec.get("levels", [])) and set(spec.get("levels", [])) <= LEVELS.keys(),
+              "bad levels " + key)
         check(strings(spec["unique_by"]) and all(k == "domain" or fields.get(k) in
-              ("string", "integer", "boolean") for k in spec["unique_by"]), "bad unique key " + key)
+              {"string", "integer", "boolean"} for k in spec["unique_by"]), "bad unique key " + key)
 
 
-def topic_folders(nodes):
-    """Only the shared L2 principle names a topic folder for all four levels."""
-    registered, used = {}, set()
-    for key, row in nodes.items():
-        if row.get("level") != "L2" or "attack" not in row or row.get("waf_vendor"):
-            check("topic_folder" not in row, "unexpected topic folder " + key)
-            continue
-        folder, topic = row.get("topic_folder"), row["topic"]
-        check(isinstance(folder, str) and len(folder) <= 32 and re.fullmatch("[a-z][a-z0-9]*(?:-[a-z0-9]+)*", folder),
-              "invalid topic folder " + key)
-        identity = (row["domain"], folder)
-        check(topic not in registered and identity not in used, "duplicate topic folder " + key)
-        used.add(identity)
-        registered[topic] = identity
-    return registered
-
-
-def validate_title(row, key, seen):
-    title = row.get("title")
-    check(isinstance(title, str) and title.strip() and title.isprintable(), "missing title " + key)
-    label = " ".join(unicodedata.normalize("NFC", title).casefold().split())
-    blocked = {key.casefold(), *(str(row.get(f, "")).casefold() for f in ("signature", "cve"))}
-    check(label not in blocked and not label.endswith(("?", "？")) and
-          not re.search(r"(?<!\S)(\w+)\s+\1(?!\S)", label), "unclear title " + key)
-    pair = row["domain"], label
-    check(pair not in seen, "duplicate title " + key + " / " + seen.get(pair, ""))
-    seen[pair] = key
-
-
-def validate_path(path, folder, key):
-    """IDs stay stable across moves. A slug is for readers browsing one folder."""
+def asset_name(path, key):
     file = PurePosixPath(path)
-    check(str(file.parent) == folder, "wrong knowledge path " + key)
-    check(unicodedata.normalize("NFC", file.name) == file.name and
-          re.fullmatch(r"[a-z0-9가-힣]+(?:-[a-z0-9가-힣]+)+\.md", file.name) and
-          not re.search(r"(?:^|-)([^-]+)-\1(?:-|$)", file.stem) and
-          file.stem != key.casefold() and not file.stem.replace("-", "").isdecimal() and
-          not re.search(r"(?:^|-)(?:draft|final|latest|최종|초안|v[0-9]+)$", file.stem),
-          "use a descriptive filename for " + key + ": " + file.name)
+    check(file.name == unicodedata.normalize("NFC", file.name)
+          and re.fullmatch(r"[a-z0-9가-힣]+(?:-[a-z0-9가-힣]+)+\.md", file.name)
+          and file.stem != key.casefold() and not file.stem.replace("-", "").isdecimal()
+          and not re.search(r"(?:^|-)([^-]+)-\1(?:-|$)", file.stem)
+          and not re.search(r"(?:^|-)(?:draft|final|latest|최종|초안|v[0-9]+)$", file.stem),
+          "use a descriptive filename for " + key)
 
 
-def validate_records(types, levels, nodes, shared, sources):
-    """Shared edges are opt-in references, never evidence traversal or task shortcuts."""
-    validate_registry(types, levels)
-    check(not (nodes.keys() & shared.keys() or (nodes.keys() | shared.keys()) & sources.keys()),
-          "ID collision")
-    folders = topic_folders(nodes)
-    seen_titles = {}
-    unique = set()
-    for key, row in {**nodes, **shared}.items():
-        kind, domain = row["type"], row.get("domain")
-        check(isinstance(key, str) and 0 < len(key) <= 48 and key.strip() == key and key.isprintable(),
-              "invalid ID " + str(key))
-        check(isinstance(domain, str) and re.fullmatch("[a-z][a-z0-9-]{0,47}", domain), "domain " + key)
-        validate_title(row, key, seen_titles)
+def unique_map(rows, field):
+    # Explicit decision and task bindings are local to a domain.
+    result = {}
+    for r in rows.values():
+        if field not in r or r["status"] != "reviewed":
+            continue
+        pair = r["domain"], r[field]
+        check(pair not in result, f"duplicate {field} {pair}")
+        result[pair] = r["id"]
+    return result
+
+
+def edges(r, decisions):
+    ids = list(r.get("basis", []))
+    for decision in r.get("decisions", []):
+        target = decisions.get((r["domain"], decision))
+        if target and target not in ids:
+            ids.append(target)
+    return ids
+
+
+def check_cycles(graph):
+    seen, visiting = set(), set()
+
+    def visit(key):
+        if key in seen:
+            return
+        check(key not in visiting, "cycle at " + key)
+        visiting.add(key)
+        for k in graph[key]:
+            visit(k)
+        visiting.remove(key)
+        seen.add(key)
+    for k in graph:
+        visit(k)
+
+
+def validate(nodes, sources, types, tools):
+    validate_registry(types)
+    titles, keys = set(), set()
+    check(not nodes.keys() & sources.keys(), "source ID collision")
+    for key, r in nodes.items():
+        domain, kind, level = r["domain"], r["type"], r.get("level")
+        check(slug(domain) and r["status"] in STATES and r["id"] == key, "bad metadata " + key)
         check(kind in types, "unknown type " + key)
         spec = types[kind]
-        scope = "shared" if key in shared else "hierarchy"
-        check(scope in spec["scopes"] and spec.get("domain", domain) == domain, "wrong scope " + key)
-        check(strings(row.get("tags", [])), "bad tags " + key)
-        check(row["content"].strip(), "empty content " + key)
-        if scope == "shared":
-            check(not {"level", "basis", "task", "entry_id", "topic", "waf_vendor"} & row.keys()
-                  and row["origin"] in {"proposed", "public_summary"}, "invalid shared item " + key)
-            check(row["origin"] != "public_summary" or row.get("source_ids"), "missing source " + key)
-            validate_path(row["path"], f"shared/{domain}/{kind}", key)
+        check(spec.get("domain", domain) == domain, "different domain type " + key)
+        check(r["content"].strip(), "empty content " + key)
+        name = " ".join(unicodedata.normalize("NFC", r["title"]).casefold().split())
+        check(name and not name.endswith(("?", "？")) and name != key.casefold()
+              and not re.search(r"(?<!\S)(\w+)\s+\1(?!\S)", name), "unclear title " + key)
+        if r["status"] != "retired":
+            check((domain, name) not in titles, "duplicate title " + name)
+            titles.add((domain, name))
+        asset_name(r["path"], key)
+        for field in ("aliases", "tags", "source_ids", "basis", "replaced_by", *AUX):
+            check(strings(r.get(field, [])), "bad list " + key + " " + field)
+        check(set(r.get("source_ids", [])) <= sources.keys(), "missing source " + key)
+        check((r["status"] == "retired") == bool(r.get("replaced_by")), "replacement " + key)
+        for k in r.get("replaced_by", []):
+            check(k in nodes and nodes[k]["domain"] == domain and k != key, "bad replacement " + key)
+        check(r.get("origin") in ("project", "public_summary", "synthesis", "proposed", "synthetic"),
+              "origin " + key)
+        if level is None:
+            check("shared" in spec["scopes"] and not {"level", "task", "topic", "basis"} & r.keys(),
+                  "invalid shared item " + key)
+            folder = f"{domain}/shared/{kind}"
         else:
-            level = row["level"]
-            topic = row["topic"]
-            check(topic in folders and folders[topic][0] == domain, "invalid topic " + key)
-            root = f"{level}/{domain}/{folders[topic][1]}"
-            if level == "L1":
-                check(kind != "facts", "reserved folder name " + key)
-                root += "/" + ("facts" if kind == "knowledge" else kind)
-            elif level == "L4":
-                check(row.get("task") in TASK_FOLDERS, "unknown task " + key)
-                root += "/" + TASK_FOLDERS[row["task"]]
-            validate_path(row["path"], root, key)
-            check(level in spec.get("levels", levels), "type not valid for level " + key)
-            check(row["origin"] == levels[level]["origin"] and row[levels[level]["required_links"]],
-                  "missing evidence or wrong origin " + key)
-            check((level == "L4") == ("task" in row), "wrong task scope " + key)
-            for target in row["basis"]:
-                base = nodes.get(target)
-                check(base and base["domain"] == domain and row["topic"] == base["topic"] and
-                      base["level"] <= level and base.get("task") in (None, row.get("task")),
-                      "bad basis " + key + " -> " + target)
-            if level == "L4" and row.get("waf_vendor"):
-                entry = nodes.get(row.get("entry_id"))
-                check(entry and entry.get("task") == row["task"] and not entry.get("waf_vendor") and
-                      key in entry["basis"], "wrong task entry " + key)
-            else:
-                check("entry_id" not in row, "unexpected entry " + key)
-        check(strings(row.get("source_ids", [])) and set(row.get("source_ids", [])) <= sources.keys(),
-              "unknown source " + key)
+            check("hierarchy" in spec["scopes"] and level in LEVELS
+                  and level in spec.get("levels", LEVELS) and slug(r["topic"]), "bad level " + key)
+            folder = f"{domain}/{level}/{r['topic']}"
+        check(str(PurePosixPath(r["path"]).parent) == folder, "wrong path " + key)
+        if level == "L1" or r["origin"] == "public_summary":
+            check(r.get("source_ids"), "source required " + key)
+        if level in ("L2", "L3"):
+            check(r.get("basis") or r.get("source_ids"), "grounding required " + key)
+        for k in r.get("basis", []):
+            b = nodes.get(k)
+            check(b and b["domain"] == domain and b.get("level") and b["level"] <= level
+                  and b["level"] != "L4", "invalid basis " + key + " -> " + k)
+        check((level == "L3") == ("decision" in r), "decision role " + key)
+        if level == "L3":
+            check(slug(r["decision"]) and r.get("rule_kind") in ("policy", "evidence", "experience")
+                  and strings(r.get("inputs"), True), "invalid decision " + key)
+            for heading in ("판단 기준", "반례", "보류와 재검토"):
+                check(re.search("^## " + heading + r"\s*\n(?!#)\S", r["content"], re.M),
+                      "missing section " + key + " " + heading)
+            if r["rule_kind"] == "policy" and r["status"] == "reviewed":
+                check(r.get("authority") in r.get("source_ids", [])
+                      and sources[r["authority"]].get("origin") == "policy",
+                      "policy needs an explicit authority " + key)
+        check((level == "L4") == ("task" in r), "task role " + key)
+        if level == "L4":
+            check(r["task"] == r["topic"] and strings(r.get("decisions"))
+                  and all(slug(d) for d in r["decisions"]), "decision list " + key)
+            check(strings(r.get("tools"), True) and set(r["tools"]) <= tools.keys()
+                  and all(t in r["content"] for t in r["tools"]), "invalid tool contract " + key)
+            check(r["decisions"] or r.get("basis") or any(r.get(f) for f in AUX),
+                  "task needs an input " + key)
+            check(all(nodes[k]["level"] != "L3" for k in r.get("basis", [])),
+                  "bind L3 by decision " + key)
+        else:
+            check(not {"decisions", "tools"} & r.keys(), "unexpected task fields " + key)
+        check(isinstance(r.get("claims", []), list), "claims " + key)
+        for claim in r.get("claims", []):
+            check(isinstance(claim, dict) and all(valid(claim.get(f), "string")
+                  for f in ("subject", "property", "scope", "value"))
+                  and strings(claim.get("source_ids"), True)
+                  and set(claim["source_ids"]) <= set(r.get("source_ids", [])), "invalid claim " + key)
         for field, data_type in spec["fields"].items():
-            value = row.get(field)
-            if data_type == "string":
-                valid = isinstance(value, str) and value.strip()
-            elif data_type in ("list", "strings"):
-                valid = strings(value) and (data_type == "list" or value)
-            else:
-                valid = type(value) is {"integer": int, "boolean": bool}[data_type]
-            check(valid, f"{key}: missing or invalid {field}")
-        if spec["unique_by"]:
-            identity = (kind, *(row[f] for f in spec["unique_by"]))
-            check(identity not in unique, "duplicate type key " + key)
-            unique.add(identity)
-        for relation in LINKS:
-            values = row.get(relation, [])
-            check(strings(values), "invalid links " + key)
-            for target in values:
-                check(target != key and target in shared, f"{key}: invalid {relation} -> {target}")
+            check(valid(r.get(field), data_type), "missing field " + key + " " + field)
+        if spec["unique_by"] and r["status"] != "retired":
+            identity = kind, *(r[f] for f in spec["unique_by"])
+            check(identity not in keys, "duplicate type key " + key)
+            keys.add(identity)
+        for relation in AUX:
+            for target in r.get(relation, []):
+                other = nodes.get(target)
+                check(other and "level" not in other and domain == other["domain"] and target != key,
+                      "invalid reference " + key)
                 if relation == "implements":
-                    check(shared[target]["type"] == "metric", "expected metric " + target)
-                if relation == "uses" and kind in {"metric", "query"}:
-                    check(shared[target]["type"] == "dataset", "expected dataset " + target)
+                    check(other["type"] == "metric", "not a metric " + key)
+                if relation == "uses" and kind in ("metric", "query"):
+                    check(other["type"] == "dataset", "not a dataset " + key)
         if kind == "dataset":
-            check(set(row["keys"]) <= set(row["columns"]), "invalid dataset keys " + key)
+            check(set(r["keys"]) <= set(r["columns"]), "unknown key column " + key)
         if kind == "metric":
-            check(any(row["time_field"] == shared[t]["table"] + "." + c
-                      for t in row["uses"] for c in shared[t]["columns"]), "unknown time field " + key)
+            check(any(r["time_field"] == nodes[k]["table"]+"."+col
+                      for k in r["uses"] for col in nodes[k]["columns"]), "unknown time column " + key)
         if kind == "query":
-            blocks = re.findall(r"^```sql\n(.*?)^```$", row["content"], re.M | re.S)
-            check(len(blocks) == 1 and blocks[0].strip(), "expected a single SQL block " + key)
-            check(all(set(shared[t]["uses"]) <= set(row["uses"]) for t in row["implements"]),
-                  "query misses metric inputs " + key)
-
-    # Authoritative evidence and data lineage must not point back to themselves.
-    for rows, field in ((nodes, "basis"), (shared, "derived_from")):
-        done, active = set(), set()
-
-        def visit(key):
-            if key in done:
-                return
-            check(key not in active, "cycle in " + field + ": " + key)
-            active.add(key)
-            for target in rows[key].get(field, []):
-                visit(target)
-            active.remove(key)
-            done.add(key)
-
-        for key in rows:
-            visit(key)
+            check(len(re.findall(r"^```sql\n(.+?)^```$", r["content"], re.M | re.S)) == 1
+                  and all(set(nodes[t]["uses"]) <= set(r["uses"]) for t in r["implements"]),
+                  "query inputs " + key)
+    bindings = unique_map(nodes, "decision")
+    unique_map(nodes, "task")
+    check_cycles({k: edges(r, bindings) for k, r in nodes.items()})
+    for rel in ("derived_from", "replaced_by"):
+        check_cycles({k: r.get(rel, []) for k, r in nodes.items()})

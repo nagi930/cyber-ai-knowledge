@@ -1,62 +1,49 @@
 ---
 id: GUIDE-TYPES
 type: guide
-status: draft
-version: 0.11.0
-updated: '2026-12-22'
+status: reviewed
+version: 0.12.0
+updated: '2026-12-23'
 ---
 
-# 지식 유형 사전
+# 지식 유형과 필수 필드
 
-유형은 문서를 등록할 때 **어떤 값이 반드시 있어야 하고 어떤 검사를 통과해야 하는지** 정한다. 먼저 [계층별 작성법](../AUTHORING.md)에서 판단에 필요한 지식을 고르고, 아래에서 원본의 구조를 선택한다. 업무나 제품이 달라질 때는 `task`나 `waf_vendor`를 사용한다.
+**같은 방식으로 확인할 수 있는 문서는 같은 유형으로 관리한다.** 도메인과 업무가 다르더라도 필수값과 검증 방법이 같으면 기존 유형을 쓴다. 계층은 문서가 하는 일, 유형은 확인할 필드를 정한다.
 
-## 제공 유형
-
-| 유형 | 적용 위치 | 검증할 내용 |
+| 유형 | 관리할 내용 | 원본 예시 |
 | --- | --- | --- |
-| [knowledge](core/knowledge.md) | L1~L4 | 계층에 맞는 출처나 판단 근거가 있는지 확인한다. |
-| [term](core/term.md) | shared | 정의한 용어와 동의어가 구분되는지 확인한다. |
-| [dataset](core/dataset.md) | shared | 한 행의 의미가 명확하고 유일 키가 열 목록에 있는지 확인한다. |
-| [metric](core/metric.md) | shared | 단위와 계산식이 있고 시간 열이 연결된 데이터셋에 있는지 확인한다. |
-| [query](core/query.md) | shared | 지표와 데이터셋이 연결되고 SQL 블록과 입력 및 결과 명세가 있는지 확인한다. |
-| [waf-signature](cybersecurity/waf-signature.md) | 보안 L1 | 벤더, 제품군과 전체 번호로 규칙을 구분한다. 동일한 제품군 안에서의 중복 등록을 막는다. |
-| [vulnerability-advisory](cybersecurity/vulnerability-advisory.md) | 보안 L1 | 취약점 번호 형식, 고유성, 대상 제품과 원출처를 점검한다. |
+| [knowledge](core/knowledge.md) | L1~L4의 사실, 원리, 기준과 절차 | [중복 판단](../knowledge-management/L3/records/같은-주장과-새로운-조건의-구분.md) |
+| [term](core/term.md) | 정의와 동의어 | [주장과 근거](../knowledge-management/shared/term/주장과-근거의-차이.md) |
+| [dataset](core/dataset.md) | 데이터 마트의 한 행과 키, 열 | [검토 이력](../knowledge-management/shared/dataset/지식-변경안별-검토-기록.md) |
+| [metric](core/metric.md) | 한 건을 세는 단위와 포함 조건 | [채택 제안 건수](../knowledge-management/shared/metric/채택을-제안한-변경안-수.md) |
+| [query](core/query.md) | 계산을 재현하는 조회문 | [합성 자료용 SQL](../knowledge-management/shared/query/채택-제안-변경안-집계.md) |
 
-업무별 첫 프롬프트, 원문 출처, 작성 지침, 유형 정의와 합성 사례에는 해당 파일의 형식이 있다. 이들은 위 표의 검색 대상 지식과 분리해 관리한다.
+용어와 지표가 같은 계산을 같은 의미로 읽게 해 주는 시맨틱 레이어 역할을 한다. 사용한 입력은 `uses`, 관련 정의는 `references`, 구현한 지표는 `implements`, 가공 전 원천은 `derived_from`으로 연결한다. 이 자료는 해당 도메인의 `shared/`에서 찾는다.
 
-## 새 유형의 등록 판단
+## 사용자 지정 유형
 
-가령 ‘모니터랩 분석 절차’는 관제 절차와 제품 단서를 조합하면 찾을 수 있다. `type: knowledge`에 업무와 벤더를 지정한다. 반대로 WAF 규칙 번호는 제품군에 따라 의미가 달라질 수 있어 독립적인 고유 키가 필요하다. 이런 경우에만 유형 사전에 별도 항목을 추가한다.
-
-1. 다른 유형과 달리 필요한 필드, 값의 범위, 중복을 가를 키를 적는다. 기존 유형과 조건이 같으면 태그로 충분한지 확인한다.
-2. `types/<domain>/<key>.md`에 YAML과 작성법을 함께 둔다. 키는 도메인을 포함해 저장소 전체에서 고유한 영문 소문자 이름으로 짓는다. 공통 다섯 유형은 `core/`에 둔다.
-3. `scopes`에는 `hierarchy` 또는 `shared`를 넣는다. `hierarchy`는 L1~L4에 속한다는 표시다. 계층이 제한될 때만 `levels`를 선언한다.
-4. `fields`는 반드시 존재해야 하는 필드와 자료형의 짝이다. `string`은 비어 있지 않은 문자열, `strings`는 한 개 이상의 고유 문자열 목록이다. `list`는 빈 목록도 허용한다. `integer`와 `boolean`도 지원한다. 선택 항목과 의미상의 예외는 본문에서 설명한다.
-5. `unique_by`에는 고유 키로 쓸 단일 값 필드들을 나열한다. 고유 키가 없으면 `[]`로 둔다. 문서 ID는 모든 유형에서 고유해야 한다.
-
-### 사용자 지정 유형의 예
-
-아래는 자산 분류 코드를 관리하기 위한 정의 예시다. 새 지식이 요구하는 범위를 먼저 정한 뒤 등록한다. 이 예시는 운영 유형으로 등록되어 있지 않다.
+새 유형은 고유한 필드나 중복 기준이 필요할 때 만든다. 예를 들어 가상의 출판 업무에서 판본마다 고유한 판본 번호가 필요하다면 `types/publishing/edition.md`에 아래처럼 등록할 수 있다.
 
 ```markdown
 ---
-id: TYPE-ASSET-CLASS
+id: TYPE-EDITION
 type: type-definition
-key: asset-class
-domain: cybersecurity
-scopes: [shared]
-fields:
-  code: string
-  description: string
-unique_by: [domain, code]
-status: draft
+key: edition
+domain: publishing
+scopes: [hierarchy]
+levels: [L1]
+fields: {edition_code: string, language: string}
+unique_by: [domain, edition_code]
+status: reviewed
 version: 0.1.0
-updated: '2026-12-22'
+updated: '2026-12-23'
 ---
 
-# 자산 분류 코드
+# 판본
 
-코드가 포괄하는 대상과 제외할 대상을 적는다. 같은 도메인에서 같은 코드를 중복 등록하지 않는다.
+같은 작품의 판본마다 발행처가 정한 번호와 언어를 기록한다.
 ```
 
-규칙을 등록하면 빌더와 검색기가 구조를 검사한다. 외부 시스템에 질의하거나 명령을 실행하는 기능은 추가되지 않는다. 전용 파서나 업무별 도구가 필요하면 구현과 테스트를 별도로 검토한다. [검증 방법](../README.md#새-지식-추가와-검증)을 따른다.
+예시를 사용할 때는 별도 검토 후 등록한다. `key`는 저장소 전체에서 고유하게 정한다. `scopes`에는 `hierarchy` 또는 `shared`를 적는다. 제한할 계층이 있을 때만 `levels`를 쓴다. 필드 형식은 `string`, `integer`, `boolean`, `list`, `strings`다. 두 목록 형식은 중복 없는 문자열을 받고 `strings`는 한 항목 이상 필요하다. `unique_by`에는 단일 값 필드를 쓰고 추가 고유 키가 없으면 빈 배열을 쓴다.
+
+유형을 등록해도 도구 실행 권한은 늘어나지 않는다. 새 도메인의 원본은 [작성 지침](../AUTHORING.md)의 공통 필드를 함께 갖춘다.

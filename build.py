@@ -1,237 +1,151 @@
-"""Compile Markdown knowledge into offline exports. Only the editor needs PyYAML."""
+"""Compile domain-first Markdown to reproducible indexes. All writes are derived files."""
 import argparse
 import json
 import re
 from datetime import date
+from pathlib import Path
 
 import yaml
 
-from knowledge import FILES, ROOT, index, require
-from taxonomy import CORE, TASK_FOLDERS, validate_records
+from agent import TOOLS
+from knowledge import Knowledge, ROOT
+from taxonomy import CORE, LEVELS, STATES, check, slug, strings, validate
 
-VERSION = "0.11.0"
-
+VERSION = "0.12.0"
 
 
 class UniqueLoader(yaml.SafeLoader):
     def construct_mapping(self, node, deep=False):
-        mapping = super().construct_mapping(node, deep=deep)
-        require(len(mapping) == len(node.value), "duplicate frontmatter key")
+        mapping = super().construct_mapping(node, deep)
+        check(len(mapping) == len(node.value), "duplicate frontmatter key")
         return mapping
 
 
-def parse(text):
-    head, sep, body = text.partition("\n---\n")
-    require(head.startswith("---\n") and sep and body.lstrip().startswith("# "),
-            "expected YAML frontmatter and H1")
+def parse(text, path):
+    head, marker, body = text.partition("\n---\n")
+    check(head.startswith("---\n") and marker and body.strip().startswith("# "), "need frontmatter and H1 " + path)
     meta = yaml.load(head[4:], Loader=UniqueLoader)
-    require(isinstance(meta, dict), "YAML object required")
+    check(isinstance(meta, dict) and not {"path", "title", "content"} & meta.keys(), "bad metadata " + path)
     for key in ("id", "type", "status", "version", "updated"):
-        require(isinstance(meta.get(key), str) and meta[key].strip(), "missing or invalid " + key)
-    require(meta["status"] == "draft", "this release only publishes draft examples")
+        check(isinstance(meta.get(key), str) and meta[key].strip(), "missing " + key + " " + path)
+    check(re.fullmatch("[A-Z][A-Z0-9_-]{1,63}", meta["id"]) and meta["status"] in STATES,
+          "invalid ID or status " + path)
     date.fromisoformat(meta["updated"])
+    check(re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", meta["version"]), "invalid version " + path)
     title, _, content = body.strip().partition("\n")
-    return meta, title[2:].strip(), content.strip()
+    check(title[2:].strip() and content.strip(), "empty title or body " + path)
+    return {**meta, "path": path, "title": title[2:].strip(), "content": content.strip()}
 
 
-def refs(row, name):
-    items = row.get(name, [])
-    require(isinstance(items, list) and all(isinstance(v, str) and v for v in items)
-            and len(items) == len(set(items)), f"invalid {name} in {row['id']}")
-    return items
+def collect(root, overlay=None):
+    overlay = overlay or {}
+    files = {p.relative_to(root).as_posix() for p in root.rglob("*.md")
+             if not any(s.startswith(".") for s in p.relative_to(root).parts)}
+    nodes, sources, types, ids = {}, {}, {}, set()
+    for path in sorted(files | overlay.keys()):
+        parts = Path(path).parts
+        if parts[0] in ("examples", "authoring", "tests") or len(parts) == 1 or path == "types/README.md":
+            continue
+        if len(parts) == 2 and parts[1] in ("INDEX.md", "README.md"):
+            continue
+        check(not (root / path).is_symlink(), "unexpected link " + path)
+        text = overlay[path] if path in overlay else (root / path).read_text(encoding="utf-8")
+        row = parse(text, path)
+        key = row["id"]
+        check(key not in ids, "duplicate ID " + key)
+        ids.add(key)
+        if parts[0] == "types":
+            name = row["key"]
+            scope = "core" if name in CORE else row["domain"]
+            check(row["type"] == "type-definition" and slug(scope) and name not in types
+                  and path == f"types/{scope}/{name}.md", "type definition path " + path)
+            types[name] = row
+            continue
+        domain = parts[0]
+        check(slug(domain), "domain " + domain)
+        if parts[1] == "sources":
+            check(len(parts) == 3 and row["type"] == "source" and row.get("origin") in
+                  ("project", "public", "policy", "synthetic"), "invalid source " + path)
+            artifacts = row.get("artifacts", [])
+            check(strings(artifacts), "artifacts " + path)
+            for ref in artifacts:
+                file = (root / ref).resolve()
+                check(not Path(ref).is_absolute() and file.is_relative_to(root.resolve()) and file.is_file(),
+                      "source artifact missing " + ref)
+            if row["origin"] == "public":
+                check(row.get("url", "").startswith("https://") and row.get("publisher")
+                      and row.get("locator") and date.fromisoformat(row["checked_on"]), "source details " + path)
+            if row["origin"] == "policy":
+                check(row.get("owner") and row.get("locator") and row.get("effective"), "policy details " + path)
+            sources[key] = {**row, "domain": domain}
+        else:
+            check(row.get("domain") == domain and parts[1] in (*LEVELS, "shared"), "invalid layout " + path)
+            nodes[key] = row
+    validate(nodes, sources, types, TOOLS)
+    return {"version": VERSION, "types": types, "nodes": nodes, "sources": sources}
 
 
-def generate():
-    docs, sources, pairs, tasks, topics, rules = [], [], [], {}, {}, []
-    paths = {}
-    types, levels, shared = {}, {}, {}
-    for area in ["types", "authoring", *FILES, "shared", "sources", "examples/pairs"]:
-        for file in sorted((ROOT / area).rglob("*.md")):
-            if area == "authoring" and file.stem not in FILES:
-                continue
-            path = file.relative_to(ROOT).as_posix()
-            try:
-                meta, title, text = parse(file.read_text(encoding="utf-8"))
-            except (ValueError, yaml.YAMLError) as exc:
-                raise ValueError(f"{path} / {exc}") from exc
-            key = meta["id"]
-            require(key not in paths, "duplicate ID " + key)
-            paths[key] = path
-            if area == "types":
-                if path == "types/README.md":
-                    continue
-                name = meta["key"]
-                folder = "core" if name in CORE else meta.get("domain")
-                require(meta["type"] == "type-definition" and name not in types and
-                        folder and path == f"types/{folder}/{name}.md", "type path " + path)
-                types[name] = {**meta, "title": title, "path": path}
-                continue
-            if area == "authoring":
-                level = meta["level"]
-                require(meta["type"] == "계층별 작성 지침" and level not in levels and
-                        path == f"authoring/{level}.md", "level path " + path)
-                levels[level] = {"title": meta["label"], "path": path,
-                                 "origin": meta["origin"], "required_links": meta["required_links"]}
-                continue
-            if area == "shared":
-                if path != "shared/README.md":
-                    shared[key] = {**meta, "title": title, "path": path, "content": text.strip()}
-                continue
-            if area == "sources":
-                note = text.split("\n\n[공식 자료 열기]", 1)[0].strip()
-                require(meta["type"] == "출처" and meta["url"] in text, "source link " + key)
-                date.fromisoformat(meta["checked_on"])
-                sources.append({**meta, "path": path, "title": title, "note": note})
-                continue
-            if area == "examples/pairs":
-                require(meta["synthetic"] is True and meta["group_id"] == key, "bad example " + key)
-                pair = {k: meta[k] for k in ("topic", "group_id", "synthetic", "fixed", "vary", "variants")}
-                if "variant_field" in meta:
-                    field = meta["variant_field"]
-                    require(isinstance(field, str) and field.isidentifier() and
-                            field not in pair["fixed"], "invalid variant field " + key)
-                    pair["variant_field"] = field
-                pairs.append(pair)
-                continue
-            require(meta["level"] == area, "wrong folder " + key)
-            if meta["type"] == "시작 프롬프트":
-                task = meta["task"]
-                require(path == f"L4/{task}.md", "wrong prompt path " + path)
-                require(area == "L4" and task not in tasks, "invalid prompt " + key)
-                require(task in TASK_FOLDERS, "unknown task " + key)
-                tasks[task] = {"prompt": path, "tools": refs(meta, "tools"), "folder": TASK_FOLDERS[task]}
-                continue
-            for field in ("basis", "source_ids", "cves", "mentions"):
-                refs(meta, field)
-            require("basis" in meta and "source_ids" in meta, "missing links " + key)
-            content = text.split("\n## 근거와 출처", 1)[0].strip()
-            if meta["type"] == "waf-signature":
-                require(area == "L1" and "cves" in meta, "invalid rule " + key)
-                fields = ("waf_vendor", "signature", "group", "field")
-                require(all(isinstance(meta.get(f), str) and meta[f] for f in fields), "rule fields " + key)
-                rules.append({"fact": key, **{f: meta[f] for f in (*fields, "cves", "edition") if f in meta}})
-                content = content.removeprefix("**검사 대상**  " + meta["field"]).strip()
-            if area == "L2" and "attack" in meta:
-                topic = meta["topic"]
-                require(not meta.get("waf_vendor") and topic not in topics and re.fullmatch("[A-Z0-9_-]+", topic),
-                        "invalid topic definition " + topic)
-                topics[topic] = {"title": meta["attack"], "domain": meta["domain"],
-                                 "folder": meta.get("topic_folder"), "aliases": refs(meta, "aliases")}
-            docs.append({**meta, "title": title, "content": content, "path": path})
-
-    by_id = index(docs)
-    ledger = index(sources)
-    validate_records(types, levels, by_id, shared, ledger)
-    cves = index([d for d in docs if d["type"] == "vulnerability-advisory"], "cve")
-    require(set(tasks) == {"triage", "evaluate", "select"}, "missing task")
-    for doc in docs:
-        require(doc["topic"] in topics and topics[doc["topic"]]["domain"] == doc["domain"], "invalid knowledge " + doc["id"])
-        if doc["level"] == "L4":
-            require(doc["task"] in tasks, "unknown task " + doc["id"])
-        for key in doc.get("cves", []):
-            require(key in cves and cves[key]["id"] in doc["basis"], "missing CVE basis " + key)
-        for ref in doc.get("cves", []) + doc.get("mentions", []):
-            require(ref in cves and cves[ref]["topic"] == doc["topic"], "bad CVE link " + ref)
-    for key, doc in cves.items():
-        require(re.fullmatch(r"CVE-\d{4}-\d{4,}", key) and doc["product"], "bad CVE " + key)
-
-    for task in tasks:
-        entries = [r for r in docs if r.get("task") == task and not r.get("waf_vendor")]
-        require(index(entries, "topic").keys() == topics.keys(), "incomplete topic entries " + task)
-    out = {path: [r for r in docs if r["level"] == level] for level, path in FILES.items()}
-    for level, spec in levels.items():
-        spec["types"] = sorted({r["type"] for r in out[FILES[level]]})
-    out["shared/catalog.json"] = list(shared.values())
-    out["catalog.json"] = {"version": VERSION, "status": "draft", "topics": topics,
-                           "levels": levels, "tasks": tasks, "types": types}
-    out["examples/pairs.json"] = pairs
-    out["L1/sources.json"] = {"checked_on": min(s["checked_on"] for s in sources), "sources": sources}
-    out["L1/rules.json"] = rules
-    result = {p: json.dumps(data, ensure_ascii=False, indent=2) + "\n" for p, data in out.items()}
-    result["INDEX.md"] = render_index(topics, docs, cves, rules, by_id)
-    return result
-
-
-def render_index(topics, docs, cves, rules, by_id):
-    def link(doc, title):
-        return f"[{title}]({doc['path']})"
-
-    lines = ["---", "id: INDEX", "type: 지식 색인", "status: draft", f"version: {VERSION}",
-             "updated: '" + max(d["updated"] for d in docs) + "'", "---", "", "# 지식 색인", "",
-             "지식 문서의 프론트매터에서 생성한 색인이다. 아래 링크로 개별 원본을 열 수 있다.", "",
-             "[계층 안내](AUTHORING.md) / [유형 사전](types/README.md) / [공통 자료](shared/README.md)", "",
-             "## 주제별 원본 디렉터리", "",
-             "| 주제 | 코드 | 폴더명 | L1 사실과 명세 | L2 처리 원리 | L3 판단 기준 | L4 업무 지침 |",
-             "| --- | --- | --- | --- | --- | --- | --- |"]
-    for key, topic in topics.items():
-        folders = [f"[{level}]({level}/{topic['domain']}/{topic['folder']})" for level in FILES]
-        lines.append("| " + " | ".join([topic["title"], f"`{key}`", f"`{topic['folder']}`", *folders]) + " |")
-    lines.extend(["", "## 공격 유형별 업무 시작점", "",
-             "| 유형 | 원리 | 기준과 반례 | 분석 | 평가 | 선정 |", "| --- | --- | --- | --- | --- | --- |"])
-    for key, topic in topics.items():
-        rows = [r for r in docs if r["topic"] == key and not r.get("waf_vendor")]
-        mech = next(d for d in rows if d["level"] == "L2" and "attack" in d)
-        criteria = " / ".join(link(d, d["title"]) for d in rows if d["level"] == "L3")
-        tasks = [next(d for d in rows if d.get("task") == t) for t in ("triage", "evaluate", "select")]
-        lines.append("| " + " | ".join([key, link(mech, topic["title"]), criteria,
-                                        *(link(d, label) for d, label in zip(tasks, ("분석", "평가", "선정")))]) + " |")
-    lines.extend(["", "## React2Shell 제품별 분석 경로", "",
-                  "**합성 실습** / [F5](examples/f5-react2shell.md) / [파이오링크](examples/piolink-react2shell.md) / [펜타시큐리티](examples/wapples-react2shell.md) / [모니터랩](examples/monitorapp-react2shell.md) / [같은 요청의 네 가지 분석 비교](examples/vendors.md)", "",
-                  "| 벤더 | L4 지침 | L3 기준 | L2 해석 | L1 사실 |",
-                  "| --- | --- | --- | --- | --- |"])
-    # Each vendor appears once, even when it has separate task procedures.
-    procedures = [d for d in docs if d["level"] == "L4" and d["topic"] == "RSC" and d.get("waf_vendor")]
-    task_labels = {"triage": "관제", "evaluate": "평가", "select": "사례 선정"}
-    for vendor in dict.fromkeys(d["waf_vendor"] for d in procedures):
-        rows = [d for d in docs if d["topic"] == "RSC" and d.get("waf_vendor") == vendor]
-        tasks = [link(d, label) for task, label in task_labels.items()
-                 for d in rows if d.get("task") == task]
-        cells = [vendor, " / ".join(tasks)]
-        for level in ("L3", "L2", "L1"):
-            cells.append(", ".join(link(d, d["id"]) for d in rows if d["level"] == level))
-        lines.append("| " + " | ".join(cells) + " |")
-    lines.extend(["", "## CVE별 공지와 규칙", "",
-                  "직접 연결에는 공개 자료에서 대응을 확인한 전체 규칙 식별자만 센다. 참고 자료에는 별도로 확인한 부분 ID나 묶음 공지가 포함된다. 0건은 이 저장소의 수집 범위를 뜻한다.", "",
-                  "| CVE | 제품 | 유형 | 직접 연결 | 참고 자료 |", "| --- | --- | --- | ---: | --- |"])
-    for key, d in sorted(cves.items()):
-        refs = [link(r, r["id"]) for r in docs if key in r.get("mentions", [])]
-        count = sum(key in r["cves"] for r in rules)
-        lines.append(f"| {link(d, key)} | {d['product']} | {d['topic']} | {count} | {', '.join(refs) or '없음'} |")
-    lines.extend(["", "## 제품별 규칙", ""])
-    for vendor in sorted({r["waf_vendor"] for r in rules}):
-        lines.extend([f"### {vendor}", "", "| 규칙 원본 | 유형 | 검사 대상 | 공지에서 연결한 CVE |",
-                      "| --- | --- | --- | --- |"])
-        for rule in rules:
-            if rule["waf_vendor"] == vendor:
-                d = by_id[rule["fact"]]
-                assoc = ", ".join(link(cves[k], k) for k in rule["cves"]) or "유형 참고"
-                lines.append(f"| {link(d, rule['signature'])} | {d['topic']} | {rule['field']} | {assoc} |")
+def index_page(data, only=None):
+    prefix = only + "/" if only else ""
+    rows = [r for r in data["nodes"].values() if not only or r["domain"] == only]
+    domains = sorted({r["domain"] for r in rows})
+    title = "지식관리" if only == "knowledge-management" else only or "전체"
+    lines = ["---", "id: INDEX-" + (only or "all").upper(), "type: guide", "status: reviewed",
+             "version: " + VERSION, "updated: '" + max(r["updated"] for r in rows) + "'",
+             "---", "", f"# {title} 지식 색인", "", " / ".join(f"[{k} {v}](#{k.lower()}-{v.replace(' ', '-')})"
+             for k, v in LEVELS.items()) + " / [공통 자료](#공통-자료)", ""]
+    if only:
+        lines.extend(["[전체 계층 색인](../INDEX.md) / [처음 읽는 순서](../README.md)", ""])
+    else:
+        lines.extend(["도메인별 보기  " + " / ".join(f"[{d}]({d}/INDEX.md)" for d in domains), ""])
+    for level, label in [*LEVELS.items(), (None, "공통 자료")]:
+        group = [r for r in rows if r.get("level") == level]
+        lines.extend(["## " + ((level + " ") if level else "") + label, ""])
+        if not group:
+            lines.extend(["아직 등록된 문서가 없습니다.", ""])
+            continue
+        lines.extend(["| 문서 | 도메인 | ID | 상태 |", "| --- | --- | --- | --- |"])
+        for r in sorted(group, key=lambda row: (row["domain"], row["path"])):
+            state = r["status"]
+            if level == "L4" and state == "reviewed":
+                kb = Knowledge(r["task"], r["domain"], catalog=data)
+                state = "준비됨" if kb.assess_task()["ready"] else "근거 보완 필요"
+            state = {"reviewed": "검토 완료", "draft": "초안", "retired": "대체됨"}.get(state, state)
+            t = r["title"].replace("|", "&#124;")
+            lines.append(f"| [{t}]({r['path'].removeprefix(prefix)}) | {r['domain']} | `{r['id']}` | {state} |")
         lines.append("")
-    lines.extend(["## 지식 ID로 원본 찾기", "",
-                  "경로와 파일명이 바뀌어도 문서 ID로 찾을 수 있다.", "",
-                  "| ID | 계층 | 유형 | 제목 |", "| --- | --- | --- | --- |"])
-    for d in sorted(docs, key=lambda d: d["id"]):
-        title = d["title"].replace("|", "&#124;")
-        lines.append(f"| `{d['id']}` | {d['level']} | `{d['type']}` | {link(d, title)} |")
+    lines.extend(["## 원자료", ""])
+    for k, row in data["sources"].items():
+        if not only or row["domain"] == only:
+            lines.append(f"- [{row['title']}]({row['path'].removeprefix(prefix)}) (`{k}`)")
     return "\n".join(lines) + "\n"
 
 
+def generate(root=ROOT):
+    data = collect(root)
+    encode = lambda obj: json.dumps(obj, ensure_ascii=False, indent=2) + "\n"
+    out = {"catalog.json": encode(data), "tools.json": encode([{"name": k, **v} for k, v in TOOLS.items()]),
+           "INDEX.md": index_page(data)}
+    for domain in sorted({r["domain"] for r in data["nodes"].values()}):
+        out[domain + "/INDEX.md"] = index_page(data, domain)
+    return out
+
+
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser()
     parser.add_argument("--check", action="store_true")
     args = parser.parse_args()
-    changes = []
-    for path, text in generate().items():
-        file = ROOT / path
-        if not file.exists() or file.read_text(encoding="utf-8") != text:
-            changes.append(path)
-            if not args.check:
-                file.parent.mkdir(parents=True, exist_ok=True)
-                file.write_text(text, encoding="utf-8")
-    if args.check and changes:
-        parser.error("stale files: " + ", ".join(changes))
-    print(f"{len(changes)} changed")
+    changed = []
+    for path, value in generate().items():
+        target = ROOT / path
+        if target.is_file() and target.read_text(encoding="utf-8") == value:
+            continue
+        changed.append(path)
+        if not args.check:
+            target.write_text(value, encoding="utf-8")
+    print(f"{len(changed)} changed", *changed)
+    return int(args.check and bool(changed))
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())

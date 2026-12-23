@@ -1,9 +1,9 @@
 ---
 id: TYPE-TERM
 type: type-definition
-status: draft
-version: 0.11.0
-updated: '2026-12-22'
+status: reviewed
+version: 0.12.0
+updated: '2026-12-23'
 key: term
 scopes:
 - shared

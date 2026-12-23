@@ -1,9 +1,9 @@
 ---
 id: TYPE-KNOWLEDGE
 type: type-definition
-status: draft
-version: 0.11.0
-updated: '2026-12-22'
+status: reviewed
+version: 0.12.0
+updated: '2026-12-23'
 key: knowledge
 scopes:
 - hierarchy
