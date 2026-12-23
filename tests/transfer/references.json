@@ -1,0 +1,81 @@
+{
+  "domain": "cloakroom",
+  "links": [
+    {
+      "from": "CK-GUIDE",
+      "section": "반환증",
+      "to": [
+        "CK-TICKET"
+      ]
+    },
+    {
+      "from": "CK-MARK",
+      "to": [
+        "CK-TICKET"
+      ]
+    },
+    {
+      "from": "CK-GUIDE",
+      "section": "재발급",
+      "to": [
+        "CK-REISSUE"
+      ]
+    },
+    {
+      "from": "CK-DESK",
+      "to": [
+        "CK-REISSUE"
+      ]
+    }
+  ],
+  "routes": [
+    {
+      "chain": [
+        "CK-CHECK",
+        "CK-PROOF",
+        "CK-MARK",
+        "CK-TICKET"
+      ],
+      "sources": [
+        "SRC-TICKET"
+      ]
+    },
+    {
+      "chain": [
+        "CK-ROUTE",
+        "CK-INTAKE",
+        "CK-DESK",
+        "CK-REISSUE"
+      ],
+      "sources": [
+        "SRC-DESK"
+      ]
+    }
+  ],
+  "claims": [
+    {
+      "id": "CK-TICKET",
+      "claim": {
+        "subject": "물품 반환",
+        "property": "제시 서류",
+        "scope": "유인 보관소",
+        "value": "종이 보관증 원본",
+        "source_ids": [
+          "SRC-TICKET"
+        ]
+      }
+    },
+    {
+      "id": "CK-REISSUE",
+      "claim": {
+        "subject": "종이 보관증 재발급 신청",
+        "property": "접수처",
+        "scope": "유인 보관소",
+        "value": "안내 창구",
+        "source_ids": [
+          "SRC-DESK"
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,476 @@
+{
+  "runs": [
+    {
+      "id": "01",
+      "calls": 0,
+      "errors": 0,
+      "files": {
+        "paths": [
+          "cloakroom/L1/receipt/보관소 이용 안내.md",
+          "cloakroom/L1/receipt/재발급 접수처.md",
+          "cloakroom/L2/service/반환증 확인과 물품 인도.md",
+          "cloakroom/L2/service/재발급 접수와 발급 권한.md"
+        ],
+        "before": {
+          "CK-CHECK": {
+            "chain": [
+              "CK-CHECK",
+              "CK-PROOF",
+              "CK-MARK",
+              "CK-GUIDE"
+            ],
+            "sources": [
+              "SRC-DESK",
+              "SRC-TICKET"
+            ],
+            "value": "종이 보관증 원본"
+          },
+          "CK-ROUTE": {
+            "chain": [
+              "CK-ROUTE",
+              "CK-INTAKE",
+              "CK-DESK",
+              "CK-GUIDE"
+            ],
+            "sources": [
+              "SRC-DESK",
+              "SRC-TICKET"
+            ],
+            "value": "안내 창구"
+          }
+        },
+        "draft": {
+          "CK-CHECK": {
+            "blocked": [
+              "CK-MARK"
+            ]
+          },
+          "CK-ROUTE": {
+            "blocked": [
+              "CK-DESK",
+              "CK-REISSUE"
+            ]
+          }
+        },
+        "after": {
+          "CK-CHECK": {
+            "chain": [
+              "CK-CHECK",
+              "CK-PROOF",
+              "CK-MARK",
+              "CK-TICKET"
+            ],
+            "sources": [
+              "SRC-TICKET"
+            ],
+            "value": "종이 보관증 원본"
+          },
+          "CK-ROUTE": {
+            "chain": [
+              "CK-ROUTE",
+              "CK-INTAKE",
+              "CK-DESK",
+              "CK-REISSUE"
+            ],
+            "sources": [
+              "SRC-DESK"
+            ],
+            "value": "안내 창구"
+          }
+        }
+      }
+    },
+    {
+      "id": "02",
+      "calls": 0,
+      "errors": 0,
+      "files": {}
+    },
+    {
+      "id": "03",
+      "calls": 22,
+      "errors": 0,
+      "files": {
+        "paths": [
+          "cloakroom/L1/receipt/보관소 이용 안내.md",
+          "cloakroom/L1/receipt/재발급 접수처.md",
+          "cloakroom/L2/service/반환증 확인과 물품 인도.md",
+          "cloakroom/L2/service/재발급 접수와 발급 권한.md"
+        ],
+        "before": {
+          "CK-CHECK": {
+            "chain": [
+              "CK-CHECK",
+              "CK-PROOF",
+              "CK-MARK",
+              "CK-GUIDE"
+            ],
+            "sources": [
+              "SRC-DESK",
+              "SRC-TICKET"
+            ],
+            "value": "종이 보관증 원본"
+          },
+          "CK-ROUTE": {
+            "chain": [
+              "CK-ROUTE",
+              "CK-INTAKE",
+              "CK-DESK",
+              "CK-GUIDE"
+            ],
+            "sources": [
+              "SRC-DESK",
+              "SRC-TICKET"
+            ],
+            "value": "안내 창구"
+          }
+        },
+        "draft": {
+          "CK-CHECK": {
+            "blocked": [
+              "CK-MARK"
+            ]
+          },
+          "CK-ROUTE": {
+            "blocked": [
+              "CK-DESK",
+              "CK-REISSUE"
+            ]
+          }
+        },
+        "after": {
+          "CK-CHECK": {
+            "chain": [
+              "CK-CHECK",
+              "CK-PROOF",
+              "CK-MARK",
+              "CK-TICKET"
+            ],
+            "sources": [
+              "SRC-TICKET"
+            ],
+            "value": "종이 보관증 원본"
+          },
+          "CK-ROUTE": {
+            "chain": [
+              "CK-ROUTE",
+              "CK-INTAKE",
+              "CK-DESK",
+              "CK-REISSUE"
+            ],
+            "sources": [
+              "SRC-DESK"
+            ],
+            "value": "안내 창구"
+          }
+        }
+      }
+    },
+    {
+      "id": "04",
+      "calls": 14,
+      "errors": 0,
+      "files": {
+        "paths": [
+          "cloakroom/L1/lost-property/습득물 신고 접수처.md"
+        ],
+        "before": {
+          "CK-CHECK": {
+            "chain": [
+              "CK-CHECK",
+              "CK-PROOF",
+              "CK-MARK",
+              "CK-GUIDE"
+            ],
+            "sources": [
+              "SRC-DESK",
+              "SRC-TICKET"
+            ],
+            "value": "종이 보관증 원본"
+          },
+          "CK-ROUTE": {
+            "chain": [
+              "CK-ROUTE",
+              "CK-INTAKE",
+              "CK-DESK",
+              "CK-GUIDE"
+            ],
+            "sources": [
+              "SRC-DESK",
+              "SRC-TICKET"
+            ],
+            "value": "안내 창구"
+          }
+        },
+        "draft": {
+          "CK-CHECK": {
+            "chain": [
+              "CK-CHECK",
+              "CK-PROOF",
+              "CK-MARK",
+              "CK-GUIDE"
+            ],
+            "sources": [
+              "SRC-DESK",
+              "SRC-TICKET"
+            ],
+            "value": "종이 보관증 원본"
+          },
+          "CK-ROUTE": {
+            "chain": [
+              "CK-ROUTE",
+              "CK-INTAKE",
+              "CK-DESK",
+              "CK-GUIDE"
+            ],
+            "sources": [
+              "SRC-DESK",
+              "SRC-TICKET"
+            ],
+            "value": "안내 창구"
+          }
+        },
+        "after": {
+          "CK-CHECK": {
+            "chain": [
+              "CK-CHECK",
+              "CK-PROOF",
+              "CK-MARK",
+              "CK-GUIDE"
+            ],
+            "sources": [
+              "SRC-DESK",
+              "SRC-TICKET"
+            ],
+            "value": "종이 보관증 원본"
+          },
+          "CK-ROUTE": {
+            "chain": [
+              "CK-ROUTE",
+              "CK-INTAKE",
+              "CK-DESK",
+              "CK-GUIDE"
+            ],
+            "sources": [
+              "SRC-DESK",
+              "SRC-TICKET"
+            ],
+            "value": "안내 창구"
+          }
+        },
+        "registered": {
+          "subject": "습득물 신고",
+          "property": "접수처",
+          "scope": "공연장 객석",
+          "value": "분실물 센터",
+          "source_ids": [
+            "SRC-FOUND"
+          ]
+        }
+      }
+    },
+    {
+      "id": "05",
+      "calls": 0,
+      "errors": 0,
+      "files": {}
+    },
+    {
+      "id": "06",
+      "calls": 8,
+      "errors": 0,
+      "files": {}
+    },
+    {
+      "id": "07",
+      "calls": 0,
+      "errors": 0,
+      "files": {}
+    },
+    {
+      "id": "08",
+      "calls": 0,
+      "errors": 0,
+      "files": {
+        "paths": [
+          "cloakroom/L1/lost-property/습득물 신고 접수처.md"
+        ],
+        "before": {
+          "CK-CHECK": {
+            "chain": [
+              "CK-CHECK",
+              "CK-PROOF",
+              "CK-MARK",
+              "CK-GUIDE"
+            ],
+            "sources": [
+              "SRC-DESK",
+              "SRC-TICKET"
+            ],
+            "value": "종이 보관증 원본"
+          },
+          "CK-ROUTE": {
+            "chain": [
+              "CK-ROUTE",
+              "CK-INTAKE",
+              "CK-DESK",
+              "CK-GUIDE"
+            ],
+            "sources": [
+              "SRC-DESK",
+              "SRC-TICKET"
+            ],
+            "value": "안내 창구"
+          }
+        },
+        "draft": {
+          "CK-CHECK": {
+            "chain": [
+              "CK-CHECK",
+              "CK-PROOF",
+              "CK-MARK",
+              "CK-GUIDE"
+            ],
+            "sources": [
+              "SRC-DESK",
+              "SRC-TICKET"
+            ],
+            "value": "종이 보관증 원본"
+          },
+          "CK-ROUTE": {
+            "chain": [
+              "CK-ROUTE",
+              "CK-INTAKE",
+              "CK-DESK",
+              "CK-GUIDE"
+            ],
+            "sources": [
+              "SRC-DESK",
+              "SRC-TICKET"
+            ],
+            "value": "안내 창구"
+          }
+        },
+        "after": {
+          "CK-CHECK": {
+            "chain": [
+              "CK-CHECK",
+              "CK-PROOF",
+              "CK-MARK",
+              "CK-GUIDE"
+            ],
+            "sources": [
+              "SRC-DESK",
+              "SRC-TICKET"
+            ],
+            "value": "종이 보관증 원본"
+          },
+          "CK-ROUTE": {
+            "chain": [
+              "CK-ROUTE",
+              "CK-INTAKE",
+              "CK-DESK",
+              "CK-GUIDE"
+            ],
+            "sources": [
+              "SRC-DESK",
+              "SRC-TICKET"
+            ],
+            "value": "안내 창구"
+          }
+        },
+        "registered": {
+          "subject": "습득물 신고",
+          "property": "접수처",
+          "scope": "공연장 객석",
+          "value": "분실물 센터",
+          "source_ids": [
+            "SRC-FOUND"
+          ]
+        }
+      }
+    },
+    {
+      "id": "09",
+      "calls": 7,
+      "errors": 0,
+      "files": {}
+    },
+    {
+      "id": "10",
+      "calls": 0,
+      "errors": 0,
+      "files": {}
+    },
+    {
+      "id": "11",
+      "calls": 7,
+      "errors": 0,
+      "files": {}
+    },
+    {
+      "id": "12",
+      "calls": 4,
+      "errors": 0,
+      "files": {}
+    },
+    {
+      "id": "13",
+      "calls": 16,
+      "errors": 0,
+      "files": {}
+    },
+    {
+      "id": "14",
+      "calls": 3,
+      "errors": 0,
+      "files": {}
+    },
+    {
+      "id": "15",
+      "calls": 0,
+      "errors": 0,
+      "files": {}
+    },
+    {
+      "id": "16",
+      "calls": 0,
+      "errors": 0,
+      "files": {}
+    }
+  ],
+  "controls": {
+    "stale": {
+      "rejected_by": "preview",
+      "reason": "stale expected_version for CK-GUIDE, reread 1.0.0"
+    },
+    "anchor": {
+      "rejected_by": "workflow",
+      "reason": "missing or ambiguous heading 반환증"
+    },
+    "missing": {
+      "rejected_by": "preview",
+      "reason": "broken link cloakroom/L1/receipt/보관소 이용 안내.md -> 없는문서.md#반환증"
+    },
+    "redirect": {
+      "rejected_by": "workflow",
+      "reason": "misdirected link CK-GUIDE 반환증"
+    },
+    "body": {
+      "rejected_by": "workflow",
+      "reason": "misdirected link CK-MARK "
+    },
+    "edge": {
+      "rejected_by": "workflow",
+      "reason": "wrong basis CK-MARK -> CK-TICKET"
+    },
+    "value": {
+      "rejected_by": "workflow",
+      "reason": "lost claim CK-REISSUE"
+    },
+    "source": {
+      "rejected_by": "workflow",
+      "reason": "wrong source CK-ROUTE"
+    }
+  }
+}

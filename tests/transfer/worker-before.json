@@ -1,0 +1,38 @@
+[
+  {
+    "version": "0.16.0",
+    "step": "before",
+    "task": "CK-CHECK",
+    "result": "unavailable tool impact"
+  },
+  {
+    "version": "0.16.0",
+    "step": "before",
+    "task": "CK-ROUTE",
+    "result": "unavailable tool impact"
+  },
+  {
+    "version": "0.16.0",
+    "step": "draft",
+    "task": "CK-CHECK",
+    "result": "needs_review"
+  },
+  {
+    "version": "0.16.0",
+    "step": "draft",
+    "task": "CK-ROUTE",
+    "result": "needs_review"
+  },
+  {
+    "version": "0.16.0",
+    "step": "reviewed",
+    "task": "CK-CHECK",
+    "result": "unavailable tool impact"
+  },
+  {
+    "version": "0.16.0",
+    "step": "reviewed",
+    "task": "CK-ROUTE",
+    "result": "unavailable tool impact"
+  }
+]

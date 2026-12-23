@@ -1,0 +1,9 @@
+{
+  "domain": "knowledge-management",
+  "links": [
+    {"from": "KM-SHAPE", "section": "함께 읽을 원본", "to": ["KM-IDENTITY", "KM-OVERLAP"]}
+  ],
+  "routes": [
+    {"chain": ["KM-REVISE", "KM-SHAPE", "KM-IDENTITY", "KM-ID"], "sources": ["SRC-WORK", "SRC-RECORD"]}
+  ]
+}
